@@ -13,8 +13,8 @@ const websites: WebsitesData = {
   freq: {
     title: "Links",
     sites: [
-      { id: "github", title: "GitHub", img: "img/sites/github.svg", link: "https://github.com/karimselim" },
-      { id: "linkedin", title: "LinkedIn", img: "img/sites/linkedin.svg", link: "https://linkedin.com/in/karim-selim-qa" },
+      { id: "github", title: "GitHub", img: "img/sites/github-app.svg", link: "https://github.com/karimselim" },
+      { id: "linkedin", title: "LinkedIn", img: "img/sites/linkedin-app.svg", link: "https://linkedin.com/in/karim-selim-qa" },
       { id: "vendure-repo", title: "Vendure Tests", img: "img/cases/vendure-testing.svg", link: "https://github.com/karimselim/Vendure-Testing" },
       { id: "coffee-live", title: "Coffee Nation", img: "img/cases/coffee-nation.svg", link: "https://cofee-nation.vercel.app/" }
     ]
