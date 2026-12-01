@@ -118,3 +118,8 @@
 .switch-toggle input:focus + .slider-toggle {
   box-shadow: 0 0 1px #3b82f6;
 }
+
+.tl-btn { width: 12px; height: 12px; border-radius: 50%; border: 0.5px solid; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 0; }
+.tl-btn .icon { display: none; }
+.traffic-lights:hover .tl-btn .icon { display: block; }
+.traffic-lights .icon { display: none; }

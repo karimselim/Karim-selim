@@ -72,33 +72,33 @@ const TrafficLights = ({ id, close, aspectRatio, max, setMax, setMin }: TrafficP
     close(id);
   };
 
+  const Btn = ({ bg, bd, onClick, children, disabled }: any) => (
+    <button
+      className="tl-btn"
+      style={{ background: disabled ? "#ccc" : bg, borderColor: disabled ? "#bbb" : bd }}
+      onClick={onClick}
+      onTouchEnd={onClick}
+      disabled={disabled}
+    >
+      {children}
+    </button>
+  );
+  const g = { width: 8, height: 8, viewBox: "0 0 8 8", className: "icon", fill: "none", strokeWidth: 1.3, strokeLinecap: "round" as const };
   return (
     <div className="traffic-lights flex flex-row absolute left-0 space-x-2 pl-2 mt-1.5">
-      <button
-        className="window-btn bg-red-500 dark:bg-red-400"
-        onClick={closeWindow}
-        onTouchEnd={closeWindow}
-      >
-        <span className="icon i-gg:close text-[9px]" />
-      </button>
-      <button
-        className={`window-btn ${max ? "bg-c-400" : "bg-yellow-500 dark:bg-yellow-400"}`}
-        onClick={() => setMin(id)}
-        onTouchEnd={() => setMin(id)}
-        disabled={max}
-      >
-        <span className={`icon i-fe:minus text-[10px] ${max ? "invisible" : ""}`} />
-      </button>
-      <button
-        className={`window-btn ${
-          disableMax ? "bg-c-400" : "bg-green-500 dark:bg-green-400"
-        }`}
-        onClick={() => setMax(id)}
-        onTouchEnd={() => setMax(id)}
-        disabled={disableMax}
-      >
-        {!disableMax && (max ? <ExitFullIcon size={9} /> : <FullIcon size={6} />)}
-      </button>
+      <Btn bg="#ff5f57" bd="#e2463f" onClick={closeWindow}>
+        <svg {...g} stroke="#4d0000"><path d="M1.2 1.2l5.6 5.6M6.8 1.2L1.2 6.8" /></svg>
+      </Btn>
+      <Btn bg="#febc2e" bd="#dfa123" onClick={() => setMin(id)} disabled={max}>
+        <svg {...g} stroke="#985600"><path d="M1 4h6" /></svg>
+      </Btn>
+      <Btn bg="#28c840" bd="#1aab29" onClick={() => setMax(id)} disabled={disableMax}>
+        {max ? (
+          <svg {...g} stroke="#006500"><path d="M1.2 4.8h2v2M6.8 3.2h-2v-2" /></svg>
+        ) : (
+          <svg width="8" height="8" viewBox="0 0 8 8" className="icon" fill="#006500"><path d="M1 1h4L1 5zM7 7H3l4-4z" /></svg>
+        )}
+      </Btn>
     </div>
   );
 };
