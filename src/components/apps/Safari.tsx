@@ -3,6 +3,7 @@ import { websites, wallpapers } from "~/configs";
 import { checkURL } from "~/utils";
 import type { SiteSectionData, SiteData } from "~/types";
 import { projects } from "~/data/content";
+import { session } from "~/stores/session";
 import ReactMarkdown from "react-markdown";
 
 const CasePage = ({ slug }: { slug: string }) => {
@@ -80,13 +81,14 @@ const NavSection = ({ width, section, setGoURL }: NavSectionProps) => {
       <div className={`mt-3 grid grid-flow-row ${grid}`}>
         {section.sites.map((site: SiteData) => (
           <div key={`safari-nav-${site.id}`} className="h-28 flex flex-col">
-            <div className="size-16 mx-auto rounded-[22.5%] overflow-hidden shadow-md">
+            <div className="size-16 mx-auto ">
               {site.img ? (
                 <img
                   src={site.img}
                   alt={site.title}
                   title={site.title}
-                  className="size-full object-cover"
+                  className="size-full object-contain"
+                  style={{ filter: "drop-shadow(0 3px 4px rgba(0,0,0,.3))" }}
                   draggable={false}
                   onClick={
                     site.inner ? () => setGoURL(site.link) : () => window.open(site.link)
@@ -218,6 +220,12 @@ const Safari = ({ width }: SafariProps) => {
     });
   };
 
+  useEffect(() => {
+    if (session.pendingSafari) { setGoURL(session.pendingSafari); session.pendingSafari = ""; }
+    const on = (e: Event) => { setGoURL((e as CustomEvent).detail); session.pendingSafari = ""; };
+    window.addEventListener("safari-go", on);
+    return () => window.removeEventListener("safari-go", on);
+  }, []);
   const [toast, setToast] = useState("");
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 1600); };
   const pageURL = () => {

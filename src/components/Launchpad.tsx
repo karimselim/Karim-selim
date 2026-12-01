@@ -1,13 +1,15 @@
+import { session } from "~/stores/session";
 import { wallpapers, launchpadApps } from "~/configs";
 
 interface LaunchpadProps {
   show: boolean;
   toggleLaunchpad: (target: boolean) => void;
+  openApp: (id: string) => void;
 }
 
 const placeholderText = "Search";
 
-export default function Launchpad({ show, toggleLaunchpad }: LaunchpadProps) {
+export default function Launchpad({ show, toggleLaunchpad, openApp }: LaunchpadProps) {
   const dark = useStore((state) => state.dark);
 
   const [searchText, setSearchText] = useState("");
@@ -69,9 +71,20 @@ export default function Launchpad({ show, toggleLaunchpad }: LaunchpadProps) {
                 href={app.link}
                 target="_blank"
                 rel="noreferrer"
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (app.appId) {
+                    e.preventDefault();
+                    if (app.url) {
+                      session.pendingSafari = app.url;
+                      window.dispatchEvent(new CustomEvent("safari-go", { detail: app.url }));
+                    }
+                    toggleLaunchpad(false);
+                    openApp(app.appId);
+                  }
+                }}
               >
-                <img src={app.img} alt={app.title} title={app.title} />
+                <img src={app.img} alt={app.title} title={app.title} draggable={false} style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,.35))" }} />
               </a>
               <span m="t-2 x-auto" text="white xs sm:sm">
                 {app.title}
