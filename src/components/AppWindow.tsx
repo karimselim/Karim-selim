@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Rnd } from "react-rnd";
 import { minMarginX, minMarginY, appBarHeight } from "~/utils";
 
@@ -127,6 +127,15 @@ const Window = (props: WindowProps) => {
     });
   }, [winWidth, winHeight]);
 
+  const [anim, setAnim] = useState(false);
+  const firstMax = useRef(true);
+  useEffect(() => {
+    if (firstMax.current) { firstMax.current = false; return; }
+    setAnim(true);
+    const t = setTimeout(() => setAnim(false), 600);
+    return () => clearTimeout(t);
+  }, [props.max]);
+
   const round = props.max ? "rounded-none" : "rounded-lg";
   const minimized = props.min
     ? "opacity-0 invisible transition-opacity duration-300"
@@ -187,7 +196,7 @@ const Window = (props: WindowProps) => {
       lockAspectRatioExtraHeight={props.aspectRatio ? appBarHeight : undefined}
       style={{ zIndex: props.z }}
       onMouseDown={() => props.focus(props.id)}
-      className={`overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${minimized}`}
+      className={`overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${minimized} ${anim ? "win-anim" : ""}`}
       id={`window-${props.id}`}
     >
       <div

@@ -76,6 +76,22 @@ export default function Desktop(props: MacActions) {
     getAppsData();
   }, []);
 
+  const bgMinned = useRef<string[]>([]);
+  const onBackground = (e: React.MouseEvent) => {
+    if (e.target !== e.currentTarget && !(e.target as HTMLElement).classList.contains("window-bound")) return;
+    if (bgMinned.current.length === 0) {
+      const ids = apps
+        .filter((a) => a.desktop && state.showApps[a.id] && !state.minApps[a.id])
+        .map((a) => a.id);
+      ids.forEach((id) => minimizeApp(id));
+      bgMinned.current = ids;
+    } else {
+      const ids = bgMinned.current.filter((id) => state.showApps[id] && state.minApps[id]);
+      bgMinned.current = [];
+      ids.forEach((id) => openApp(id));
+    }
+  };
+
   const toggleLaunchpad = (target: boolean): void => {
     const r = document.querySelector(`#launchpad`) as HTMLElement;
     if (target) {
@@ -142,9 +158,14 @@ export default function Desktop(props: MacActions) {
     // "+ window.innerWidth" because of the boundary for windows
     const posX = window.innerWidth + dockAppRect.x - r.offsetWidth / 2 + 25;
 
-    // translate the window to that position
-    r.style.transform = `translate(${posX}px, ${posY}px) scale(0.2)`;
-    r.style.transition = "ease-out 0.3s";
+    // genie-style: squeeze toward the dock icon while moving down and shrinking
+    r.style.transformOrigin = "50% 100%";
+    r.style.clipPath = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
+    void r.offsetWidth;
+    r.style.transition =
+      "transform .65s cubic-bezier(.5,0,.75,0), clip-path .65s cubic-bezier(.5,0,.75,0), opacity .2s ease .45s, visibility 0s linear .65s";
+    r.style.transform = `translate(${posX}px, ${posY}px) scale(0.12)`;
+    r.style.clipPath = "polygon(38% 0%, 62% 0%, 56% 100%, 44% 100%)";
 
     // add it to the minimized app list
     setAppMin(id, true);
@@ -195,7 +216,11 @@ export default function Desktop(props: MacActions) {
       r.style.transform = `translate(${r.style.getPropertyValue(
         "--window-transform-x"
       )}, ${r.style.getPropertyValue("--window-transform-y")}) scale(1)`;
-      r.style.transition = "ease-in 0.3s";
+      r.style.transformOrigin = "50% 100%";
+      r.style.transition =
+        "transform .55s cubic-bezier(.2,.9,.25,1), clip-path .55s cubic-bezier(.2,.9,.25,1), opacity .15s ease";
+      r.style.clipPath = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
+      setTimeout(() => { r.style.clipPath = ""; r.style.transformOrigin = ""; }, 600);
       // remove it from the minimized app list
       minApps[id] = false;
       setState({ ...state, minApps });
@@ -237,6 +262,7 @@ export default function Desktop(props: MacActions) {
 
   return (
     <div
+      onClick={onBackground}
       className="size-full overflow-hidden bg-center bg-cover"
       style={{
         backgroundImage: `url(${dark ? wallpapers.night : wallpapers.day})`,
