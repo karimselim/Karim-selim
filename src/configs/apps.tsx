@@ -17,7 +17,8 @@ const apps: AppsData[] = [
   { id: "vscode", title: "VS Code", desktop: true, width: 900, height: 600, x: 80, y: -30, img: "img/icons/vscode.png", content: <Vs /> },
   { id: "mail", title: "Mail", desktop: true, width: 560, height: 420, x: -60, y: 20, img: "img/icons/mail.png", content: <MailView /> },
   { id: "terminal", title: "Terminal", desktop: true, img: "img/icons/terminal.png", content: <Terminal /> },
-  { id: "github", title: "GitHub", desktop: false, img: "img/icons/github.png", link: "https://github.com/karimselim" }
+  { id: "github", title: "GitHub", desktop: false, img: "img/icons/github.png", link: "https://github.com/karimselim" },
+  { id: "linkedin", title: "LinkedIn", desktop: false, img: "img/icons/linkedin.svg", link: "https://linkedin.com/in/karim-selim-qa" }
 ];
 
 export default apps;
