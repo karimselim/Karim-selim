@@ -24,7 +24,7 @@ const Chip = ({ children }: { children: React.ReactNode }) => (
 export const AboutView = () => (
   <Wrap>
     <div className="flex items-center gap-4">
-      <img src="img/ui/avatar.svg" alt="" className="size-20 rounded-full" />
+      <img src="img/ui/avatar.jpg" alt="" className="size-20 rounded-full" />
       <div>
         <H>{profile.name}</H>
         <div className="text-zinc-400">

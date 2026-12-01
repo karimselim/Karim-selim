@@ -16,7 +16,7 @@ const Row = ({ k, v }: { k: string; v: string }) => (
 export const SettingsView = () => (
   <Page>
     <div className="rounded-xl bg-white p-4 flex items-center gap-4">
-      <img src="img/ui/avatar.svg" alt="" className="size-16 rounded-full" />
+      <img src="img/ui/avatar.jpg" alt="" className="size-16 rounded-full" />
       <div><div className="text-xl font-semibold">{profile.name}</div><div className="text-zinc-500 text-sm">{profile.title}</div></div>
     </div>
     <Group title="About">
