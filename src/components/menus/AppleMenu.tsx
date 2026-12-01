@@ -2,6 +2,7 @@ import React from "react";
 
 interface AppleMenuProps {
   logout: () => void;
+  openAbout: () => void;
   shut: (e: React.MouseEvent<HTMLLIElement>) => void;
   restart: (e: React.MouseEvent<HTMLLIElement>) => void;
   sleep: (e: React.MouseEvent<HTMLLIElement>) => void;
@@ -11,6 +12,7 @@ interface AppleMenuProps {
 
 export default function AppleMenu({
   logout,
+  openAbout,
   shut,
   restart,
   sleep,
@@ -24,17 +26,7 @@ export default function AppleMenu({
   return (
     <div className="menu-box left-2 w-56" ref={ref}>
       <MenuItemGroup>
-        <MenuItem>About This Mac</MenuItem>
-      </MenuItemGroup>
-      <MenuItemGroup>
-        <MenuItem>System Preferences...</MenuItem>
-        <MenuItem>App Store...</MenuItem>
-      </MenuItemGroup>
-      <MenuItemGroup>
-        <MenuItem>Recent Items</MenuItem>
-      </MenuItemGroup>
-      <MenuItemGroup>
-        <MenuItem>Force Quit...</MenuItem>
+        <MenuItem onClick={openAbout}>About This Mac</MenuItem>
       </MenuItemGroup>
       <MenuItemGroup>
         <MenuItem onClick={sleep}>Sleep</MenuItem>
@@ -43,7 +35,7 @@ export default function AppleMenu({
       </MenuItemGroup>
       <MenuItemGroup border={false}>
         <MenuItem onClick={logout}>Lock Screen</MenuItem>
-        <MenuItem onClick={logout}>Log Out Xiaohan Zou...</MenuItem>
+        <MenuItem onClick={logout}>Log Out Karim Selim...</MenuItem>
       </MenuItemGroup>
     </div>
   );

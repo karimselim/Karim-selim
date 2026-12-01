@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { isFullScreen } from "~/utils";
 import { music } from "~/configs";
 import type { MacActions } from "~/types";
+import AboutMac from "./AboutMac";
 
 interface TopBarItemProps {
   hideOnMobile?: boolean;
@@ -61,6 +62,7 @@ interface TopBarState {
   showControlCenter: boolean;
   showWifiMenu: boolean;
   showAppleMenu: boolean;
+  showAbout?: boolean;
 }
 
 const TopBar = (props: TopBarProps) => {
@@ -189,6 +191,7 @@ const TopBar = (props: TopBarProps) => {
       {state.showAppleMenu && (
         <AppleMenu
           logout={logout}
+          openAbout={() => setState({ ...state, showAppleMenu: false, showAbout: true })}
           shut={shut}
           restart={restart}
           sleep={sleep}
@@ -196,6 +199,8 @@ const TopBar = (props: TopBarProps) => {
           btnRef={appleBtnRef}
         />
       )}
+
+      {state.showAbout && <AboutMac close={() => setState((s) => ({ ...s, showAbout: false }))} />}
 
       <div className="hstack flex-row justify-end space-x-2">
         <TopBarItem hideOnMobile={true}>
