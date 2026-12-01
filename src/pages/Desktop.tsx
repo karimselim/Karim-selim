@@ -69,7 +69,7 @@ export default function Desktop(props: MacActions) {
       };
     });
 
-    setState({ ...state, showApps, appsZ, maxApps, minApps });
+    setState((prev) => ({ ...prev, showApps, appsZ, maxApps, minApps, hideDockAndTopbar: false, showLaunchpad: false, spotlight: false }));
   };
 
   useEffect(() => {
