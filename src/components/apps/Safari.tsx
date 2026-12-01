@@ -80,12 +80,14 @@ const NavSection = ({ width, section, setGoURL }: NavSectionProps) => {
       <div className={`mt-3 grid grid-flow-row ${grid}`}>
         {section.sites.map((site: SiteData) => (
           <div key={`safari-nav-${site.id}`} className="h-28 flex flex-col">
-            <div className="size-16 mx-auto rounded-md overflow-hidden bg-white">
+            <div className="size-16 mx-auto rounded-[22.5%] overflow-hidden shadow-md">
               {site.img ? (
                 <img
                   src={site.img}
                   alt={site.title}
                   title={site.title}
+                  className="size-full object-cover"
+                  draggable={false}
                   onClick={
                     site.inner ? () => setGoURL(site.link) : () => window.open(site.link)
                   }
@@ -191,7 +193,10 @@ const Safari = ({ width }: SafariProps) => {
       setState({ goURL: url, currentURL: "karim-selim.vercel.app/" + url.slice(8) });
       return;
     }
-    const isValid = checkURL(url);
+    url = url.trim();
+    const alias = /^(google|youtube|github|linkedin|facebook|twitter|instagram|reddit|wikipedia|amazon)$/i;
+    if (alias.test(url)) url = url.toLowerCase() + ".com";
+    const isValid = !/\s/.test(url) && (checkURL(url) || /^localhost(:\d+)?/.test(url));
 
     if (isValid) {
       if (url.substring(0, 7) !== "http://" && url.substring(0, 8) !== "https://")
@@ -201,6 +206,12 @@ const Safari = ({ width }: SafariProps) => {
       return;
     }
 
+    const blocked = /^https?:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|youtube\.com|youtu\.be|github\.com|linkedin\.com|facebook\.com|instagram\.com|twitter\.com|x\.com|reddit\.com|amazon\.com|bing\.com)(\/|$|\?|#)/i;
+    if (url !== "" && blocked.test(url)) {
+      window.open(url, "_blank", "noopener");
+      setState({ goURL: "blocked://" + url, currentURL: url });
+      return;
+    }
     setState({
       goURL: url,
       currentURL: url
@@ -281,16 +292,27 @@ const Safari = ({ width }: SafariProps) => {
       {wifi ? (
         state.goURL === "" ? (
           <NavPage setGoURL={setGoURL} width={width as number} />
+        ) : state.goURL.startsWith("blocked://") ? (
+          <div className="w-full safari-content flex-center bg-white text-black">
+            <div className="text-center max-w-sm px-6">
+              <div className="text-xl font-semibold">This site can't open inside the browser</div>
+              <div className="mt-2 text-sm text-zinc-500">{state.goURL.slice(10).replace(/^https?:\/\//, "").split("/")[0]} doesn't allow itself to be shown in a frame. It was opened in a separate window.</div>
+              <button className="mt-4 px-4 py-1.5 rounded-md bg-blue-600 text-white text-sm" onClick={() => window.open(state.goURL.slice(10), "_blank", "noopener")}>Open in your browser</button>
+            </div>
+          </div>
         ) : state.goURL.startsWith("search://") ? (
           <SearchPage q={state.goURL.slice(9)} />
         ) : state.goURL.startsWith("karim://") ? (
           <CasePage slug={state.goURL.split("/").pop() as string} />
         ) : (
-          <iframe
-            title={"Safari clone browser"}
-            src={state.goURL}
-            className="safari-content w-full bg-white"
-          />
+          <div className="relative w-full safari-content">
+            <iframe
+              title={"Safari clone browser"}
+              src={state.goURL}
+              className="w-full h-full bg-white"
+            />
+            <button className="absolute bottom-3 right-3 px-3 py-1 rounded-md bg-black/70 text-white text-xs" onClick={() => window.open(state.goURL, "_blank", "noopener")}>Open in your browser</button>
+          </div>
         )
       ) : (
         <NoInternetPage />
