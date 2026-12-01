@@ -13,21 +13,21 @@ function ProjectCard({ project, className }: { project: Project; className: stri
   return (
     <Link
       href={`/works/${project.slug}`}
-      className={`project-card group relative shrink-0 flex flex-col justify-between border border-neutral-800 bg-[#0a0a0a] p-8 md:p-10 transition-[border-color,box-shadow,transform] duration-500 hover:border-[#8a0303] hover:shadow-[0_0_30px_rgba(138,3,3,0.25)] ${className}`}
+      className={`project-card group relative shrink-0 flex flex-col justify-between border border-neutral-300 bg-white p-8 md:p-10 transition-[border-color,box-shadow,transform] duration-500 hover:border-[#b91c1c] hover:shadow-[0_0_30px_rgba(185,28,28,0.25)] ${className}`}
     >
       <div>
         <div className="flex items-start justify-between">
-          <span className="font-cinzel text-6xl md:text-8xl text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.25)] group-hover:[-webkit-text-stroke:1px_rgba(138,3,3,0.9)] transition-all duration-500">
+          <span className="font-cinzel text-6xl md:text-8xl text-transparent [-webkit-text-stroke:1px_rgba(10,10,10,0.25)] group-hover:[-webkit-text-stroke:1px_rgba(185,28,28,0.9)] transition-all duration-500">
             {project.index}
           </span>
-          <span className="text-[10px] font-sans tracking-[0.25em] text-[#8a0303] uppercase text-right">
+          <span className="text-[10px] font-sans tracking-[0.25em] text-[#b91c1c] uppercase text-right">
             {project.kind}
           </span>
         </div>
-        <h4 className="mt-8 md:mt-12 font-cinzel text-3xl md:text-5xl text-neutral-100 uppercase leading-tight">
+        <h4 className="mt-8 md:mt-12 font-cinzel text-3xl md:text-5xl text-neutral-900 uppercase leading-tight">
           {project.title}
         </h4>
-        <p className="mt-4 max-w-md font-sans text-xs md:text-sm leading-relaxed tracking-wider text-neutral-400">
+        <p className="mt-4 max-w-md font-sans text-xs md:text-sm leading-relaxed tracking-wider text-neutral-600">
           {project.summary}
         </p>
       </div>
@@ -35,7 +35,7 @@ function ProjectCard({ project, className }: { project: Project; className: stri
         <div className="flex gap-8 mb-6">
           {project.stats.slice(0, 3).map((s) => (
             <div key={s.label}>
-              <div className="font-cinzel text-2xl md:text-4xl text-neutral-100">{s.value}</div>
+              <div className="font-cinzel text-2xl md:text-4xl text-neutral-900">{s.value}</div>
               <div className="mt-1 max-w-[9rem] text-[9px] tracking-[0.2em] text-neutral-500 uppercase font-sans">
                 {s.label}
               </div>
@@ -44,12 +44,12 @@ function ProjectCard({ project, className }: { project: Project; className: stri
         </div>
         <div className="flex flex-wrap gap-2">
           {project.chips.map((c) => (
-            <span key={c} className="border border-neutral-800 px-3 py-1 text-[9px] md:text-[10px] tracking-[0.2em] uppercase font-sans text-neutral-400">
+            <span key={c} className="border border-neutral-300 px-3 py-1 text-[9px] md:text-[10px] tracking-[0.2em] uppercase font-sans text-neutral-600">
               {c}
             </span>
           ))}
         </div>
-        <span className="mt-6 inline-block text-[10px] tracking-[0.3em] uppercase font-sans text-neutral-500 group-hover:text-white transition-colors">
+        <span className="mt-6 inline-block text-[10px] tracking-[0.3em] uppercase font-sans text-neutral-500 group-hover:text-neutral-900 transition-colors">
           Read the case study
         </span>
       </div>
@@ -116,10 +116,10 @@ function GalleryRow({ title, subtitle, items, isReverse = false }: GalleryRowPro
   if (isMobile) {
     return (
       <section className="relative w-full py-20 px-6">
-        <h2 className="text-sm font-sans tracking-[0.3em] text-[#8a0303] uppercase mb-4">
+        <h2 className="text-sm font-sans tracking-[0.3em] text-[#b91c1c] uppercase mb-4">
           {subtitle}
         </h2>
-        <h3 className="text-5xl font-cinzel text-neutral-200 uppercase mb-12">{title}</h3>
+        <h3 className="text-5xl font-cinzel text-neutral-900 uppercase mb-12">{title}</h3>
         <div className="flex flex-col gap-8">
           {items.map((p) => (
             <ProjectCard key={p.slug} project={p} className="min-h-[28rem]" />
@@ -138,7 +138,7 @@ function GalleryRow({ title, subtitle, items, isReverse = false }: GalleryRowPro
         className="absolute inset-0 -z-10 pointer-events-none"
         style={{
           background:
-            "radial-gradient(60vw 60vw at 50% 50%, rgba(138,3,3,0.16), rgba(5,5,5,0) 70%)",
+            "radial-gradient(60vw 60vw at 50% 50%, rgba(185,28,28,0.16), rgba(5,5,5,0) 70%)",
         }}
       />
       <div
@@ -146,10 +146,10 @@ function GalleryRow({ title, subtitle, items, isReverse = false }: GalleryRowPro
         className={`flex h-full w-max items-center ${trackPadding} gap-24`}
       >
         <div className="relative z-30 flex flex-col justify-center h-full shrink-0 w-[34vw]">
-          <h2 className="text-sm font-sans tracking-[0.3em] text-[#8a0303] uppercase mb-4">
+          <h2 className="text-sm font-sans tracking-[0.3em] text-[#b91c1c] uppercase mb-4">
             {subtitle}
           </h2>
-          <h3 className="text-8xl font-cinzel text-neutral-200 uppercase">
+          <h3 className="text-8xl font-cinzel text-neutral-900 uppercase">
             {title.split(" ").map((word, i) => (
               <span key={i} className="block">
                 {word}

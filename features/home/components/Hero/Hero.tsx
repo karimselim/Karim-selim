@@ -58,24 +58,24 @@ export default function Hero() {
   return (
     <section
       ref={containerRef}
-      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden text-white z-10 selection:bg-red-900"
+      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden text-neutral-900 z-10 selection:bg-red-900"
       style={{ perspective: "1000px" }}
     >
       <div
         ref={textTitleRef}
         className="relative z-20 flex flex-col w-full max-w-7xl mx-auto px-8 md:px-16 mt-[-20vh] md:mt-[-30vh] pointer-events-none"
-        style={{ mixBlendMode: "difference" }}
+        style={{ mixBlendMode: "normal" }}
       >
         <h1 className="sr-only">Karim Selim, QA Engineer</h1>
         <span
           aria-hidden
-          className="text-7xl md:text-[12vw] font-cinzel text-white uppercase tracking-tighter drop-shadow-2xl leading-[0.8] self-start md:ml-[10%]"
+          className="text-7xl md:text-[12vw] font-cinzel text-neutral-900 uppercase tracking-tighter drop-shadow-2xl leading-[0.8] self-start md:ml-[10%]"
         >
           BUILD
         </span>
         <span
           aria-hidden
-          className="text-6xl md:text-[8vw] font-serif italic text-white/90 lowercase tracking-widest drop-shadow-xl self-center mt-[-6vh] z-10"
+          className="text-6xl md:text-[8vw] font-serif italic text-neutral-900/90 lowercase tracking-widest drop-shadow-xl self-center mt-[-6vh] z-10"
         >
           &amp;
         </span>
@@ -83,8 +83,8 @@ export default function Hero() {
           aria-hidden
           className="text-8xl md:text-[12vw] font-cinzel font-black italic uppercase tracking-tighter text-transparent leading-[0.8] self-end mt-[-2vh]"
           style={{
-            WebkitTextStroke: "2px rgba(255,255,255,0.9)",
-            filter: "drop-shadow(0 0 20px rgba(200,0,0,0.3))",
+            WebkitTextStroke: "2px rgba(10,10,10,0.9)",
+            filter: "drop-shadow(0 0 20px rgba(185,28,28,0.3))",
           }}
         >
           BREAK
@@ -93,7 +93,7 @@ export default function Hero() {
 
       <div className="absolute inset-x-8 bottom-8 md:bottom-12 flex flex-row justify-between items-end pointer-events-none z-30 opacity-80">
         <div className="flex flex-col space-y-2">
-          <span className="text-xs tracking-[0.5em] font-sans uppercase text-neutral-300">
+          <span className="text-xs tracking-[0.5em] font-sans uppercase text-neutral-800">
             Karim Selim
           </span>
           <span className="text-xs tracking-[0.3em] font-sans uppercase text-neutral-500">

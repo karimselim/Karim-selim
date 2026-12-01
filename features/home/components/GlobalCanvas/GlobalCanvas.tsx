@@ -77,7 +77,7 @@ export function GlobalCanvas() {
     };
   }, []);
 
-  if (isMobile) return null;
+  return null;
 
   return (
     <div className="fixed inset-0 z-0">
@@ -116,7 +116,7 @@ export function GlobalCanvas() {
             <pointLight
               position={[-2, -5, -2]}
               intensity={50}
-              color="#8a0303"
+              color="#b91c1c"
               distance={10}
               decay={2}
             />

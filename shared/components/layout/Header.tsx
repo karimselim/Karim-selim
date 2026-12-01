@@ -15,7 +15,7 @@ export const Header = () => {
 
   return (
     <>
-      <header className="fixed top-0 left-0 w-full z-50 px-8 lg:px-16 py-8 flex justify-between items-center mix-blend-difference text-white pointer-events-none">
+      <header className="fixed top-0 left-0 w-full z-50 px-8 lg:px-16 py-8 flex justify-between items-center mix-blend-difference text-neutral-900 pointer-events-none">
         <Link
           href="/"
           className="font-serif text-2xl md:text-3xl font-bold italic tracking-widest pointer-events-auto"
@@ -29,7 +29,7 @@ export const Header = () => {
             <Link
               key={link.name}
               href={link.href}
-              className="text-neutral-400 hover:text-white transition-colors"
+              className="text-neutral-600 hover:text-neutral-900 transition-colors"
             >
               {link.name}
             </Link>
@@ -39,7 +39,7 @@ export const Header = () => {
         <div className="md:hidden pointer-events-auto">
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="text-white p-2"
+            className="text-neutral-900 p-2"
             aria-label="Toggle Menu"
             aria-expanded={isMenuOpen}
           >
@@ -55,7 +55,7 @@ export const Header = () => {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed inset-0 z-40 bg-black/95 flex flex-col items-center justify-center gap-12 md:hidden"
+            className="fixed inset-0 z-40 bg-[#f4f1ea]/95 flex flex-col items-center justify-center gap-12 md:hidden"
           >
             <div className="flex flex-col items-center gap-8">
               {[{ name: "Home", href: "/" }, ...navLinks].map((link, i) => (
@@ -68,7 +68,7 @@ export const Header = () => {
                   <Link
                     href={link.href}
                     onClick={() => setIsMenuOpen(false)}
-                    className="font-cinzel text-4xl text-neutral-400 hover:text-white transition-colors uppercase tracking-[0.2em]"
+                    className="font-cinzel text-4xl text-neutral-600 hover:text-neutral-900 transition-colors uppercase tracking-[0.2em]"
                   >
                     {link.name}
                   </Link>

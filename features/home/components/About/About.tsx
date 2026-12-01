@@ -53,16 +53,16 @@ export default function About() {
     <section
       id="about"
       ref={containerRef}
-      className="relative min-h-screen w-full flex items-center z-10 text-white selection:bg-red-900 overflow-hidden"
+      className="relative min-h-screen w-full flex items-center z-10 text-neutral-900 selection:bg-red-900 overflow-hidden"
     >
-      <div className="absolute inset-0 bg-linear-to-b from-transparent to-[#050505] pointer-events-none z-0"></div>
+      <div className="absolute inset-0 bg-linear-to-b from-transparent to-[#f4f1ea] pointer-events-none z-0"></div>
 
       <div className="relative z-20 grid grid-cols-1 md:grid-cols-2 w-full px-8 md:px-16 lg:px-24 gap-12 max-w-7xl mx-auto">
         <div
           ref={leftColRef}
           className="relative w-full aspect-3/4 md:aspect-auto md:h-[80vh] flex items-center justify-center opacity-0"
         >
-          <div className="relative w-full h-[80%] max-w-sm ml-auto mr-12 overflow-hidden border border-neutral-800/50 shadow-2xl">
+          <div className="relative w-full h-[80%] max-w-sm ml-auto mr-12 overflow-hidden border border-neutral-300/50 shadow-2xl">
             <Image
               src={PORTRAIT}
               alt="Portrait of Karim Selim"
@@ -82,9 +82,9 @@ export default function About() {
             About
           </h2>
 
-          <div className="space-y-6 text-neutral-300 font-serif leading-relaxed text-lg md:text-xl">
+          <div className="space-y-6 text-neutral-800 font-serif leading-relaxed text-lg md:text-xl">
             <p>
-              <span className="text-5xl font-cinzel text-[#8a0303] float-left mr-3 mt-1 leading-none drop-shadow-[0_0_15px_rgba(138,3,3,0.5)]">
+              <span className="text-5xl font-cinzel text-[#b91c1c] float-left mr-3 mt-1 leading-none drop-shadow-[0_0_15px_rgba(185,28,28,0.5)]">
                 U
               </span>
               sers don&apos;t read bug reports. They just leave. So I build the
@@ -107,7 +107,7 @@ export default function About() {
             <dl className="flex gap-8 md:gap-12">
               {FACTS.map((f) => (
                 <div key={f.label}>
-                  <dt className="text-3xl md:text-4xl font-cinzel text-neutral-100">
+                  <dt className="text-3xl md:text-4xl font-cinzel text-neutral-900">
                     {f.value}
                   </dt>
                   <dd className="mt-1 text-[10px] tracking-[0.3em] text-neutral-500 uppercase font-sans">
