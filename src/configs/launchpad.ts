@@ -10,7 +10,6 @@ const launchpadApps: LaunchpadData[] = [
   { id: "coffee", title: "Coffee Nation", img: "img/cases/coffee-nation.svg", appId: "safari", url: "karim://cases/coffee-nation" },
   { id: "playwright", title: "Playwright", img: "img/lp/playwright.svg", link: "https://playwright.dev" },
   { id: "typescript", title: "TypeScript", img: "img/lp/typescript.svg", link: "https://www.typescriptlang.org" },
-  { id: "react", title: "React", img: "img/lp/react.svg", link: "https://react.dev" },
   { id: "jira", title: "Jira", img: "img/lp/jira.svg", link: "https://www.atlassian.com/software/jira" }
 ];
 
