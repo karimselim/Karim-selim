@@ -64,6 +64,17 @@ interface WindowState {
   y: number;
 }
 
+const Btn = ({ bg, bd, onClick, children, disabled }: any) => (
+  <button
+    className="tl-btn"
+    style={{ background: disabled ? "#ccc" : bg, borderColor: disabled ? "#bbb" : bd }}
+    onClick={onClick}
+    disabled={disabled}
+  >
+    {children}
+  </button>
+);
+
 const TrafficLights = ({ id, close, aspectRatio, max, setMax, setMin }: TrafficProps) => {
   const disableMax = aspectRatio !== undefined;
 
@@ -72,17 +83,6 @@ const TrafficLights = ({ id, close, aspectRatio, max, setMax, setMin }: TrafficP
     close(id);
   };
 
-  const Btn = ({ bg, bd, onClick, children, disabled }: any) => (
-    <button
-      className="tl-btn"
-      style={{ background: disabled ? "#ccc" : bg, borderColor: disabled ? "#bbb" : bd }}
-      onClick={onClick}
-      onTouchEnd={onClick}
-      disabled={disabled}
-    >
-      {children}
-    </button>
-  );
   const g = { width: 8, height: 8, viewBox: "0 0 8 8", className: "icon", fill: "none", strokeWidth: 1.3, strokeLinecap: "round" as const };
   return (
     <div className="traffic-lights flex flex-row absolute left-0 space-x-2 pl-2 mt-1.5">
