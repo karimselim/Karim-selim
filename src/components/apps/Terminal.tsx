@@ -351,6 +351,10 @@ export default class Terminal extends React.Component<{}, TerminalState> {
           className="flex-1 px-1 text-white outline-none bg-transparent"
           onKeyDown={this.keyPress}
           autoFocus={true}
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="go"
         />
       </div>
     );

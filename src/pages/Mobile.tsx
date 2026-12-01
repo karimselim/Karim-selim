@@ -1,49 +1,85 @@
-import { apps, wallpapers, user } from "~/configs";
+import { apps, user } from "~/configs";
+import { profile } from "~/data/content";
 
-const homeIds = ["about", "cases", "experience", "skills", "cv", "contact", "terminal", "github"];
-const dockIds = ["contact", "cases", "cv", "terminal"];
+const gridIds = ["about", "experience", "skills", "cv", "github"];
+const dockIds = ["cases", "vscode", "terminal", "contact"];
 
 const Clock = () => {
   const [t, setT] = useState(new Date());
   useEffect(() => {
-    const i = setInterval(() => setT(new Date()), 15000);
+    const i = setInterval(() => setT(new Date()), 10000);
     return () => clearInterval(i);
   }, []);
   return <>{t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: false })}</>;
 };
 
-const StatusBar = ({ dark }: { dark?: boolean }) => (
-  <div className={`flex justify-between items-center px-7 pt-2 h-11 text-sm font-semibold ${dark ? "text-white" : "text-white"}`}>
+const StatusBar = ({ light }: { light?: boolean }) => (
+  <div
+    className={`flex justify-between items-center px-8 text-[15px] font-semibold ${light ? "text-white" : "text-black/85"}`}
+    style={{ paddingTop: "max(env(safe-area-inset-top), 10px)", height: "calc(max(env(safe-area-inset-top), 10px) + 28px)" }}
+  >
     <span><Clock /></span>
-    <span className="flex gap-1.5 items-center text-xs">
-      <span>5G</span>
-      <span className="inline-block w-6 h-3 rounded-sm border border-white/80 relative"><span className="absolute inset-0.5 right-1.5 bg-white rounded-[1px]" /></span>
+    <span className="flex gap-1.5 items-center">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M1 4.2a10 10 0 0 1 14 0M3.5 7a6.3 6.3 0 0 1 9 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".5"/></svg>
     </span>
   </div>
 );
 
+const chips = ["help", "ls", "cd about", "cat bio.txt", "cd ..", "clear"];
+
 export default function Mobile() {
   const [open, setOpen] = useState<string | null>(null);
-  const [closing, setClosing] = useState(false);
-  const dark = useStore((s) => s.dark);
+  const [origin, setOrigin] = useState("50% 50%");
+  const [phase, setPhase] = useState<"in" | "out" | "idle">("idle");
+  const sheet = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number; mode: "" | "back" | "home" } | null>(null);
 
   const byId = (id: string) => apps.find((a) => a.id === id)!;
-  const launch = (id: string) => {
+  const launch = (id: string, el: HTMLElement) => {
     const a = byId(id);
-    if (a.link) window.open(a.link, "_blank", "noreferrer");
-    else setOpen(id);
+    if (a.link) return void window.open(a.link, "_blank", "noreferrer");
+    const r = el.getBoundingClientRect();
+    setOrigin(`${r.x + r.width / 2}px ${r.y + r.height / 2}px`);
+    setOpen(id);
+    setPhase("in");
   };
   const close = () => {
-    setClosing(true);
-    setTimeout(() => { setOpen(null); setClosing(false); }, 260);
+    setPhase("out");
+    setTimeout(() => { setOpen(null); setPhase("idle"); }, 240);
+  };
+
+  const onStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    const edgeL = t.clientX < 28;
+    const edgeB = t.clientY > window.innerHeight - 36;
+    touch.current = { x: t.clientX, y: t.clientY, mode: edgeL ? "back" : edgeB ? "home" : "" };
+  };
+  const onMove = (e: React.TouchEvent) => {
+    const s = touch.current, el = sheet.current;
+    if (!s || !s.mode || !el) return;
+    const t = e.touches[0];
+    el.style.animation = "none";
+    if (s.mode === "back") el.style.transform = `translateX(${Math.max(0, t.clientX - s.x)}px)`;
+    else { const dy = Math.max(0, s.y - t.clientY); el.style.transform = `translateY(${-dy}px) scale(${1 - Math.min(dy, 300) / 1500})`; el.style.borderRadius = "24px"; }
+  };
+  const onEnd = (e: React.TouchEvent) => {
+    const s = touch.current, el = sheet.current;
+    touch.current = null;
+    if (!s || !s.mode || !el) return;
+    const t = e.changedTouches[0];
+    const done = s.mode === "back" ? t.clientX - s.x > 80 : s.y - t.clientY > 70;
+    if (done) { el.style.transform = ""; close(); }
+    else { el.style.transition = "transform .2s"; el.style.transform = ""; el.style.borderRadius = ""; setTimeout(() => { if (el) el.style.transition = ""; }, 220); }
   };
 
   const Icon = ({ id, label = true }: { id: string; label?: boolean }) => {
     const a = byId(id);
     return (
-      <button className="flex flex-col items-center gap-1 w-18" onClick={() => launch(id)} aria-label={a.title}>
-        <img src={a.img} alt="" className="size-15 rounded-[14px] shadow-lg" draggable={false} />
-        {label && <span className="text-[11px] text-white drop-shadow">{a.title}</span>}
+      <button className="flex flex-col items-center gap-1.5 w-[76px] active:opacity-70" onClick={(e) => launch(id, e.currentTarget.querySelector("img")!)} aria-label={a.title}>
+        <img src={a.img} alt="" className="size-[62px] rounded-[14px] shadow-[0_2px_8px_rgba(0,0,0,.25)]" draggable={false} />
+        {label && <span className="text-[12px] text-white leading-none" style={{ textShadow: "0 1px 3px rgba(0,0,0,.45)" }}>{a.title}</span>}
       </button>
     );
   };
@@ -51,39 +87,77 @@ export default function Mobile() {
   const cur = open ? byId(open) : null;
 
   return (
-    <div
-      className="fixed inset-0 overflow-hidden bg-cover bg-center"
-      style={{ backgroundImage: `url(${dark ? wallpapers.night : wallpapers.day})` }}
-    >
-      <StatusBar />
-      <div className="px-6 pt-6 text-white drop-shadow">
-        <div className="text-3xl font-bold">{user.name}</div>
-        <div className="text-sm opacity-90">QA Engineer · Cairo</div>
-      </div>
-      <div className="grid grid-cols-4 gap-y-6 px-4 pt-8 justify-items-center">
-        {homeIds.map((id) => <Icon key={id} id={id} />)}
+    <div className="fixed inset-0 overflow-hidden ios-wall select-none" style={{ touchAction: "manipulation" }}>
+      <StatusBar light />
+
+      <div className="mx-4 mt-3 rounded-[22px] p-4 backdrop-blur-xl bg-slate-900/30 border border-white/25 text-white shadow-lg">
+        <div className="text-[13px] opacity-90">{profile.title} · Cairo</div>
+        <div className="text-2xl font-bold -mt-0.5">{user.name}</div>
+        <div className="flex gap-6 mt-3">
+          {profile.facts.map((f) => (
+            <div key={f.label}>
+              <div className="text-xl font-bold leading-tight">{f.value}</div>
+              <div className="text-[11px] opacity-85">{f.label}</div>
+            </div>
+          ))}
+        </div>
       </div>
 
-      <div className="absolute bottom-6 inset-x-3 rounded-[28px] backdrop-blur-2xl bg-white/25 px-3 py-3 flex justify-around">
+      <div className="grid grid-cols-4 gap-y-5 px-3 pt-6 justify-items-center">
+        {gridIds.map((id) => <Icon key={id} id={id} />)}
+      </div>
+
+      <div className="absolute inset-x-0 flex flex-col items-center" style={{ bottom: "calc(env(safe-area-inset-bottom) + 108px)" }}>
+        <div className="px-4 py-1.5 rounded-full backdrop-blur-xl bg-white/30 text-white text-[13px] flex items-center gap-1.5">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
+          Search
+        </div>
+      </div>
+      <div className="absolute inset-x-3 rounded-[32px] backdrop-blur-2xl bg-white/30 border border-white/30 px-3 py-3.5 flex justify-around" style={{ bottom: "calc(env(safe-area-inset-bottom) + 14px)" }}>
         {dockIds.map((id) => <Icon key={id} id={id} label={false} />)}
       </div>
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-1.5 rounded-full bg-white/90" />
 
       {cur && (
         <div
-          className="absolute inset-0 bg-zinc-900 flex flex-col z-50"
-          style={{
-            animation: `${closing ? "sheetOut" : "sheetIn"} 0.26s ease-out forwards`,
-            borderRadius: "0"
-          }}
+          ref={sheet}
+          className="absolute inset-0 bg-zinc-900 flex flex-col z-50 overflow-hidden"
+          style={{ transformOrigin: origin, animation: `${phase === "out" ? "appOut" : "appIn"} .24s ease-out forwards` }}
+          onTouchStart={onStart}
+          onTouchMove={onMove}
+          onTouchEnd={onEnd}
         >
-          <div className="h-11 flex items-end justify-between px-4 pb-2 bg-zinc-900 text-white border-b border-zinc-800">
-            <button className="text-sky-400 text-base" onClick={close}>‹ Home</button>
-            <span className="font-semibold">{cur.title}</span>
-            <span className="w-12" />
+          <div className="bg-zinc-900 text-white shrink-0 border-b border-zinc-800">
+            <StatusBar light />
+            <div className="h-10 flex items-center justify-between px-4">
+              <button className="text-sky-400 text-base w-16 text-left" onClick={close}>‹ Home</button>
+              <span className="font-semibold">{cur.title}</span>
+              <span className="w-16" />
+            </div>
           </div>
-          <div className="flex-1 min-h-0 relative">{cur.content}</div>
-          <button className="h-7 flex items-center justify-center bg-zinc-900" onClick={close} aria-label="Home">
+          <div className="flex-1 min-h-0 relative">
+            <div className="absolute inset-0 flex flex-col">
+              <div className="flex-1 min-h-0 relative">{cur.content}</div>
+              {cur.id === "terminal" && (
+                <div className="flex gap-2 overflow-x-auto px-3 py-2 bg-zinc-800 shrink-0">
+                  {chips.map((c) => (
+                    <button
+                      key={c}
+                      className="px-3 py-1 rounded-full bg-zinc-700 text-sm text-white whitespace-nowrap font-mono"
+                      onClick={() => {
+                        const input = [...document.querySelectorAll<HTMLInputElement>("input[id^=terminal-input-]")].pop();
+                        if (!input) return;
+                        const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+                        set.call(input, c);
+                        input.dispatchEvent(new Event("input", { bubbles: true }));
+                        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+                      }}
+                    >{c}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+          <button className="shrink-0 flex items-center justify-center bg-zinc-900" style={{ height: "calc(env(safe-area-inset-bottom) + 22px)" }} onClick={close} aria-label="Go home">
             <span className="w-32 h-1.5 rounded-full bg-white/80" />
           </button>
         </div>
