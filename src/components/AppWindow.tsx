@@ -75,10 +75,11 @@ const Btn = ({ bg, bd, onClick, children, disabled }: any) => (
     // act on press so the first click works even on a back window
     onMouseDown={(e) => {
       e.stopPropagation();
-      if (!disabled && e.button === 0) onClick();
+      if (!disabled && e.button === 0) onClick(e);
     }}
     onClick={(e) => {
-      if (e.detail === 0 && !disabled) onClick(); // keyboard activation
+      e.stopPropagation();
+      if (e.detail === 0 && !disabled) onClick(e); // keyboard activation
     }}
     disabled={disabled}
   >

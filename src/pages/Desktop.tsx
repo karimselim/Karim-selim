@@ -97,8 +97,9 @@ export default function Desktop(props: MacActions) {
       ids.forEach((id) => openApp(id));
     }
   };
+  const downOnBg = useRef(false);
   const onBackground = (e: React.MouseEvent) => {
-    if (!isBg(e)) return;
+    if (!isBg(e) || !downOnBg.current) return;
     if (e.detail > 1) {
       // second click of a double click: cancel the pending minimize/restore
       if (bgTimer.current) clearTimeout(bgTimer.current);
@@ -109,7 +110,7 @@ export default function Desktop(props: MacActions) {
     bgTimer.current = setTimeout(toggleAll, 240);
   };
   const onBackgroundDouble = (e: React.MouseEvent) => {
-    if (!isBg(e)) return;
+    if (!isBg(e) || !downOnBg.current) return;
     if (bgTimer.current) clearTimeout(bgTimer.current);
     bgTimer.current = null;
     toggleFullScreen(!isFullScreen());
@@ -288,7 +289,8 @@ export default function Desktop(props: MacActions) {
     <div
       onClick={onBackground}
       onDoubleClick={onBackgroundDouble}
-      onMouseDownCapture={() => {
+      onMouseDownCapture={(e) => {
+        downOnBg.current = isBg(e);
         menuWasOpen.current =
           !!document.querySelector(".menu-box, .shadow-menu") || state.spotlight || state.showLaunchpad;
       }}
