@@ -130,3 +130,7 @@ html, body, #root, #root * { -webkit-user-select: none; user-select: none; -webk
 input, textarea { -webkit-user-select: text; user-select: text; }
 a, button, summary, label, li, img, [role="button"] { cursor: default !important; }
 a img { -webkit-user-drag: none; }
+
+[contenteditable="true"], [contenteditable="true"] *, .ProseMirror, .ProseMirror * { -webkit-user-select: text !important; user-select: text !important; cursor: text !important; }
+[contenteditable="true"] a { cursor: pointer !important; }
+.win-anim { transition: transform .5s cubic-bezier(.32,.72,0,1), width .5s cubic-bezier(.32,.72,0,1), height .5s cubic-bezier(.32,.72,0,1) !important; }

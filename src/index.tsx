@@ -76,11 +76,11 @@ export default function App() {
 
 document.addEventListener("contextmenu", (e) => {
   const t = e.target as HTMLElement;
-  if (!(t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement)) e.preventDefault();
+  if (!(t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t.closest?.("[contenteditable=true]"))) e.preventDefault();
 });
 document.addEventListener("copy", (e) => {
   const t = e.target as HTMLElement;
-  if (!(t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement)) e.preventDefault();
+  if (!(t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t.closest?.("[contenteditable=true]"))) e.preventDefault();
 });
 
 const rootElement = document.getElementById("root") as HTMLElement;

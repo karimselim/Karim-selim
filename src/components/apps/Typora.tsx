@@ -16,7 +16,7 @@ const MilkdownEditor = () => {
       .config((ctx) => {
         ctx.set(rootCtx, root);
         ctx.set(defaultValueCtx, typoraMd);
-        ctx.update(editorViewOptionsCtx, (prev) => ({ ...prev, editable: () => false }));
+        ctx.update(editorViewOptionsCtx, (prev) => ({ ...prev, editable: () => true }));
         ctx
           .get(listenerCtx)
           .mounted((ctx) => {
