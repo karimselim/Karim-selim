@@ -127,14 +127,19 @@ const Window = (props: WindowProps) => {
     });
   }, [winWidth, winHeight]);
 
-  const [anim, setAnim] = useState(false);
-  const firstMax = useRef(true);
+  const [, force] = useState(0);
+  const lastMax = useRef(props.max);
+  const animating = useRef(false);
+  if (lastMax.current !== props.max) {
+    lastMax.current = props.max;
+    animating.current = true;
+  }
   useEffect(() => {
-    if (firstMax.current) { firstMax.current = false; return; }
-    setAnim(true);
-    const t = setTimeout(() => setAnim(false), 600);
+    if (!animating.current) return;
+    const t = setTimeout(() => { animating.current = false; force((n) => n + 1); }, 650);
     return () => clearTimeout(t);
   }, [props.max]);
+  const anim = animating.current;
 
   const round = props.max ? "rounded-none" : "rounded-lg";
   const minimized = props.min
@@ -196,7 +201,7 @@ const Window = (props: WindowProps) => {
       lockAspectRatioExtraHeight={props.aspectRatio ? appBarHeight : undefined}
       style={{ zIndex: props.z }}
       onMouseDown={() => props.focus(props.id)}
-      className={`overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${minimized} ${anim ? "win-anim" : ""}`}
+      className={`overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${minimized} ${anim ? "win-anim" : ""} win-open`}
       id={`window-${props.id}`}
     >
       <div
