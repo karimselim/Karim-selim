@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function WorksPage() {
   return (
-    <div className="relative z-10 w-full selection:bg-red-900 pt-36 md:pt-48 pb-24 px-6 md:px-16 lg:px-24 max-w-7xl mx-auto">
+    <div className="relative z-10 w-full selection:bg-sky-900 pt-36 md:pt-48 pb-24 px-6 md:px-16 lg:px-24 max-w-7xl mx-auto">
       <h1 className="font-cinzel text-5xl md:text-8xl uppercase text-neutral-100 leading-none">
         Work
       </h1>
@@ -22,14 +22,14 @@ export default function WorksPage() {
           <li key={p.slug}>
             <Link
               href={`/works/${p.slug}`}
-              className="group flex h-full flex-col justify-between border border-neutral-800 bg-[#0a0a0a] p-8 md:p-10 transition-[border-color,box-shadow] duration-500 hover:border-[#8a0303] hover:shadow-[0_0_30px_rgba(138,3,3,0.25)]"
+              className="group flex h-full flex-col justify-between border border-neutral-800 bg-[#0a0a0a] p-8 md:p-10 transition-[border-color,box-shadow] duration-500 hover:border-[#38bdf8] hover:shadow-[0_0_30px_rgba(56,189,248,0.25)]"
             >
               <div>
                 <div className="flex justify-between items-start">
                   <span className="font-cinzel text-5xl text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.25)]">
                     {p.index}
                   </span>
-                  <span className="text-[10px] tracking-[0.25em] uppercase text-[#8a0303] font-sans">
+                  <span className="text-[10px] tracking-[0.25em] uppercase text-[#38bdf8] font-sans">
                     {p.kind}
                   </span>
                 </div>

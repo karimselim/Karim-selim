@@ -53,7 +53,7 @@ export default function About() {
     <section
       id="about"
       ref={containerRef}
-      className="relative min-h-screen w-full flex items-center z-10 text-white selection:bg-red-900 overflow-hidden"
+      className="relative min-h-screen w-full flex items-center z-10 text-white selection:bg-sky-900 overflow-hidden"
     >
       <div className="absolute inset-0 bg-linear-to-b from-transparent to-[#050505] pointer-events-none z-0"></div>
 
@@ -84,7 +84,7 @@ export default function About() {
 
           <div className="space-y-6 text-neutral-300 font-serif leading-relaxed text-lg md:text-xl">
             <p>
-              <span className="text-5xl font-cinzel text-[#8a0303] float-left mr-3 mt-1 leading-none drop-shadow-[0_0_15px_rgba(138,3,3,0.5)]">
+              <span className="text-5xl font-cinzel text-[#38bdf8] float-left mr-3 mt-1 leading-none drop-shadow-[0_0_15px_rgba(56,189,248,0.5)]">
                 U
               </span>
               sers don&apos;t read bug reports. They just leave. So I build the

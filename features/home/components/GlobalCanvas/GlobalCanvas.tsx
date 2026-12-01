@@ -116,7 +116,7 @@ export function GlobalCanvas() {
             <pointLight
               position={[-2, -5, -2]}
               intensity={50}
-              color="#8a0303"
+              color="#38bdf8"
               distance={10}
               decay={2}
             />

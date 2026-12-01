@@ -58,7 +58,7 @@ export default function Hero() {
   return (
     <section
       ref={containerRef}
-      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden text-white z-10 selection:bg-red-900"
+      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden text-white z-10 selection:bg-sky-900"
       style={{ perspective: "1000px" }}
     >
       <div
@@ -84,7 +84,7 @@ export default function Hero() {
           className="text-8xl md:text-[12vw] font-cinzel font-black italic uppercase tracking-tighter text-transparent leading-[0.8] self-end mt-[-2vh]"
           style={{
             WebkitTextStroke: "2px rgba(255,255,255,0.9)",
-            filter: "drop-shadow(0 0 20px rgba(200,0,0,0.3))",
+            filter: "drop-shadow(0 0 20px rgba(56,189,248,0.3))",
           }}
         >
           BREAK
