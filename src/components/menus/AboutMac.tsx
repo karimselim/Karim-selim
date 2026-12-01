@@ -15,13 +15,13 @@ export default function AboutMac({ close }: { close: () => void }) {
         style={{ background: "rgba(246,246,248,.82)", backdropFilter: "blur(40px) saturate(1.8)", WebkitBackdropFilter: "blur(40px) saturate(1.8)" }}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex pl-3 pt-3 pb-1">
+        <div className="traffic-lights flex pl-3 pt-3 pb-1">
           <button className="tl-btn" style={{ background: "#ff5f57", borderColor: "#e2463f" }} onClick={close} aria-label="Close">
             <svg width="8" height="8" viewBox="0 0 8 8" className="icon" fill="none" stroke="#4d0000" strokeWidth="1.3" strokeLinecap="round"><path d="M1.2 1.2l5.6 5.6M6.8 1.2L1.2 6.8" /></svg>
           </button>
           <span className="tl-dis" /><span className="tl-dis" />
         </div>
-        <div className="mx-auto mt-2 size-[120px] rounded-full" style={{ background: "conic-gradient(from 200deg, #5ac8fa, #af52de, #ff5f8f, #ffb340, #34c759, #5ac8fa)", filter: "saturate(.9)" }} />
+        <div className="mx-auto mt-2 size-[120px] rounded-[28px] flex items-center justify-center text-white" style={{ background: "linear-gradient(160deg,#3a3a3c,#000)" }}><span className="i-ri:apple-fill" style={{ fontSize: 76 }} /></div>
         <div className="mt-3 text-[22px] font-bold tracking-tight">macOS Tahoe</div>
         <div className="text-[12px] text-black/50">Version 26</div>
         <div className="mt-4 text-[13px] font-semibold">{user.name}'s MacBook Pro</div>
