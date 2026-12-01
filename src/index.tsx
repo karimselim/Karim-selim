@@ -5,6 +5,7 @@ import Desktop from "~/pages/Desktop";
 import Login from "~/pages/Login";
 import Boot from "~/pages/Boot";
 import Mobile from "~/pages/Mobile";
+import FullscreenBanner from "~/components/portfolio/FullscreenBanner";
 
 import "@unocss/reset/tailwind.css";
 import "uno.css";
@@ -79,5 +80,6 @@ const root = createRoot(rootElement);
 root.render(
   <React.StrictMode>
     <App />
+    <FullscreenBanner />
   </React.StrictMode>
 );
