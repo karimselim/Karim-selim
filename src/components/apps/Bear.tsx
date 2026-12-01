@@ -88,32 +88,25 @@ const Middlebar = ({ items, cur, setContent }: MiddlebarProps) => {
       {items.map((item: BearMdData, index: number) => (
         <li
           key={`bear-midbar-${item.id}`}
-          className={`h-24 flex flex-col cursor-default border-l-2 pl-2 mb-1 ${
+          className={`flex flex-col cursor-default border-l-2 ${
             cur === index
               ? "border-red-500 bg-white dark:bg-gray-900"
               : "border-transparent bg-transparent"
           } hover:(bg-white dark:bg-gray-900)`}
           onClick={() => setContent(item.id, item.file, index)}
         >
-          <div className="h-8 mt-3 hstack">
-            <div className="-mt-1 w-10 vstack text-c-500">
-              <span className={item.icon} />
-            </div>
-            <span className="relative flex-1 font-bold" text="gray-900 dark:gray-100">
+          <div className="flex items-start gap-2 pl-3 pr-3 pt-3">
+            <span className={`${item.icon} shrink-0 mt-1 text-c-500`} />
+            <span className="flex-1 font-bold leading-snug text-gray-900 dark:text-gray-100">
               {item.title}
-              {item.link && (
-                <a
-                  pos="absolute top-1 right-4"
-                  href={item.link}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <span className="i-ant-design:link-outlined text-c-500" />
-                </a>
-              )}
             </span>
+            {item.link && (
+              <a className="shrink-0 mt-0.5" href={item.link} target="_blank" rel="noreferrer">
+                <span className="i-ant-design:link-outlined text-c-500" />
+              </a>
+            )}
           </div>
-          <div className="flex-1 ml-10 pl-1" p="b-2 r-1" text="sm c-500" border="b c-300">
+          <div className="mx-3 mt-1 pl-6 pb-3 text-sm leading-snug text-c-500 border-b border-c-300">
             {item.excerpt}
           </div>
         </li>
