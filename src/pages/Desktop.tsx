@@ -1,6 +1,7 @@
 import React from "react";
 import { apps, wallpapers } from "~/configs";
-import { minMarginY } from "~/utils";
+import { minMarginY, isFullScreen } from "~/utils";
+import { session } from "~/stores/session";
 import type { MacActions } from "~/types";
 
 interface DesktopState {
@@ -24,7 +25,7 @@ interface DesktopState {
 }
 
 export default function Desktop(props: MacActions) {
-  const [state, setState] = useState({
+  const [state, setState] = useState(() => (session.desktop ? { ...session.desktop, minApps: {}, showLaunchpad: false, spotlight: false } : {
     showApps: {},
     appsZ: {},
     maxApps: {},
@@ -34,11 +35,13 @@ export default function Desktop(props: MacActions) {
     currentTitle: "Finder",
     hideDockAndTopbar: false,
     spotlight: false
-  } as DesktopState);
+  }) as DesktopState);
+  useEffect(() => { session.desktop = state; }, [state]);
 
   const [spotlightBtnRef, setSpotlightBtnRef] =
     useState<React.RefObject<HTMLDivElement> | null>(null);
 
+  const { fullscreen, toggleFullScreen } = useStore((st) => ({ fullscreen: st.fullscreen, toggleFullScreen: st.toggleFullScreen }));
   const { dark, brightness } = useStore((state) => ({
     dark: state.dark,
     brightness: state.brightness
@@ -73,14 +76,15 @@ export default function Desktop(props: MacActions) {
   };
 
   useEffect(() => {
-    getAppsData();
+    if (!session.desktop) getAppsData();
   }, []);
 
   const bgMinned = useRef<string[]>([]);
   const menuWasOpen = useRef(false);
-  const onBackground = (e: React.MouseEvent) => {
-    if (menuWasOpen.current) { menuWasOpen.current = false; return; }
-    if (e.target !== e.currentTarget && !(e.target as HTMLElement).classList.contains("window-bound")) return;
+  const bgTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isBg = (e: React.MouseEvent) =>
+    e.target === e.currentTarget || (e.target as HTMLElement).classList.contains("window-bound");
+  const toggleAll = () => {
     if (bgMinned.current.length === 0) {
       const ids = apps
         .filter((a) => a.desktop && state.showApps[a.id] && !state.minApps[a.id])
@@ -92,6 +96,23 @@ export default function Desktop(props: MacActions) {
       bgMinned.current = [];
       ids.forEach((id) => openApp(id));
     }
+  };
+  const onBackground = (e: React.MouseEvent) => {
+    if (!isBg(e)) return;
+    if (e.detail > 1) {
+      // second click of a double click: cancel the pending minimize/restore
+      if (bgTimer.current) clearTimeout(bgTimer.current);
+      bgTimer.current = null;
+      return;
+    }
+    if (menuWasOpen.current) { menuWasOpen.current = false; return; }
+    bgTimer.current = setTimeout(toggleAll, 240);
+  };
+  const onBackgroundDouble = (e: React.MouseEvent) => {
+    if (!isBg(e)) return;
+    if (bgTimer.current) clearTimeout(bgTimer.current);
+    bgTimer.current = null;
+    toggleFullScreen(!isFullScreen());
   };
 
   const toggleLaunchpad = (target: boolean): void => {
@@ -130,11 +151,11 @@ export default function Desktop(props: MacActions) {
     const maxApps = state.maxApps;
     if (target === undefined) target = !maxApps[id];
     maxApps[id] = target;
-    setState({
-      ...state,
+    setState((prev) => ({
+      ...prev,
       maxApps: maxApps,
       hideDockAndTopbar: target
-    });
+    }));
   };
 
   const setAppMin = (id: string, target?: boolean): void => {
@@ -207,7 +228,8 @@ export default function Desktop(props: MacActions) {
       showApps: showApps,
       appsZ: appsZ,
       maxZ: maxZ,
-      currentTitle: currentApp.title
+      currentTitle: currentApp.title,
+      showLaunchpad: false
     });
 
     const minApps = state.minApps;
@@ -265,6 +287,7 @@ export default function Desktop(props: MacActions) {
   return (
     <div
       onClick={onBackground}
+      onDoubleClick={onBackgroundDouble}
       onMouseDownCapture={() => {
         menuWasOpen.current =
           !!document.querySelector(".menu-box, .shadow-menu") || state.spotlight || state.showLaunchpad;
@@ -303,7 +326,7 @@ export default function Desktop(props: MacActions) {
       )}
 
       {/* Launchpad */}
-      <Launchpad show={state.showLaunchpad} toggleLaunchpad={toggleLaunchpad} />
+      <Launchpad show={state.showLaunchpad} toggleLaunchpad={toggleLaunchpad} openApp={openApp} />
 
       {/* Dock */}
       <Dock

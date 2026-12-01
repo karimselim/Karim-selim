@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Rnd } from "react-rnd";
 import { minMarginX, minMarginY, appBarHeight } from "~/utils";
+import { session } from "~/stores/session";
+
+const minTopPx = 42; // menu bar is 32px
+const minGapY = 10; // keep the title bar clearly below the menu bar
 
 const FullIcon = ({ size }: { size: number }) => (
   <svg
@@ -68,7 +72,14 @@ const Btn = ({ bg, bd, onClick, children, disabled }: any) => (
   <button
     className="tl-btn"
     style={{ background: disabled ? "#ccc" : bg, borderColor: disabled ? "#bbb" : bd }}
-    onClick={onClick}
+    // act on press so the first click works even on a back window
+    onMouseDown={(e) => {
+      e.stopPropagation();
+      if (!disabled && e.button === 0) onClick();
+    }}
+    onClick={(e) => {
+      if (e.detail === 0 && !disabled) onClick(); // keyboard activation
+    }}
     disabled={disabled}
   >
     {children}
@@ -108,17 +119,17 @@ const Window = (props: WindowProps) => {
   const { winWidth, winHeight } = useWindowSize();
 
   const initWidth = Math.min(winWidth, props.width || 640);
-  const initHeight = Math.min(winHeight, props.height || 400);
+  const initHeight = Math.min(winHeight - minMarginY - dockSize - 30, props.height || 400);
 
-  const [state, setState] = useState<WindowState>({
+  const [state, setState] = useState<WindowState>(session.geo[props.id] ?? {
     width: initWidth,
     height: initHeight,
     // "+ winWidth" because of the boundary for windows
     x: winWidth + (winWidth - initWidth) / 2 + (props.x || 0),
     // "- minMarginY" because of the boundary for windows
-    y: (winHeight - initHeight - dockSize - minMarginY) / 2 + (props.y || 0)
+    y: Math.max(minGapY, (winHeight - initHeight - dockSize - minMarginY) / 2 + (props.y || 0))
   });
-
+  useEffect(() => { session.geo[props.id] = state; }, [state]);
   useEffect(() => {
     setState({
       ...state,
@@ -156,7 +167,6 @@ const Window = (props: WindowProps) => {
 
   return (
     <Rnd
-      bounds="parent"
       size={{
         width: width,
         height: height
@@ -175,10 +185,12 @@ const Window = (props: WindowProps) => {
             ),
         y: props.max
           ? -minMarginY // because of boundary
-          : Math.min(
-              // "- minMarginY" because of the boundary for windows
-              winHeight - minMarginY - (dockSize + 15 + minMarginY),
-              Math.max(0, state.y)
+          : Math.max(
+              minGapY, // title bar always below the menu bar
+              Math.min(
+                winHeight - minMarginY - (dockSize + 15 + minMarginY),
+                state.y
+              )
             )
       }}
       onDragStop={(e, d) => {
@@ -195,13 +207,14 @@ const Window = (props: WindowProps) => {
       minWidth={props.minWidth ? props.minWidth : 200}
       minHeight={props.minHeight ? props.minHeight : 150}
       dragHandleClassName="window-bar"
+      cancel=".tl-btn"
       disableDragging={props.max}
       enableResizing={!props.max}
       lockAspectRatio={props.aspectRatio}
       lockAspectRatioExtraHeight={props.aspectRatio ? appBarHeight : undefined}
-      style={{ zIndex: props.z }}
+      style={{ zIndex: props.z, top: 0, left: 0 }}
       onMouseDown={() => props.focus(props.id)}
-      className={`overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${minimized} ${anim ? "win-anim" : ""} win-open`}
+      className={`overflow-hidden ${round} ${border} shadow-lg shadow-black/30 win-open ${minimized} ${anim ? "win-anim" : ""}`}
       id={`window-${props.id}`}
     >
       <div

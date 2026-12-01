@@ -134,5 +134,5 @@ a img { -webkit-user-drag: none; }
 [contenteditable="true"], [contenteditable="true"] *, .ProseMirror, .ProseMirror * { -webkit-user-select: text !important; user-select: text !important; cursor: text !important; }
 [contenteditable="true"] a { cursor: pointer !important; }
 .win-anim { transition: transform .5s cubic-bezier(.4,0,.2,1), width .5s cubic-bezier(.4,0,.2,1), height .5s cubic-bezier(.4,0,.2,1) !important; }
-@keyframes win-pop { from { opacity: 0; scale: .94; } to { opacity: 1; scale: 1; } }
+@keyframes win-pop { from { opacity: 0; } to { opacity: 1; } }
 .win-open { animation: win-pop .22s ease-out; }
