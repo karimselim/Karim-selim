@@ -6,7 +6,7 @@ export const Footer = () => (
   <footer className="w-full bg-[#050505] border-t border-neutral-900 text-white font-serif relative overflow-hidden py-20 px-8 lg:px-16">
     <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-12 relative z-10">
       <div className="flex flex-col gap-6">
-        <h2 className="text-6xl md:text-8xl font-bold italic tracking-tighter">KS.</h2>
+        <h2 className="text-6xl md:text-8xl font-bold italic tracking-tighter">KARIM</h2>
         <p className="text-neutral-500 font-sans text-xs tracking-[0.2em] uppercase max-w-xs leading-relaxed">
           Karim Selim, QA engineer in Cairo.
         </p>

@@ -74,7 +74,7 @@ export default function Skills() {
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10">
           {experience.map((e) => (
-            <div key={e.company} className="reveal-card border border-neutral-900 p-8 md:p-10">
+            <div key={e.company} className="reveal-card relative bg-[#080808] border border-neutral-800 p-8 md:p-10">
               <div className="flex items-baseline justify-between gap-4 mb-2">
                 <h4 className="font-cinzel text-2xl md:text-3xl text-neutral-100 uppercase">{e.company}</h4>
                 <span className="font-cinzel text-neutral-600 text-xl">{e.index}</span>
@@ -95,7 +95,7 @@ export default function Skills() {
         <div className="mt-16 text-center">
           <Link
             href="/contact"
-            className="inline-block px-10 py-4 border border-neutral-800 font-sans tracking-[0.3em] text-xs uppercase text-neutral-300 hover:text-white hover:border-[#8a0303] hover:bg-[#8a0303]/10 transition-all duration-300"
+            className="inline-block px-10 py-4 bg-[#050505] border border-neutral-800 font-sans tracking-[0.3em] text-xs uppercase text-neutral-300 hover:text-white hover:border-[#8a0303] hover:bg-[#8a0303]/10 transition-all duration-300"
           >
             Get in touch
           </Link>

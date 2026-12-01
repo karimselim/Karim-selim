@@ -18,10 +18,10 @@ export const Header = () => {
       <header className="fixed top-0 left-0 w-full z-50 px-8 lg:px-16 py-8 flex justify-between items-center mix-blend-difference text-white pointer-events-none">
         <Link
           href="/"
-          className="font-serif text-3xl font-bold italic tracking-widest pointer-events-auto"
-          aria-label="Karim Selim, home"
+          className="font-serif text-2xl md:text-3xl font-bold italic tracking-widest pointer-events-auto"
+          aria-label="Karim, home"
         >
-          KS.
+          KARIM
         </Link>
 
         <nav className="hidden md:flex gap-8 font-sans text-xs tracking-[0.2em] uppercase pointer-events-auto">
