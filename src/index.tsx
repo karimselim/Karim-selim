@@ -11,6 +11,9 @@ import "@unocss/reset/tailwind.css";
 import "uno.css";
 import "katex/dist/katex.min.css";
 import "~/styles/index.css";
+import { hideLinkStatus } from "~/utils/hideLinkStatus";
+
+hideLinkStatus();
 
 export default function App() {
   const [login, setLogin] = useState<boolean>(false);
