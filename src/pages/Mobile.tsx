@@ -13,11 +13,10 @@ const M: MApp[] = [
   { id: "github", title: "GitHub", icon: I.GithubIcon, link: "https://github.com/karimselim" },
   { id: "safari", title: "Safari", icon: I.SafariIcon, view: <CasesView />, navTitle: "Case studies" },
   { id: "mail", title: "Mail", icon: I.MailIcon, view: <ContactView />, navTitle: "Contact" },
-  { id: "files", title: "Files", icon: I.FilesIcon, view: <CVView />, navTitle: "CV" },
-  { id: "terminal", title: "Terminal", icon: I.TerminalIcon, view: <Terminal /> }
+  { id: "files", title: "Files", icon: I.FilesIcon, view: <CVView />, navTitle: "CV" }
 ];
 const gridIds = ["settings", "calendar", "notes", "clock", "github"];
-const dockIds = ["safari", "mail", "files", "terminal"];
+const dockIds = ["safari", "mail", "files"];
 
 const Clock = () => {
   const [t, setT] = useState(new Date());
