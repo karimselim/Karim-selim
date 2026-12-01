@@ -1,8 +1,23 @@
-import { apps, user } from "~/configs";
+import { user } from "~/configs";
+import * as I from "~/components/portfolio/IosIcons";
+import * as V from "~/components/portfolio/IosViews";
+import { CasesView, CVView, ContactView } from "~/components/portfolio/Views";
 import { profile } from "~/data/content";
 
-const gridIds = ["about", "experience", "skills", "cv", "github"];
-const dockIds = ["cases", "vscode", "terminal", "contact"];
+type MApp = { id: string; title: string; icon: () => JSX.Element; view?: JSX.Element; light?: boolean; link?: string; navTitle?: string };
+const M: MApp[] = [
+  { id: "settings", title: "Settings", icon: I.SettingsIcon, view: <V.SettingsView />, light: true, navTitle: "About" },
+  { id: "calendar", title: "Calendar", icon: I.CalendarIcon, view: <V.CalendarView />, light: true, navTitle: "Experience" },
+  { id: "notes", title: "Notes", icon: I.NotesIcon, view: <V.NotesView />, light: true, navTitle: "Skills" },
+  { id: "clock", title: "Clock", icon: I.ClockIcon, view: <V.ClockView /> },
+  { id: "github", title: "GitHub", icon: I.GithubIcon, link: "https://github.com/karimselim" },
+  { id: "safari", title: "Safari", icon: I.SafariIcon, view: <CasesView />, navTitle: "Case studies" },
+  { id: "mail", title: "Mail", icon: I.MailIcon, view: <ContactView />, navTitle: "Contact" },
+  { id: "files", title: "Files", icon: I.FilesIcon, view: <CVView />, navTitle: "CV" },
+  { id: "terminal", title: "Terminal", icon: I.TerminalIcon, view: <Terminal /> }
+];
+const gridIds = ["settings", "calendar", "notes", "clock", "github"];
+const dockIds = ["safari", "mail", "files", "terminal"];
 
 const Clock = () => {
   const [t, setT] = useState(new Date());
@@ -36,7 +51,7 @@ export default function Mobile() {
   const sheet = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number; mode: "" | "back" | "home" } | null>(null);
 
-  const byId = (id: string) => apps.find((a) => a.id === id)!;
+  const byId = (id: string) => M.find((a) => a.id === id)!;
   const launch = (id: string, el: HTMLElement) => {
     const a = byId(id);
     if (a.link) return void window.open(a.link, "_blank", "noreferrer");
@@ -77,8 +92,8 @@ export default function Mobile() {
   const Icon = ({ id, label = true }: { id: string; label?: boolean }) => {
     const a = byId(id);
     return (
-      <button className="flex flex-col items-center gap-1.5 w-[76px] active:opacity-70" onClick={(e) => launch(id, e.currentTarget.querySelector("img")!)} aria-label={a.title}>
-        <img src={a.img} alt="" className="size-[62px] rounded-[14px] shadow-[0_2px_8px_rgba(0,0,0,.25)]" draggable={false} />
+      <button className="flex flex-col items-center gap-1.5 w-[76px] active:opacity-70" onClick={(e) => launch(id, e.currentTarget.querySelector("span")!)} aria-label={a.title}>
+        <span className="size-[62px] block shadow-[0_2px_8px_rgba(0,0,0,.25)] rounded-[22.37%]"><a.icon /></span>
         {label && <span className="text-[12px] text-white leading-none" style={{ textShadow: "0 1px 3px rgba(0,0,0,.45)" }}>{a.title}</span>}
       </button>
     );
@@ -120,23 +135,23 @@ export default function Mobile() {
       {cur && (
         <div
           ref={sheet}
-          className="absolute inset-0 bg-zinc-900 flex flex-col z-50 overflow-hidden"
+          className={`absolute inset-0 flex flex-col z-50 overflow-hidden ${cur.light ? "bg-[#f2f2f7]" : "bg-zinc-900"}`}
           style={{ transformOrigin: origin, animation: `${phase === "out" ? "appOut" : "appIn"} .24s ease-out forwards` }}
           onTouchStart={onStart}
           onTouchMove={onMove}
           onTouchEnd={onEnd}
         >
-          <div className="bg-zinc-900 text-white shrink-0 border-b border-zinc-800">
-            <StatusBar light />
+          <div className={`shrink-0 border-b ${cur.light ? "bg-[#f2f2f7] text-black border-zinc-300" : "bg-zinc-900 text-white border-zinc-800"}`}>
+            <StatusBar light={!cur.light} />
             <div className="h-10 flex items-center justify-between px-4">
               <button className="text-sky-400 text-base w-16 text-left" onClick={close}>‹ Home</button>
-              <span className="font-semibold">{cur.title}</span>
+              <span className="font-semibold">{cur.navTitle ?? cur.title}</span>
               <span className="w-16" />
             </div>
           </div>
           <div className="flex-1 min-h-0 relative">
             <div className="absolute inset-0 flex flex-col">
-              <div className="flex-1 min-h-0 relative">{cur.content}</div>
+              <div className="flex-1 min-h-0 relative">{cur.view}</div>
               {cur.id === "terminal" && (
                 <div className="flex gap-2 overflow-x-auto px-3 py-2 bg-zinc-800 shrink-0">
                   {chips.map((c) => (
@@ -157,8 +172,8 @@ export default function Mobile() {
               )}
             </div>
           </div>
-          <button className="shrink-0 flex items-center justify-center bg-zinc-900" style={{ height: "calc(env(safe-area-inset-bottom) + 22px)" }} onClick={close} aria-label="Go home">
-            <span className="w-32 h-1.5 rounded-full bg-white/80" />
+          <button className={`shrink-0 flex items-center justify-center ${cur.light ? "bg-[#f2f2f7]" : "bg-zinc-900"}`} style={{ height: "calc(env(safe-area-inset-bottom) + 22px)" }} onClick={close} aria-label="Go home">
+            <span className={`w-32 h-1.5 rounded-full ${cur.light ? "bg-black/70" : "bg-white/80"}`} />
           </button>
         </div>
       )}
