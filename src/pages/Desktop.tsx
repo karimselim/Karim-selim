@@ -77,7 +77,9 @@ export default function Desktop(props: MacActions) {
   }, []);
 
   const bgMinned = useRef<string[]>([]);
+  const menuWasOpen = useRef(false);
   const onBackground = (e: React.MouseEvent) => {
+    if (menuWasOpen.current) { menuWasOpen.current = false; return; }
     if (e.target !== e.currentTarget && !(e.target as HTMLElement).classList.contains("window-bound")) return;
     if (bgMinned.current.length === 0) {
       const ids = apps
@@ -189,7 +191,7 @@ export default function Desktop(props: MacActions) {
 
     // move to the top (use a maximum z-index)
     const appsZ = state.appsZ;
-    const maxZ = state.maxZ + 1;
+    const maxZ = Math.max(state.maxZ, ...Object.values(appsZ).map(Number)) + 1;
     appsZ[id] = maxZ;
 
     // get the title of the currently opened app
@@ -263,6 +265,10 @@ export default function Desktop(props: MacActions) {
   return (
     <div
       onClick={onBackground}
+      onMouseDownCapture={() => {
+        menuWasOpen.current =
+          !!document.querySelector(".menu-box, .shadow-menu") || state.spotlight || state.showLaunchpad;
+      }}
       className="size-full overflow-hidden bg-center bg-cover"
       style={{
         backgroundImage: `url(${dark ? wallpapers.night : wallpapers.day})`,
