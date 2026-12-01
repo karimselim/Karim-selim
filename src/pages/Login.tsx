@@ -26,6 +26,15 @@ export default function Login(props: MacActions) {
     }
   };
 
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (["Shift", "Control", "Alt", "Meta", "CapsLock"].includes(e.key)) return;
+      loginHandle();
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  });
+
   return (
     <div
       className="size-full login text-center"
