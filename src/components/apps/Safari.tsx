@@ -4,14 +4,95 @@ import { checkURL } from "~/utils";
 import type { SiteSectionData, SiteData } from "~/types";
 import { projects } from "~/data/content";
 import { session } from "~/stores/session";
-import ReactMarkdown from "react-markdown";
+
+const sevStyle: Record<string, string> = {
+  Critical: "bg-red-100 text-red-700",
+  High: "bg-orange-100 text-orange-700",
+  Medium: "bg-amber-100 text-amber-700",
+  Low: "bg-sky-100 text-sky-700"
+};
+const heroGrad: Record<string, string> = {
+  "vendure-testing": "linear-gradient(135deg,#0f766e,#14b8a6)",
+  mosdev: "linear-gradient(135deg,#4338ca,#818cf8)",
+  "again-please": "linear-gradient(135deg,#15803d,#4ade80)",
+  "coffee-nation": "linear-gradient(135deg,#78350f,#d97706)"
+};
 
 const CasePage = ({ slug }: { slug: string }) => {
-  const [md, setMd] = useState("");
-  useEffect(() => { fetch(`markdown/${slug}.md`).then((r) => r.text()).then(setMd); }, [slug]);
+  const p = projects.find((x) => x.slug === slug);
+  if (!p) return <div className="w-full safari-content flex-center bg-white text-zinc-500">Page not found</div>;
+  const font = { fontFamily: "-apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" };
   return (
-    <div className="w-full safari-content overflow-y-scroll bg-white text-black">
-      <div className="markdown max-w-2xl mx-auto px-6 py-8 space-y-3"><ReactMarkdown>{md}</ReactMarkdown></div>
+    <div className="w-full safari-content overflow-y-scroll bg-zinc-50 text-zinc-900" style={font}>
+      <div className="px-8 py-10 text-white" style={{ background: heroGrad[slug] || "linear-gradient(135deg,#1e293b,#475569)" }}>
+        <div className="max-w-3xl mx-auto">
+          <div className="text-xs uppercase tracking-widest opacity-80">{p.kind}</div>
+          <h1 className="mt-2 text-4xl font-bold leading-tight">{p.title}</h1>
+          <p className="mt-3 text-lg opacity-90 max-w-xl">{p.summary}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {p.chips.map((c) => (
+              <span key={c} className="px-3 py-1 rounded-full bg-white/20 text-xs font-medium backdrop-blur">{c}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="max-w-3xl mx-auto px-8 py-8 space-y-10">
+        <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(p.stats.length, 4)}, minmax(0,1fr))` }}>
+          {p.stats.map((s) => (
+            <div key={s.label} className="rounded-2xl bg-white p-4 shadow-sm border border-zinc-200 -mt-14">
+              <div className="text-3xl font-bold">{s.value}</div>
+              <div className="mt-1 text-xs text-zinc-500 leading-snug">{s.label}</div>
+            </div>
+          ))}
+        </div>
+        <section>
+          <h2 className="text-xl font-semibold">The problem</h2>
+          <p className="mt-2 text-zinc-600 leading-relaxed">{p.problem}</p>
+        </section>
+        <section>
+          <h2 className="text-xl font-semibold">What I tested</h2>
+          <ul className="mt-3 space-y-2">
+            {p.tested.map((t) => (
+              <li key={t} className="flex gap-3 rounded-xl bg-white border border-zinc-200 p-3 text-sm text-zinc-700">
+                <span className="mt-1.5 size-2 shrink-0 rounded-full bg-emerald-500" />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h2 className="text-xl font-semibold">Tools</h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {p.tools.map((t) => (
+              <span key={t} className="px-3 py-1 rounded-full bg-zinc-900 text-white text-xs">{t}</span>
+            ))}
+          </div>
+          {p.note && <p className="mt-4 text-sm text-zinc-600 leading-relaxed">{p.note}</p>}
+        </section>
+        {p.bugs && p.bugs.length > 0 && (
+          <section>
+            <h2 className="text-xl font-semibold">{p.bugsTitle || "Bugs found"}</h2>
+            <div className="mt-3 space-y-2">
+              {p.bugs.map((b) => (
+                <div key={b.title} className="rounded-xl bg-white border border-zinc-200 p-3 flex gap-3 items-start">
+                  <span className={`shrink-0 px-2 py-0.5 rounded-md text-xs font-semibold ${sevStyle[b.severity]}`}>{b.severity}</span>
+                  <div>
+                    <div className="text-sm font-medium">{b.title}</div>
+                    {b.detail && <div className="mt-0.5 text-xs text-zinc-500">{b.detail}</div>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+        {p.links.length > 0 && (
+          <section className="flex flex-wrap gap-3 pb-6">
+            {p.links.map((l) => (
+              <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="px-4 py-2 rounded-full bg-blue-600 text-white text-sm font-medium">{l.label}</a>
+            ))}
+          </section>
+        )}
+      </div>
     </div>
   );
 };
