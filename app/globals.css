@@ -29,3 +29,5 @@ body {
 .font-cinzel {
   font-family: var(--font-cinzel);
 }
+
+.font-cinzel, h1, h2, h3, h4 { font-family: var(--font-geist-mono), monospace !important; letter-spacing: -0.02em; }

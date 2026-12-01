@@ -30,11 +30,11 @@ export default async function CaseStudy({ params }: { params: Promise<Params> })
   const next = projects[(i + 1) % projects.length];
 
   return (
-    <article className="relative z-10 w-full selection:bg-red-900 pt-36 md:pt-48 pb-24 px-6 md:px-16 lg:px-24 max-w-5xl mx-auto">
+    <article className="relative z-10 w-full selection:bg-green-900 pt-36 md:pt-48 pb-24 px-6 md:px-16 lg:px-24 max-w-5xl mx-auto">
       <Link href="/works" className="font-sans text-[10px] tracking-[0.3em] uppercase text-neutral-500 hover:text-white">
         Back to work
       </Link>
-      <p className="mt-10 font-sans text-[10px] tracking-[0.3em] uppercase text-[#8a0303]">{p.kind}</p>
+      <p className="mt-10 font-sans text-[10px] tracking-[0.3em] uppercase text-[#22c55e]">{p.kind}</p>
       <h1 className="mt-3 font-cinzel text-4xl md:text-7xl uppercase text-neutral-100 leading-tight">{p.title}</h1>
       <p className="mt-6 max-w-2xl font-serif text-lg md:text-xl text-neutral-300 leading-relaxed">{p.summary}</p>
 
@@ -48,21 +48,21 @@ export default async function CaseStudy({ params }: { params: Promise<Params> })
       </dl>
 
       <section className="mt-14">
-        <h2 className="font-sans text-xs tracking-[0.3em] uppercase text-[#8a0303] mb-4">The problem</h2>
+        <h2 className="font-sans text-xs tracking-[0.3em] uppercase text-[#22c55e] mb-4">The problem</h2>
         <p className="font-serif text-lg leading-relaxed text-neutral-300">{p.problem}</p>
       </section>
 
       <section className="mt-14">
-        <h2 className="font-sans text-xs tracking-[0.3em] uppercase text-[#8a0303] mb-4">What I tested</h2>
+        <h2 className="font-sans text-xs tracking-[0.3em] uppercase text-[#22c55e] mb-4">What I tested</h2>
         <ul className="space-y-3 font-serif text-lg text-neutral-300">
           {p.tested.map((t) => (
-            <li key={t} className="flex gap-3"><span className="text-[#8a0303]">⨯</span><span>{t}</span></li>
+            <li key={t} className="flex gap-3"><span className="text-[#22c55e]">⨯</span><span>{t}</span></li>
           ))}
         </ul>
       </section>
 
       <section className="mt-14">
-        <h2 className="font-sans text-xs tracking-[0.3em] uppercase text-[#8a0303] mb-4">Tools</h2>
+        <h2 className="font-sans text-xs tracking-[0.3em] uppercase text-[#22c55e] mb-4">Tools</h2>
         <div className="flex flex-wrap gap-2">
           {p.tools.map((t) => (
             <span key={t} className="border border-neutral-800 px-3 py-1 text-[10px] tracking-[0.2em] uppercase font-sans text-neutral-400">{t}</span>
@@ -74,7 +74,7 @@ export default async function CaseStudy({ params }: { params: Promise<Params> })
 
       {p.bugs && (
         <section className="mt-14">
-          <h2 className="font-sans text-xs tracking-[0.3em] uppercase text-[#8a0303] mb-6">{p.bugsTitle}</h2>
+          <h2 className="font-sans text-xs tracking-[0.3em] uppercase text-[#22c55e] mb-6">{p.bugsTitle}</h2>
           <ul className="divide-y divide-neutral-900 border-y border-neutral-900">
             {p.bugs.map((b) => (
               <li key={b.title} className="py-5 flex flex-col md:flex-row md:items-baseline gap-3 md:gap-6">
@@ -92,7 +92,7 @@ export default async function CaseStudy({ params }: { params: Promise<Params> })
       {p.links.length > 0 && (
         <section className="mt-14 flex flex-wrap gap-4">
           {p.links.map((l) => (
-            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="px-6 py-3 border border-neutral-800 font-sans text-[10px] tracking-[0.3em] uppercase text-neutral-300 hover:text-white hover:border-[#8a0303] transition-colors">
+            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="px-6 py-3 border border-neutral-800 font-sans text-[10px] tracking-[0.3em] uppercase text-neutral-300 hover:text-white hover:border-[#22c55e] transition-colors">
               {l.label}
             </a>
           ))}

@@ -12,7 +12,7 @@ export function GothicComponentScene() {
   const fallbackMaterial = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#8a0303",
+        color: "#22c55e",
         metalness: 0.8,
         roughness: 0.2,
       }),

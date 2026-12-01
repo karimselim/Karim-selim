@@ -58,7 +58,7 @@ export default function Hero() {
   return (
     <section
       ref={containerRef}
-      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden text-white z-10 selection:bg-red-900"
+      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden text-white z-10 selection:bg-green-900"
       style={{ perspective: "1000px" }}
     >
       <div
@@ -71,7 +71,7 @@ export default function Hero() {
           aria-hidden
           className="text-7xl md:text-[12vw] font-cinzel text-white uppercase tracking-tighter drop-shadow-2xl leading-[0.8] self-start md:ml-[10%]"
         >
-          BUILD
+          RUN
         </span>
         <span
           aria-hidden
@@ -84,7 +84,7 @@ export default function Hero() {
           className="text-8xl md:text-[12vw] font-cinzel font-black italic uppercase tracking-tighter text-transparent leading-[0.8] self-end mt-[-2vh]"
           style={{
             WebkitTextStroke: "2px rgba(255,255,255,0.9)",
-            filter: "drop-shadow(0 0 20px rgba(200,0,0,0.3))",
+            filter: "drop-shadow(0 0 20px rgba(34,197,94,0.3))",
           }}
         >
           BREAK

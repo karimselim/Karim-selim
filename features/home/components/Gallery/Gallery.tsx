@@ -13,14 +13,14 @@ function ProjectCard({ project, className }: { project: Project; className: stri
   return (
     <Link
       href={`/works/${project.slug}`}
-      className={`project-card group relative shrink-0 flex flex-col justify-between border border-neutral-800 bg-[#0a0a0a] p-8 md:p-10 transition-[border-color,box-shadow,transform] duration-500 hover:border-[#8a0303] hover:shadow-[0_0_30px_rgba(138,3,3,0.25)] ${className}`}
+      className={`project-card group relative shrink-0 flex flex-col justify-between border border-neutral-800 bg-[#0a0a0a] p-8 md:p-10 transition-[border-color,box-shadow,transform] duration-500 hover:border-[#22c55e] hover:shadow-[0_0_30px_rgba(34,197,94,0.25)] ${className}`}
     >
       <div>
         <div className="flex items-start justify-between">
-          <span className="font-cinzel text-6xl md:text-8xl text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.25)] group-hover:[-webkit-text-stroke:1px_rgba(138,3,3,0.9)] transition-all duration-500">
+          <span className="font-cinzel text-6xl md:text-8xl text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.25)] group-hover:[-webkit-text-stroke:1px_rgba(34,197,94,0.9)] transition-all duration-500">
             {project.index}
           </span>
-          <span className="text-[10px] font-sans tracking-[0.25em] text-[#8a0303] uppercase text-right">
+          <span className="text-[10px] font-sans tracking-[0.25em] text-[#22c55e] uppercase text-right">
             {project.kind}
           </span>
         </div>
@@ -116,7 +116,7 @@ function GalleryRow({ title, subtitle, items, isReverse = false }: GalleryRowPro
   if (isMobile) {
     return (
       <section className="relative w-full py-20 px-6">
-        <h2 className="text-sm font-sans tracking-[0.3em] text-[#8a0303] uppercase mb-4">
+        <h2 className="text-sm font-sans tracking-[0.3em] text-[#22c55e] uppercase mb-4">
           {subtitle}
         </h2>
         <h3 className="text-5xl font-cinzel text-neutral-200 uppercase mb-12">{title}</h3>
@@ -138,7 +138,7 @@ function GalleryRow({ title, subtitle, items, isReverse = false }: GalleryRowPro
         className="absolute inset-0 -z-10 pointer-events-none"
         style={{
           background:
-            "radial-gradient(60vw 60vw at 50% 50%, rgba(138,3,3,0.16), rgba(5,5,5,0) 70%)",
+            "radial-gradient(60vw 60vw at 50% 50%, rgba(34,197,94,0.16), rgba(5,5,5,0) 70%)",
         }}
       />
       <div
@@ -146,7 +146,7 @@ function GalleryRow({ title, subtitle, items, isReverse = false }: GalleryRowPro
         className={`flex h-full w-max items-center ${trackPadding} gap-24`}
       >
         <div className="relative z-30 flex flex-col justify-center h-full shrink-0 w-[34vw]">
-          <h2 className="text-sm font-sans tracking-[0.3em] text-[#8a0303] uppercase mb-4">
+          <h2 className="text-sm font-sans tracking-[0.3em] text-[#22c55e] uppercase mb-4">
             {subtitle}
           </h2>
           <h3 className="text-8xl font-cinzel text-neutral-200 uppercase">
@@ -169,7 +169,7 @@ function GalleryRow({ title, subtitle, items, isReverse = false }: GalleryRowPro
 
 export default function Gallery() {
   return (
-    <div id="work" className="relative z-0 w-full selection:bg-red-900 leading-normal">
+    <div id="work" className="relative z-0 w-full selection:bg-green-900 leading-normal">
       <GalleryRow title="Selected Work" subtitle="Case studies" items={projects} />
     </div>
   );
