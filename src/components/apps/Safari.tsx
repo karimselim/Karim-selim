@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { websites, wallpapers } from "~/configs";
 import { checkURL } from "~/utils";
 import type { SiteSectionData, SiteData } from "~/types";
@@ -11,6 +11,42 @@ const CasePage = ({ slug }: { slug: string }) => {
   return (
     <div className="w-full safari-content overflow-y-scroll bg-white text-black">
       <div className="markdown max-w-2xl mx-auto px-6 py-8 space-y-3"><ReactMarkdown>{md}</ReactMarkdown></div>
+    </div>
+  );
+};
+
+const SearchPage = ({ q }: { q: string }) => {
+  const [items, setItems] = useState<{ title: string; snippet: string; url: string }[] | null>(null);
+  useEffect(() => {
+    setItems(null);
+    fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&format=json&origin=*&srlimit=10`)
+      .then((r) => r.json())
+      .then((d) =>
+        setItems(
+          d.query.search.map((x: any) => ({
+            title: x.title,
+            snippet: x.snippet.replace(/<[^>]+>/g, ""),
+            url: `https://en.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g, "_"))}`
+          }))
+        )
+      )
+      .catch(() => setItems([]));
+  }, [q]);
+  return (
+    <div className="w-full safari-content overflow-y-scroll bg-white text-black">
+      <div className="max-w-2xl mx-auto px-6 py-6">
+        <div className="text-sm text-zinc-500 mb-4">Results for "{q}"</div>
+        {items === null && <div className="text-zinc-400">Searching...</div>}
+        {items && items.length === 0 && <div className="text-zinc-500">No results.</div>}
+        {items?.map((it) => (
+          <div key={it.url} className="mb-5">
+            <a href={it.url} target="_blank" rel="noreferrer" className="text-blue-700 text-lg" style={{ cursor: "default" }}>{it.title}</a>
+            <div className="text-xs text-green-700">{it.url}</div>
+            <div className="text-sm text-zinc-700">{it.snippet}</div>
+          </div>
+        ))}
+        <a href={`https://www.google.com/search?q=${encodeURIComponent(q)}`} target="_blank" rel="noreferrer" className="text-sm text-blue-700">Search Google for "{q}"</a>
+      </div>
     </div>
   );
 };
@@ -161,13 +197,30 @@ const Safari = ({ width }: SafariProps) => {
       if (url.substring(0, 7) !== "http://" && url.substring(0, 8) !== "https://")
         url = `https://${url}`;
     } else if (url !== "") {
-      url = `https://www.bing.com/search?q=${url}`;
+      setState({ goURL: "search://" + url, currentURL: url });
+      return;
     }
 
     setState({
       goURL: url,
       currentURL: url
     });
+  };
+
+  const [toast, setToast] = useState("");
+  const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 1600); };
+  const pageURL = () => {
+    const u = state.currentURL || "karim-selim.vercel.app";
+    return /^https?:\/\//.test(u) ? u : "https://" + u;
+  };
+  const copyLink = async () => {
+    try { await navigator.clipboard.writeText(pageURL()); flash("Link copied"); } catch { flash("Copy failed"); }
+  };
+  const shareLink = async () => {
+    if ((navigator as any).share) {
+      try { await (navigator as any).share({ title: "Karim Selim", url: pageURL() }); return; } catch { return; }
+    }
+    copyLink();
   };
 
   const pressURL = (e: React.KeyboardEvent) => {
@@ -180,7 +233,7 @@ const Safari = ({ width }: SafariProps) => {
   const hideLast = (width as number) < 640 ? "hidden" : "flex";
 
   return (
-    <div className="w-full h-full">
+    <div className="w-full h-full relative">
       {/* browser topbar */}
       <div className={`h-10 grid ${grid} items-center bg-c-white`}>
         <div className="flex px-2">
@@ -205,26 +258,31 @@ const Safari = ({ width }: SafariProps) => {
             type="text"
             value={state.currentURL}
             onChange={(e) => setState({ ...state, currentURL: e.target.value })}
-            onKeyPress={pressURL}
+            onKeyDown={pressURL}
             className="h-6 w-full p-2 rounded font-normal no-outline text-sm text-center text-c-500 bg-c-200"
             border="2 transparent focus:blue-400 dark:focus:blue-500"
             placeholder="Search or enter website name"
           />
         </div>
         <div className={`${hideLast} justify-end space-x-2 px-2`}>
-          <button className={`safari-btn w-9 ${buttonColor}`}>
+          <button className="safari-btn w-9 text-c-700" onClick={shareLink} title="Share">
             <span className="i-ion:share-outline" />
           </button>
-          <button className="safari-btn w-9 text-c-700">
+          <button className="safari-btn w-9 text-c-700" onClick={copyLink} title="Copy link">
             <span className="i-ion:copy-outline" />
           </button>
         </div>
       </div>
 
+      {toast && (
+        <div className="absolute z-20 top-12 right-3 px-3 py-1.5 rounded-lg bg-black/75 text-white text-xs">{toast}</div>
+      )}
       {/* browser content */}
       {wifi ? (
         state.goURL === "" ? (
           <NavPage setGoURL={setGoURL} width={width as number} />
+        ) : state.goURL.startsWith("search://") ? (
+          <SearchPage q={state.goURL.slice(9)} />
         ) : state.goURL.startsWith("karim://") ? (
           <CasePage slug={state.goURL.split("/").pop() as string} />
         ) : (
