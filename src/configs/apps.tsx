@@ -12,7 +12,8 @@ const Vs = () => (
 const apps: AppsData[] = [
   { id: "launchpad", title: "Launchpad", desktop: false, img: "img/icons/launchpad.png" },
   { id: "bear", title: "Bear", desktop: true, laptopOnly: true, width: 860, height: 500, show: true, y: -40, img: "img/icons/bear.png", content: <Bear /> },
-  { id: "notes", title: "Notes", desktop: true, phoneOnly: true, width: 860, height: 500, img: "img/icons/notes.png", content: <Bear /> },
+  { id: "profile", title: "Profile", desktop: true, phoneOnly: true, width: 860, height: 500, img: "img/icons/profile.svg", content: <Bear section={0} /> },
+  { id: "cases", title: "Case studies", desktop: true, phoneOnly: true, width: 860, height: 500, img: "img/icons/cases.svg", content: <Bear section={1} /> },
   { id: "safari", title: "Safari", desktop: true, width: 1024, minWidth: 375, minHeight: 200, x: -20, img: "img/icons/safari.png", content: <Safari /> },
   { id: "typora", title: "Typora", desktop: true, width: 600, height: 580, y: -20, img: "img/icons/typora.png", content: <Typora /> },
   { id: "settings", title: "Settings", desktop: true, phoneOnly: true, width: 400, height: 480, img: "img/icons/settings.png", content: <SettingsView /> },

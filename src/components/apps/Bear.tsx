@@ -2,7 +2,7 @@ import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeExternalLinks from "rehype-external-links";
-import bear from "~/configs/bear";
+import allBear from "~/configs/bear";
 import { sevCls } from "~/utils/sev";
 import { session } from "~/stores/session";
 import type { BearMdData } from "~/types";
@@ -58,7 +58,7 @@ const Sidebar = ({ cur, setMidBar }: SidebarProps) => {
         <span className="i-akar-icons:settings-vertical text-xl" />
       </div>
       <ul>
-        {bear.map((item, index) => (
+        {allBear.map((item, index) => (
           <li
             key={`bear-sidebar-${item.id}`}
             className={`pl-6 h-8 mb-1 hstack cursor-default ${
@@ -252,7 +252,7 @@ const Content = ({ contentID, contentURL }: ContentProps) => {
 const backLabel = "< Back";
 const notesLabel = "Notes";
 
-const findNote = (id: string) => {
+const findNote = (id: string, bear: typeof allBear = allBear) => {
   for (let i = 0; i < bear.length; i++) {
     const idx = bear[i].md.findIndex((m) => m.id === id);
     if (idx >= 0) return { sidebar: i, index: idx };
@@ -260,9 +260,10 @@ const findNote = (id: string) => {
   return null;
 };
 
-const Bear = () => {
+const Bear = ({ section }: { section?: number } = {}) => {
+  const bear = section === undefined ? allBear : [allBear[section]];
   const initial = () => {
-    const f = session.pendingBear ? findNote(session.pendingBear) : null;
+    const f = session.pendingBear ? findNote(session.pendingBear, bear) : null;
     if (f) {
       session.pendingBear = "";
       const items = bear[f.sidebar].md;
@@ -280,7 +281,7 @@ const Bear = () => {
 
   useEffect(() => {
     const on = (e: Event) => {
-      const f = findNote((e as CustomEvent).detail);
+      const f = findNote((e as CustomEvent).detail, bear);
       session.pendingBear = "";
       if (!f) return;
       const items = bear[f.sidebar].md;
@@ -324,7 +325,7 @@ const Bear = () => {
         {showList ? (
           <div className="flex-1 overflow-auto bg-gray-50 dark:bg-gray-800">
             <div className="flex gap-2 px-3 pt-3">
-              {bear.map((sec, i) => (
+              {bear.length > 1 && bear.map((sec, i) => (
                 <button
                   key={`bear-sec-${sec.id}`}
                   onClick={() => setMidBar(bear[i].md, i)}
