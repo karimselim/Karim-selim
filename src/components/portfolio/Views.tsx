@@ -169,13 +169,33 @@ export const CVView = () => {
   const [openFolder, setOpenFolder] = useState<string | null>(null);
   const toggle = (n: string) => setOpenFolder((v) => (v === n ? null : n));
   const doc = (
-    <div className="flex items-center gap-3 px-4 py-3">
-      <svg width="28" height="34" viewBox="0 0 26 32"><path d="M3 0h14l6 6v23a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="#fff" stroke="#c7c7cc" /><path d="M17 0l6 6h-6z" fill="#d1d1d6" /></svg>
-      <div className="min-w-0">
-        <div className="text-[16px]">{profile.name} - CV</div>
-        <div className="text-[13px] text-zinc-500 line-clamp-2">{profile.title} · {profile.location}</div>
-      </div>
-    </div>
+    <>
+      <button className="w-full flex items-center gap-3 px-4 py-3 text-left" onClick={() => toggle("CV")} aria-expanded={openFolder === "CV"}>
+        <svg width="28" height="34" viewBox="0 0 26 32"><path d="M3 0h14l6 6v23a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="#fff" stroke="#c7c7cc" /><path d="M17 0l6 6h-6z" fill="#d1d1d6" /></svg>
+        <div className="min-w-0">
+          <div className="text-[16px]">{profile.name} - CV</div>
+          <div className="text-[13px] text-zinc-500 line-clamp-2">{profile.title} · {profile.location}</div>
+        </div>
+      </button>
+      {openFolder === "CV" && (
+        <div className="px-4 pb-4 pt-1 text-[14px] text-zinc-700 space-y-3">
+          <p>{profile.summary}</p>
+          <div className="flex gap-4">
+            {profile.facts.map((f) => (
+              <div key={f.label} className="leading-tight">
+                <span className="text-[16px] font-bold">{f.value}</span>
+                <span className="text-[11px] text-zinc-500 ml-1">{f.label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-1.5">
+            <a href={profile.links.email} className="block text-[#007aff]">{profile.links.emailText}</a>
+            <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="block text-[#007aff]">linkedin.com/in/karim-selim-qa</a>
+            <a href={profile.links.github} target="_blank" rel="noreferrer" className="block text-[#007aff]">github.com/karimselim</a>
+          </div>
+        </div>
+      )}
+    </>
   );
   return (
     <Frame
