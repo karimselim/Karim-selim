@@ -58,6 +58,15 @@ export default function Desktop(props: MacActions) {
   // phone gestures: swipe right from the left edge, or up from the bottom edge, to go back home
   const homeRef = useRef<() => void>(() => {});
   homeRef.current = anyMax ? goHome : () => {};
+  // swipe from the left edge = the app's own back button; an app with no deeper level lets it fall through to going home
+  const backRef = useRef<() => void>(() => {});
+  backRef.current = anyMax
+    ? () => {
+        const ev = new CustomEvent("phone-back", { detail: { handled: false } });
+        window.dispatchEvent(ev);
+        if (!ev.detail.handled) goHome();
+      }
+    : () => {};
   useEffect(() => {
     if (!isPhone) return;
     let st: { x: number; y: number; mode: string } | null = null;
@@ -69,7 +78,8 @@ export default function Desktop(props: MacActions) {
       if (!st || !st.mode) { st = null; return; }
       const t = e.changedTouches[0];
       const dx = t.clientX - st.x, dy = t.clientY - st.y;
-      if ((st.mode === "back" && dx > 60 && Math.abs(dy) < 80) || (st.mode === "home" && dy < -50 && Math.abs(dx) < 120)) homeRef.current();
+      if ((st.mode === "back" && dx > 60 && Math.abs(dy) < 80)) backRef.current();
+      else if (st.mode === "home" && dy < -50 && Math.abs(dx) < 120) homeRef.current();
       st = null;
     };
     const onHome = () => homeRef.current();

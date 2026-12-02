@@ -307,6 +307,18 @@ const Bear = ({ section }: { section?: number } = {}) => {
 
   const [showList, setShowList] = useState(!startInNote.current);
   const [query, setQuery] = useState("");
+  const showListRef = useRef(showList);
+  showListRef.current = showList;
+  // left-edge swipe on a phone: from a note go back to its list (like the back button); from the list let the home handler exit
+  useEffect(() => {
+    const onBack = (e: Event) => {
+      if (showListRef.current) return;
+      (e as CustomEvent).detail.handled = true;
+      setShowList(true);
+    };
+    window.addEventListener("phone-back", onBack);
+    return () => window.removeEventListener("phone-back", onBack);
+  }, []);
 
   const setContent = (id: string, url: string, index: number) => {
     setState({
