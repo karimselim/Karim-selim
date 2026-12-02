@@ -1,4 +1,5 @@
 import { session } from "~/stores/session";
+import { isPhoneViewport } from "~/utils/phone";
 import { wallpapers, launchpadApps } from "~/configs";
 
 interface LaunchpadProps {
@@ -33,7 +34,7 @@ export default function Launchpad({ show, toggleLaunchpad, openApp }: LaunchpadP
       className={`${close} z-30 transform scale-110 size-full fixed overflow-hidden bg-center bg-cover`}
       id="launchpad"
       style={{
-        backgroundImage: `url(${dark ? wallpapers.night : wallpapers.day})`
+        backgroundImage: `url(${dark ? (isPhoneViewport() ? wallpapers.nightPhone : wallpapers.night) : (isPhoneViewport() ? wallpapers.dayPhone : wallpapers.day)})`
       }}
       onClick={() => toggleLaunchpad(false)}
     >

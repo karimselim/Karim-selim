@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { isPhoneViewport } from "~/utils/phone";
 import { websites, wallpapers } from "~/configs";
 import { checkURL } from "~/utils";
 import type { SiteSectionData, SiteData } from "~/types";
@@ -208,7 +209,7 @@ const NavPage = ({ width, setGoURL }: NavProps) => {
     <div
       className="w-full safari-content overflow-y-scroll bg-center bg-cover text-c-black"
       style={{
-        backgroundImage: `url(${dark ? wallpapers.night : wallpapers.day})`
+        backgroundImage: `url(${dark ? (isPhoneViewport() ? wallpapers.nightPhone : wallpapers.night) : (isPhoneViewport() ? wallpapers.dayPhone : wallpapers.day)})`
       }}
     >
       <div className="w-full min-h-full pt-8 bg-c-100/80 backdrop-blur-2xl">
@@ -249,7 +250,7 @@ const NoInternetPage = () => {
     <div
       className="w-full safari-content bg-blue-50 overflow-y-scroll bg-center bg-cover"
       style={{
-        backgroundImage: `url(${dark ? wallpapers.night : wallpapers.day})`
+        backgroundImage: `url(${dark ? (isPhoneViewport() ? wallpapers.nightPhone : wallpapers.night) : (isPhoneViewport() ? wallpapers.dayPhone : wallpapers.day)})`
       }}
     >
       <div className="w-full h-full pb-10 backdrop-blur-2xl flex-center text-c-600 bg-c-100/80">
