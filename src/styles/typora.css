@@ -160,3 +160,22 @@
   background: rgba(27,31,35,.06); border: 1px solid #e1e4e8; border-radius: 4px; padding: .1em .4em; margin-right: .15em;
 }
 .typora a { color: #4183c4; }
+
+/* dark mode: keep the GitHub-like theme readable */
+html.dark .typora { color: #d1d5db; }
+html.dark .typora h1,
+html.dark .typora h2,
+html.dark .typora h3,
+html.dark .typora h4,
+html.dark .typora h5,
+html.dark .typora h6 { color: #f3f4f6; }
+html.dark .typora h1,
+html.dark .typora h2 { border-bottom-color: #374151; }
+html.dark .typora strong { color: #f9fafb; }
+html.dark .typora p em,
+html.dark .typora blockquote { color: #9ca3af; }
+html.dark .typora blockquote { border-left-color: #4b5563; }
+html.dark .typora hr { border-top-color: #374151; }
+html.dark .typora li::marker { color: #6b7280; }
+html.dark .typora a { color: #60a5fa; }
+html.dark .typora :not(pre) > code { background: rgba(255,255,255,.08); border-color: #4b5563; color: #e5e7eb; }
