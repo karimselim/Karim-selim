@@ -1,4 +1,6 @@
 // Shared pieces for the phone apps: glass capsules, floating bars, app frame.
+import LiquidGlass from "liquid-glass-react";
+
 export const TOP = "calc(max(env(safe-area-inset-top), 10px) + 74px)";
 export const BAR_BOTTOM = "calc(env(safe-area-inset-bottom) + 30px)";
 
@@ -29,13 +31,15 @@ export const Frame = ({ bg, light, bar, children, scrollId }: { bg: string; ligh
 // bottom capsule with selectable items (Clock, Files)
 export function GlassTabs<T extends string>({ items, value, onChange, light, accent = "#ff9f0a" }: { items: { id: T; label: string; icon: React.ReactNode }[]; value: T; onChange: (v: T) => void; light?: boolean; accent?: string }) {
   return (
-    <GlassBar light={light} className="mx-5 rounded-[34px] p-1.5 flex w-[calc(100%-40px)]">
+    <div className="relative mx-5 h-[58px] w-[calc(100%-40px)]">
+    <LiquidGlass cornerRadius={34} displacementScale={48} blurAmount={0.09} saturation={130} aberrationIntensity={1} elasticity={0} overLight={light} padding="6px" className="lg-box lg-tabs" style={{ position: "absolute", top: "50%", left: "50%", width: "100%" }}>
       {items.map((it) => (
         <button key={it.id} onClick={() => onChange(it.id)} aria-label={it.label} className={`flex-1 rounded-[28px] py-1.5 flex flex-col items-center gap-0.5 transition-colors ${value === it.id ? (light ? "g26-sel-light" : "g26-sel") : ""}`} style={{ color: value === it.id ? accent : light ? "#6c6c70" : "rgba(255,255,255,.85)" }}>
           {it.icon}
           <span className="text-[10.5px] font-medium leading-none">{it.label}</span>
         </button>
       ))}
-    </GlassBar>
+    </LiquidGlass>
+    </div>
   );
 }

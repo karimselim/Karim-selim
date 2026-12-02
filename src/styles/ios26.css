@@ -59,3 +59,10 @@
 .ios-noscroll::-webkit-scrollbar { display: none; }
 @keyframes gpop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .gpop { animation: gpop .16s ease-out; transform-origin: 90% 100%; }
+
+/* liquid-glass-react containment: let its inner .glass fill the anchored root and inherit our type */
+.lg-box .glass { display: flex !important; width: 100%; gap: 0 !important; }
+.lg-box .glass > div { width: 100%; font: inherit !important; text-shadow: none !important; display: flex; align-items: center; justify-content: space-around; }
+.lg-dock .glass { background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.16)); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 8px 24px rgba(0,0,0,.22) !important; }
+.lg-tabs .glass { background: rgba(120,120,128,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.35) !important; }
+.lg-dock .glass { background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.28)); }

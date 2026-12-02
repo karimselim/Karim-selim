@@ -7,6 +7,7 @@ import IosSearch from "~/components/portfolio/IosSearch";
 import { NotificationCenter, ControlCenter } from "~/components/portfolio/IosCenters";
 import * as V from "~/components/portfolio/IosViews";
 import { Chevron } from "~/components/portfolio/IosGlass";
+import LiquidGlass from "liquid-glass-react";
 import { CasesView, CVView, ContactView } from "~/components/portfolio/Views";
 import { profile } from "~/data/content";
 
@@ -157,8 +158,12 @@ export default function Mobile() {
           Search
         </button>
       </div>
-      <div className="absolute inset-x-3 rounded-[32px] g26 px-3 py-3 flex justify-around" style={{ bottom: "calc(env(safe-area-inset-bottom) + 14px)" }}>
-        {dockIds.map((id) => <Icon key={id} id={id} label={false} />)}
+      <div className="absolute inset-x-3" style={{ bottom: "calc(env(safe-area-inset-bottom) + 14px)" }}>
+        <div className="relative w-full h-[86px]">
+          <LiquidGlass cornerRadius={32} displacementScale={64} blurAmount={0.1} saturation={140} aberrationIntensity={1.2} elasticity={0} padding="12px" className="lg-box lg-dock" style={{ position: "absolute", top: "50%", left: "50%", width: "100%" }}>
+            {dockIds.map((id) => <Icon key={id} id={id} label={false} />)}
+          </LiquidGlass>
+        </div>
       </div>
 
 
