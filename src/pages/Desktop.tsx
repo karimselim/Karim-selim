@@ -217,7 +217,7 @@ export default function Desktop(props: MacActions) {
     const title = apps.find((a) => a.id === id)?.title ?? "";
     let r = (document.querySelector(`#dock-${id}`) ?? document.querySelector(`button[aria-label="${title}"]`)) as HTMLElement | null;
     if (!r) { setAppMin(id, true); return; }
-    const dockAppRect = r.getBoundingClientRect();
+    const dockAppRect = (r.querySelector("img") ?? r).getBoundingClientRect();
 
     if (isPhoneViewport()) {
       // iPhone-style exit: the app shrinks into its home-screen icon, corners rounding as it goes
