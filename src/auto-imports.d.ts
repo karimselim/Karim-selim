@@ -42,6 +42,7 @@ declare global {
   const MailView: typeof import('./components/portfolio/MailView')['default']
   const MenuItem: typeof import('./components/menus/base')['MenuItem']
   const MenuItemGroup: typeof import('./components/menus/base')['MenuItemGroup']
+  const MobileStatusBar: typeof import('./components/menus/MobileStatusBar')['default']
   const NotesIcon: typeof import('./components/portfolio/IosIcons')['NotesIcon']
   const NotesView: typeof import('./components/portfolio/IosViews')['NotesView']
   const NotificationCenter: typeof import('./components/portfolio/IosCenters')['NotificationCenter']
