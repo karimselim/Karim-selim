@@ -136,6 +136,8 @@ a img { -webkit-user-drag: none; }
 [contenteditable="true"], [contenteditable="true"] *, .ProseMirror, .ProseMirror * { -webkit-user-select: text !important; user-select: text !important; cursor: text !important; }
 [contenteditable="true"] a { cursor: pointer !important; }
 .win-anim { transition: transform .5s cubic-bezier(.4,0,.2,1), width .5s cubic-bezier(.4,0,.2,1), height .5s cubic-bezier(.4,0,.2,1) !important; }
+.win-open-mob { animation: appIn 0.32s cubic-bezier(0.32, 0.72, 0.35, 1); }
+.win-close-mob { animation: appOut 0.22s ease-in both; }
 @keyframes win-pop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
 @keyframes win-shut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.9); } }
 .win-open { animation: win-pop .22s cubic-bezier(.2,.9,.3,1) both; }

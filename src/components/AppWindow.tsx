@@ -174,6 +174,7 @@ const Window = (props: WindowProps) => {
   const border = props.max ? "" : "border border-gray-500/30";
   // on phones a maximized window sits below the menu bar (which stays visible) instead of under it
   const mobMax = props.max && winWidth < 768;
+  const mobWin = winWidth < 768;
   const width = props.max ? winWidth : state.width;
   const height = mobMax ? winHeight - minMarginY : props.max ? winHeight : state.height;
   const disableMax = props.aspectRatio !== undefined;
@@ -252,19 +253,19 @@ const Window = (props: WindowProps) => {
       className={`${minimized} ${anim ? "win-anim" : ""}`}
       id={`window-${props.id}`}
     >
-      <div className={`size-full overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${closing ? "win-close" : animateOpen ? "win-open" : ""}`}>
+      <div className={`size-full overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${closing ? (mobWin ? "win-close-mob" : "win-close") : animateOpen ? (mobWin ? "win-open-mob" : "win-open") : ""}`}>
       <div
         className="window-bar relative h-6 text-center bg-c-200"
         onDoubleClick={() => !disableMax && props.setMax(props.id)}
       >
-        <TrafficLights
+        {winWidth >= 768 && (<TrafficLights
           id={props.id}
           max={props.max}
           aspectRatio={props.aspectRatio}
           setMax={props.setMax}
           setMin={props.setMin}
           close={requestClose}
-        />
+        />)}
         <span className="font-semibold text-c-700">{props.title}</span>
       </div>
       <div className="innner-window w-full overflow-y-hidden">{children}</div>
