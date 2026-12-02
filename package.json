@@ -21,6 +21,7 @@
     "@milkdown/preset-commonmark": "^7.3.6",
     "@milkdown/preset-gfm": "^7.3.6",
     "@milkdown/react": "^7.3.6",
+    "@nkanish/liquidglass-ui": "^0.3.0",
     "@rooks/use-raf": "^4.11.2",
     "date-fns": "^3.6.0",
     "framer-motion": "^11.1.7",

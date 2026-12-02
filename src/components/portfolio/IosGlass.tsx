@@ -1,5 +1,8 @@
 // Shared pieces for the phone apps: glass capsules, floating bars, app frame.
-import LiquidGlass from "liquid-glass-react";
+// Bottom tab capsules use the TabBar from @nkanish/liquidglass-ui (MIT):
+// real glisse lens refraction instead of hand-tuned CSS glass.
+import { TabBar } from "@nkanish/liquidglass-ui";
+import "@nkanish/liquidglass-ui/styles.css";
 
 export const TOP = "calc(max(env(safe-area-inset-top), 10px) + 74px)";
 export const BAR_BOTTOM = "calc(env(safe-area-inset-bottom) + 30px)";
@@ -31,15 +34,13 @@ export const Frame = ({ bg, light, bar, children, scrollId }: { bg: string; ligh
 // bottom capsule with selectable items (Clock, Files)
 export function GlassTabs<T extends string>({ items, value, onChange, light, accent = "#ff9f0a" }: { items: { id: T; label: string; icon: React.ReactNode }[]; value: T; onChange: (v: T) => void; light?: boolean; accent?: string }) {
   return (
-    <div className="relative mx-5 h-[58px] w-[calc(100%-40px)]">
-    <LiquidGlass cornerRadius={34} displacementScale={48} blurAmount={0.09} saturation={130} aberrationIntensity={1} elasticity={0} overLight={light} padding="6px" className="lg-box lg-tabs" style={{ position: "absolute", top: "50%", left: "50%", width: "100%" }}>
-      {items.map((it) => (
-        <button key={it.id} onClick={() => onChange(it.id)} aria-label={it.label} className={`flex-1 rounded-[28px] py-1.5 flex flex-col items-center gap-0.5 transition-colors ${value === it.id ? (light ? "g26-sel-light" : "g26-sel") : ""}`} style={{ color: value === it.id ? accent : light ? "#6c6c70" : "rgba(255,255,255,.85)" }}>
-          {it.icon}
-          <span className="text-[10.5px] font-medium leading-none">{it.label}</span>
-        </button>
-      ))}
-    </LiquidGlass>
+    <div className={`mx-5 w-[calc(100%-40px)] lg-tabs-host ${light ? "lg-tabs-light" : "lg-tabs-dark"}`} style={{ ["--lg-tab-accent" as string]: accent }}>
+      <TabBar
+        items={items.map((it) => ({ value: it.id, label: it.label, icon: it.icon }))}
+        value={value}
+        onValueChange={(v) => onChange(v as T)}
+        aria-label="Tabs"
+      />
     </div>
   );
 }

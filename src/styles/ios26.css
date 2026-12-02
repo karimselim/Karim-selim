@@ -79,3 +79,8 @@
     0 10px 28px rgba(0,0,0,.28);
   border: 0.5px solid rgba(255,255,255,.28);
 }
+
+/* @nkanish/liquidglass-ui TabBar theming (Clock/Files bottom capsules) */
+.lg-tabs-host { display: flex; justify-content: center; --lg-fill: var(--lg-tab-accent); }
+.lg-tabs-light { --lg-muted: rgba(60,60,67,.62); --lg-foreground: #1c1c1e; }
+.lg-tabs-dark { --lg-muted: rgba(235,235,245,.62); --lg-foreground: #fff; }
