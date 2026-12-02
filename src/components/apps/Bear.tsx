@@ -306,6 +306,7 @@ const Bear = ({ section }: { section?: number } = {}) => {
   };
 
   const [showList, setShowList] = useState(!startInNote.current);
+  const [query, setQuery] = useState("");
 
   const setContent = (id: string, url: string, index: number) => {
     setState({
@@ -317,42 +318,72 @@ const Bear = ({ section }: { section?: number } = {}) => {
     setShowList(false);
   };
 
-  // phone widths: iOS Notes pattern. A large-title list of notes, then a note with a back chevron.
+  // phone widths: the real iOS apps. Profile is Notes (yellow, folder list), Case studies is Files (blue, document list).
   if (window.innerWidth < 560) {
+    const files = section === 1;
     const title = bear[state.curSidebar]?.title ?? bear[0].title;
-    const blue = dark ? "#0a84ff" : "#007aff";
+    const accent = files ? (dark ? "#0a84ff" : "#007aff") : (dark ? "#ffd60a" : "#e5a100");
     const sep = dark ? "rgba(84,84,88,.6)" : "rgba(60,60,67,.18)";
     const sub = dark ? "rgba(235,235,245,.6)" : "rgba(60,60,67,.6)";
+    const card = dark ? "#1c1c1e" : "#fff";
     const sys = { fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" };
+    const goHome = () => window.dispatchEvent(new CustomEvent("phone-home"));
+    const chev = (
+      <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2L2 10l8 8" /></svg>
+    );
+    const cur = state.midbarList[state.curMidbar];
     if (showList) {
+      const q = query.trim().toLowerCase();
+      const rows = state.midbarList.map((item, i) => ({ item, i })).filter(({ item }) => !q || (item.title + " " + item.excerpt).toLowerCase().includes(q));
       return (
-        <div className="h-full overflow-y-auto ios-noscroll" style={{ ...sys, background: dark ? "#000" : "#f2f2f7", color: dark ? "#fff" : "#000", paddingTop: 16 }}>
-          <div className="px-5 pt-2 pb-3 ios-large-title">{title}</div>
-          <div className="mx-4 rounded-[12px] overflow-hidden" style={{ background: dark ? "#1c1c1e" : "#fff" }}>
-            {state.midbarList.map((item, i) => (
-              <button
-                key={`ios-note-${item.id}`}
-                onClick={() => setContent(item.id, item.file, i)}
-                className="w-full text-left flex items-center gap-2 pl-4 pr-3 active:opacity-60"
-              >
-                <div className="flex-1 min-w-0 py-2.5" style={i ? { borderTop: `0.5px solid ${sep}` } : undefined}>
-                  <div className="text-[17px] font-semibold leading-snug truncate">{item.title}</div>
-                  <div className="text-[15px] leading-snug truncate" style={{ color: sub }}>{item.excerpt}</div>
-                </div>
-                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke={dark ? "rgba(235,235,245,.3)" : "rgba(60,60,67,.3)"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 1l6 6-6 6" /></svg>
-              </button>
-            ))}
+        <div className="h-full relative flex flex-col" style={{ ...sys, background: dark ? "#000" : "#f2f2f7", color: dark ? "#fff" : "#000", paddingTop: 16 }}>
+          <div className="shrink-0 h-11 px-2 flex items-center" style={{ color: accent }}>
+            <button className="flex items-center gap-0.5 text-[17px] active:opacity-50" onClick={goHome}>
+              {chev}<span>{files ? "Browse" : "Folders"}</span>
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto ios-noscroll pb-24">
+            <div className="px-5 pt-1 pb-2 ios-large-title">{title}</div>
+            <div className="mx-4 mb-4 h-9 rounded-[10px] flex items-center gap-1.5 px-2.5" style={{ background: dark ? "rgba(118,118,128,.24)" : "rgba(118,118,128,.12)" }}>
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke={sub} strokeWidth="2" strokeLinecap="round"><circle cx="6.5" cy="6.5" r="4.7" /><path d="M10.2 10.2L14 14" /></svg>
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" className="flex-1 min-w-0 bg-transparent outline-none" style={{ fontSize: 16, color: dark ? "#fff" : "#000" }} />
+            </div>
+            <div className="mx-4 rounded-[12px] overflow-hidden" style={{ background: card }}>
+              {rows.map(({ item, i }, n) => (
+                <button key={`ios-note-${item.id}`} onClick={() => setContent(item.id, item.file, i)} className="w-full text-left flex items-center gap-3 pl-4 pr-3 active:opacity-60">
+                  {files && (
+                    <svg width="32" height="38" viewBox="0 0 32 38" className="shrink-0 my-2"><path d="M3 0h17l9 9v26a3 3 0 01-3 3H3a3 3 0 01-3-3V3a3 3 0 013-3z" fill={dark ? "#3a3a3c" : "#e9eef7"} /><path d="M20 0l9 9h-6a3 3 0 01-3-3z" fill={dark ? "#636366" : "#b9c6dd"} /><rect x="6" y="17" width="17" height="2.4" rx="1.2" fill={accent} /><rect x="6" y="23" width="17" height="2.4" rx="1.2" fill={sub} opacity=".5" /><rect x="6" y="29" width="11" height="2.4" rx="1.2" fill={sub} opacity=".5" /></svg>
+                  )}
+                  <div className="flex-1 min-w-0 py-2.5" style={n ? { borderTop: `0.5px solid ${sep}`, marginLeft: files ? -0 : 0 } : undefined}>
+                    <div className="text-[17px] leading-snug truncate" style={{ fontWeight: files ? 500 : 600 }}>{item.title}</div>
+                    <div className="text-[15px] leading-snug truncate" style={{ color: sub }}>{item.excerpt}</div>
+                  </div>
+                  {!files && <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke={dark ? "rgba(235,235,245,.3)" : "rgba(60,60,67,.3)"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 1l6 6-6 6" /></svg>}
+                </button>
+              ))}
+              {rows.length === 0 && <div className="px-4 py-6 text-center text-[15px]" style={{ color: sub }}>No Results</div>}
+            </div>
+          </div>
+          <div className="absolute inset-x-0 bottom-0 pb-8 pt-2 text-center text-[12px] backdrop-blur-xl" style={{ color: dark ? "#fff" : "#000", background: dark ? "rgba(28,28,30,.8)" : "rgba(249,249,249,.8)", borderTop: `0.5px solid ${sep}` }}>
+            {files ? `${state.midbarList.length} items` : `${state.midbarList.length} Notes`}
           </div>
         </div>
       );
     }
     return (
       <div className="h-full flex flex-col" style={{ ...sys, background: dark ? "#000" : "#fff" }}>
-        <div className="shrink-0 h-11 flex items-center px-2 mt-3" style={{ color: blue }}>
-          <button className="flex items-center gap-0.5 text-[17px] active:opacity-50" onClick={() => setShowList(true)} aria-label={`Back to ${title}`}>
-            <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2L2 10l8 8" /></svg>
-            <span>{title}</span>
+        <div className="shrink-0 h-11 mt-3 px-2 grid grid-cols-[1fr_auto_1fr] items-center" style={{ color: accent }}>
+          <button className="justify-self-start flex items-center gap-0.5 text-[17px] active:opacity-50" onClick={() => setShowList(true)} aria-label={`Back to ${title}`}>
+            {chev}<span>{title}</span>
           </button>
+          {files ? <span className="text-[15px] font-semibold truncate max-w-[40vw]" style={{ color: dark ? "#fff" : "#000" }}>{cur?.title}</span> : <span />}
+          <div className="justify-self-end pr-2 flex items-center gap-4">
+            {cur?.link && (
+              <a href={cur.link} target="_blank" rel="noreferrer" aria-label="Open link" className="active:opacity-50">
+                <svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 14V2M6 6l4-4 4 4M5 10H3v12h14V10h-2" /></svg>
+              </a>
+            )}
+          </div>
         </div>
         <div className="flex-1 overflow-auto ios-noscroll">
           <Content contentID={state.contentID} contentURL={state.contentURL} ios />
