@@ -32,6 +32,9 @@ export default function Dock({
   };
 
   const mouseX = useMotionValue<number | null>(null);
+  const { winWidth } = useWindowSize();
+  // phones drop the laptop apps (VS Code, Terminal) and gain phone-only ones (Settings)
+  const dockApps = apps.filter((a) => (winWidth < 768 ? a.id !== "vscode" && a.id !== "terminal" : !a.phoneOnly));
 
   return (
     <div
@@ -48,7 +51,7 @@ export default function Dock({
           height: `${(dockSize + 15) / 16}rem`
         }}
       >
-        {apps.map((app) => (
+        {dockApps.map((app) => (
           <DockItem
             key={`dock-${app.id}`}
             id={app.id}

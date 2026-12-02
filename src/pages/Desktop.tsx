@@ -2,6 +2,7 @@ import React from "react";
 import { apps, wallpapers } from "~/configs";
 import { minMarginY, isFullScreen } from "~/utils";
 import { session } from "~/stores/session";
+import MobileStatusBar from "~/components/menus/MobileStatusBar";
 import type { MacActions } from "~/types";
 
 interface DesktopState {
@@ -42,6 +43,16 @@ export default function Desktop(props: MacActions) {
   const [spotlightBtnRef, setSpotlightBtnRef] =
     useState<React.RefObject<HTMLDivElement> | null>(null);
 
+  const { winWidth } = useWindowSize();
+  const isPhone = winWidth < 768;
+  const anyMax = apps.some((a) => state.maxApps[a.id] && state.showApps[a.id] && !state.minApps[a.id]);
+  // iPhone-style home gesture: tap the home indicator to send every window down
+  const goHome = (): void => {
+    apps.forEach((a) => {
+      if (a.desktop && state.showApps[a.id] && !state.minApps[a.id]) minimizeApp(a.id);
+    });
+  };
+
   const { fullscreen, toggleFullScreen } = useStore((st) => ({ fullscreen: st.fullscreen, toggleFullScreen: st.toggleFullScreen }));
   const { dark, brightness } = useStore((state) => ({
     dark: state.dark,
@@ -57,7 +68,7 @@ export default function Desktop(props: MacActions) {
     apps.forEach((app) => {
       showApps = {
         ...showApps,
-        [app.id]: !!app.show
+        [app.id]: window.innerWidth < 768 ? false : !!app.show
       };
       appsZ = {
         ...appsZ,
@@ -65,7 +76,7 @@ export default function Desktop(props: MacActions) {
       };
       maxApps = {
         ...maxApps,
-        [app.id]: window.innerWidth < 768 ? !!app.show : false
+        [app.id]: false
       };
       minApps = {
         ...minApps,
@@ -301,16 +312,20 @@ export default function Desktop(props: MacActions) {
       }}
     >
       {/* Top Menu Bar */}
-      <TopBar
-        title={state.currentTitle}
-        setLogin={props.setLogin}
-        shutMac={props.shutMac}
-        sleepMac={props.sleepMac}
-        restartMac={props.restartMac}
-        toggleSpotlight={toggleSpotlight}
-        hide={state.hideDockAndTopbar}
-        setSpotlightBtnRef={setSpotlightBtnRef}
-      />
+      {isPhone ? (
+        <MobileStatusBar />
+      ) : (
+        <TopBar
+          title={state.currentTitle}
+          setLogin={props.setLogin}
+          shutMac={props.shutMac}
+          sleepMac={props.sleepMac}
+          restartMac={props.restartMac}
+          toggleSpotlight={toggleSpotlight}
+          hide={state.hideDockAndTopbar}
+          setSpotlightBtnRef={setSpotlightBtnRef}
+        />
+      )}
 
       {/* Desktop Apps */}
       <div className="window-bound z-10 absolute" style={{ top: minMarginY }}>
@@ -336,8 +351,18 @@ export default function Desktop(props: MacActions) {
         showApps={state.showApps}
         showLaunchpad={state.showLaunchpad}
         toggleLaunchpad={toggleLaunchpad}
-        hide={state.hideDockAndTopbar}
+        hide={state.hideDockAndTopbar || (isPhone && anyMax)}
       />
+
+      {isPhone && anyMax && (
+        <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center pb-1.5 pointer-events-none">
+          <div
+            className="w-36 h-1.5 rounded-full bg-black/70 shadow-md pointer-events-auto cursor-pointer"
+            style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+            onClick={goHome}
+          />
+        </div>
+      )}
     </div>
   );
 }
