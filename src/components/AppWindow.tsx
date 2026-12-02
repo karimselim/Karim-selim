@@ -255,22 +255,25 @@ const Window = (props: WindowProps) => {
       id={`window-${props.id}`}
     >
       <div className={`size-full overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${closing ? "win-close" : animateOpen && !mobWin ? "win-open" : ""}`}>
+      {mobWin ? (
+        <div className="window-bar" style={{ height: "env(safe-area-inset-top)" }} />
+      ) : (
       <div
         className="window-bar relative h-6 text-center bg-c-200"
-        style={mobWin ? { height: "calc(1.5rem + env(safe-area-inset-top))", paddingTop: "env(safe-area-inset-top)" } : undefined}
         onDoubleClick={() => !disableMax && props.setMax(props.id)}
       >
-        {!isPhoneViewport() && (<TrafficLights
+        <TrafficLights
           id={props.id}
           max={props.max}
           aspectRatio={props.aspectRatio}
           setMax={props.setMax}
           setMin={props.setMin}
           close={requestClose}
-        />)}
+        />
         <span className="font-semibold text-c-700">{props.title}</span>
       </div>
-      <div className="innner-window allow-select w-full overflow-y-hidden">{children}</div>
+      )}
+      <div className="innner-window allow-select w-full overflow-y-hidden" style={mobWin ? { height: "calc(100% - env(safe-area-inset-top))" } : undefined}>{children}</div>
       </div>
     </Rnd>
   );
