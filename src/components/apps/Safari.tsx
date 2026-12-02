@@ -272,6 +272,10 @@ const Safari = ({ width }: SafariProps) => {
   });
 
   const setGoURL = (url: string) => {
+    if (url.startsWith("blocked://")) {
+      setState({ goURL: url, currentURL: url.slice(10) });
+      return;
+    }
     if (url.startsWith("karim://")) {
       setState({ goURL: url, currentURL: "karim-selim.vercel.app/" + url.slice(8) });
       return;
@@ -307,6 +311,34 @@ const Safari = ({ width }: SafariProps) => {
     window.addEventListener("safari-go", on);
     return () => window.removeEventListener("safari-go", on);
   }, []);
+  // real back/forward history
+  const hist = useRef<{ stack: string[]; idx: number }>({ stack: [""], idx: 0 });
+  const fromHist = useRef(false);
+  useEffect(() => {
+    if (fromHist.current) { fromHist.current = false; return; }
+    const hh = hist.current;
+    if (hh.stack[hh.idx] === state.goURL) return;
+    hh.stack = hh.stack.slice(0, hh.idx + 1);
+    hh.stack.push(state.goURL);
+    hh.idx = hh.stack.length - 1;
+  }, [state.goURL]);
+  const goBack = () => {
+    const hh = hist.current;
+    if (hh.idx <= 0) return;
+    hh.idx--;
+    fromHist.current = true;
+    setGoURL(hh.stack[hh.idx]);
+  };
+  const goFwd = () => {
+    const hh = hist.current;
+    if (hh.idx >= hh.stack.length - 1) return;
+    hh.idx++;
+    fromHist.current = true;
+    setGoURL(hh.stack[hh.idx]);
+  };
+  const canBack = hist.current.idx > 0;
+  const canFwd = hist.current.idx < hist.current.stack.length - 1;
+
   const [toast, setToast] = useState("");
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 1600); };
   const pageURL = () => {
@@ -328,7 +360,6 @@ const Safari = ({ width }: SafariProps) => {
     if (keyCode === "Enter") setGoURL((e.target as HTMLInputElement).value);
   };
 
-  const buttonColor = state.goURL === "" ? "text-c-400" : "text-c-700";
   const grid = (width as number) < 640 ? "grid-cols-2" : "grid-cols-3";
   const hideLast = (width as number) < 640 ? "hidden" : "flex";
 
@@ -338,12 +369,15 @@ const Safari = ({ width }: SafariProps) => {
       <div className={`h-10 grid ${grid} items-center bg-c-white`}>
         <div className="flex px-2">
           <button
-            className={`safari-btn w-7 ${buttonColor}`}
-            onClick={() => setGoURL("")}
+            className={`safari-btn w-7 ${canBack ? "text-c-700" : "text-c-400"}`}
+            onClick={goBack}
           >
             <span className="i-jam:chevron-left text-xl" />
           </button>
-          <button className="safari-btn w-7 text-c-400">
+          <button
+            className={`safari-btn w-7 ${canFwd ? "text-c-700" : "text-c-400"}`}
+            onClick={goFwd}
+          >
             <span className="i-jam:chevron-right text-xl" />
           </button>
           <button className="safari-btn w-9 ml-3 text-c-700">
