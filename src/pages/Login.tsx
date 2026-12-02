@@ -1,12 +1,19 @@
 import React from "react";
+import { format } from "date-fns";
 import { wallpapers, user } from "~/configs";
 import type { MacActions } from "~/types";
 
 export default function Login(props: MacActions) {
   const [password, setPassword] = useState("");
   const [sign, setSign] = useState("Click to enter");
+  const [now, setNow] = useState(new Date());
   const dark = useStore((state) => state.dark);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 10000);
+    return () => clearInterval(timer);
+  }, []);
 
   const keyPress = (e: React.KeyboardEvent) => {
     const keyCode = e.key;
@@ -47,7 +54,7 @@ export default function Login(props: MacActions) {
 
   return (
     <div
-      className="size-full login text-center"
+      className="size-full login text-center relative"
       style={{
         background: `url(${
           dark ? wallpapers.night : wallpapers.day
@@ -55,16 +62,26 @@ export default function Login(props: MacActions) {
       }}
       onClick={() => loginHandle()}
     >
-      <div className="inline-block w-auto relative top-1/2 -mt-40">
-        {/* Avatar */}
-        <img className="rounded-full size-24 my-0 mx-auto" src={user.avatar} alt="img" />
-        <div className="font-semibold mt-2 text-xl text-white">{user.name}</div>
+      {/* Clock */}
+      <div className="absolute inset-x-0 top-[13%] text-white">
+        <div className="text-2xl font-medium drop-shadow-md">
+          {format(now, "EEEE, MMMM d")}
+        </div>
+        <div className="text-8xl font-bold drop-shadow-md leading-tight">
+          {format(now, "H:mm")}
+        </div>
+      </div>
+
+      {/* User block near the bottom */}
+      <div className="absolute inset-x-0 bottom-[22%]">
+        <img className="rounded-full size-16 my-0 mx-auto shadow-lg" src={user.avatar} alt="img" />
+        <div className="font-semibold mt-2 text-lg text-white drop-shadow-md">{user.name}</div>
 
         {/* Password Input */}
-        <div className="mx-auto grid grid-cols-5 w-44 h-8 mt-4 rounded-md backdrop-blur-2xl bg-gray-300/50">
+        <div className="mx-auto grid grid-cols-5 w-44 h-8 mt-3 rounded-full backdrop-blur-2xl bg-gray-300/50">
           <input
             ref={inputRef}
-            className="text-sm text-white col-start-1 col-span-4 no-outline bg-transparent px-2"
+            className="text-sm text-white col-start-1 col-span-4 no-outline bg-transparent px-3"
             type="password"
             placeholder="Enter Password"
             onClick={(e) => e.stopPropagation()}
@@ -83,7 +100,7 @@ export default function Login(props: MacActions) {
       </div>
 
       {/* buttons */}
-      <div className="text-sm fixed bottom-16 inset-x-0 mx-auto flex flex-row space-x-4 w-max">
+      <div className="text-sm fixed bottom-6 inset-x-0 mx-auto flex flex-row space-x-4 w-max">
         <div
           className="hstack flex-col text-white w-24 cursor-pointer"
           onClick={(e) => props.sleepMac(e)}
