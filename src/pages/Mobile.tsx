@@ -89,12 +89,12 @@ export default function Mobile() {
     else { el.style.transition = "transform .2s"; el.style.transform = ""; el.style.borderRadius = ""; setTimeout(() => { if (el) el.style.transition = ""; }, 220); }
   };
 
-  const Icon = ({ id, label = true }: { id: string; label?: boolean }) => {
+  const Icon = ({ id, label = true, wide = true }: { id: string; label?: boolean; wide?: boolean }) => {
     const a = byId(id);
     return (
-      <button className="flex flex-col items-center gap-1.5 w-[76px] active:opacity-70" onClick={(e) => launch(id, e.currentTarget.querySelector("span")!)} aria-label={a.title}>
-        <span className="size-[62px] ic26"><a.icon /></span>
-        {label && <span className="text-[12px] text-white leading-none" style={{ textShadow: "0 1px 3px rgba(0,0,0,.45)" }}>{a.title}</span>}
+      <button className={`flex flex-col items-center gap-[7px] ${wide ? "w-full" : ""} active:opacity-70`} onClick={(e) => launch(id, e.currentTarget.querySelector("span")!)} aria-label={a.title}>
+        <span className="size-[64px] ic26" style={{ filter: "drop-shadow(0 7px 9px rgba(0,0,0,.26))" }}><a.icon /></span>
+        {label && <span className="text-[11px] font-medium text-white leading-none tracking-[-0.01em]" style={{ textShadow: "0 1px 4px rgba(0,0,0,.38)" }}>{a.title}</span>}
       </button>
     );
   };
@@ -134,7 +134,7 @@ export default function Mobile() {
         onPointerCancel={onTopUp}
       />
 
-      <div className="mx-4 mt-3 rounded-[26px] p-4 g26 text-white">
+      <div className="mx-[22px] mt-3 rounded-[27px] p-4 g26-widget text-white">
         <div className="text-[13px] opacity-90">{profile.title} · Cairo</div>
         <div className="text-2xl font-bold -mt-0.5">{user.name}</div>
         <div className="flex gap-6 mt-3">
@@ -147,19 +147,19 @@ export default function Mobile() {
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-y-5 px-3 pt-6 justify-items-center">
+      <div className="grid grid-cols-4 gap-x-[10px] gap-y-4 px-[22px] pt-5 justify-items-center">
         {gridIds.map((id) => <Icon key={id} id={id} />)}
       </div>
 
-      <div className="absolute inset-x-0 flex flex-col items-center" style={{ bottom: "calc(env(safe-area-inset-bottom) + 126px)" }}>
+      <div className="absolute inset-x-0 flex flex-col items-center" style={{ bottom: "calc(env(safe-area-inset-bottom) + 118px)" }}>
         <button onClick={() => setSearchOpen(true)} aria-label="Search" className="g26 px-4 py-1.5 rounded-full text-white text-[13px] flex items-center gap-1.5 active:scale-95 transition-transform">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
           Search
         </button>
       </div>
-      <div className="absolute inset-x-3" style={{ bottom: "calc(env(safe-area-inset-bottom) + 14px)" }}>
-        <div className="g26-dock rounded-[32px] px-3 py-3 flex items-center justify-around">
-          {dockIds.map((id) => <Icon key={id} id={id} label={false} />)}
+      <div className="absolute inset-x-[14px]" style={{ bottom: "calc(env(safe-area-inset-bottom) + 19px)" }}>
+        <div className="g26-dock rounded-[31px] px-3 h-[84px] flex items-center justify-evenly">
+          {dockIds.map((id) => <Icon key={id} id={id} label={false} wide={false} />)}
         </div>
       </div>
 
