@@ -18,8 +18,14 @@ export interface SystemSlice {
   setBrightness: (v: number) => void;
 }
 
-export const createSystemSlice: StateCreator<SystemSlice> = (set) => ({
-  dark: false,
+export const createSystemSlice: StateCreator<SystemSlice> = (set) => {
+  let savedDark = false;
+  try {
+    savedDark = localStorage.getItem("portfolio-dark") === "1";
+  } catch {}
+  if (savedDark) document.documentElement.classList.add("dark");
+  return {
+  dark: savedDark,
   volume: 100,
   brightness: 80,
   wifi: true,
@@ -28,9 +34,13 @@ export const createSystemSlice: StateCreator<SystemSlice> = (set) => ({
   fullscreen: false,
   toggleDark: () =>
     set((state) => {
-      if (!state.dark) document.documentElement.classList.add("dark");
+      const next = !state.dark;
+      if (next) document.documentElement.classList.add("dark");
       else document.documentElement.classList.remove("dark");
-      return { dark: !state.dark };
+      try {
+        localStorage.setItem("portfolio-dark", next ? "1" : "0");
+      } catch {}
+      return { dark: next };
     }),
   toggleWIFI: () => set((state) => ({ wifi: !state.wifi })),
   toggleBluetooth: () => set((state) => ({ bluetooth: !state.bluetooth })),
@@ -42,4 +52,5 @@ export const createSystemSlice: StateCreator<SystemSlice> = (set) => ({
     }),
   setVolume: (v) => set(() => ({ volume: v })),
   setBrightness: (v) => set(() => ({ brightness: v }))
-});
+  };
+};
