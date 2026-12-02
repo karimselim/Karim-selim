@@ -99,8 +99,16 @@ export default function Desktop(props: MacActions) {
     }
   };
   const downOnBg = useRef(false);
+  const bgPress = useRef({ t: 0, x: 0, y: 0 });
+  // a real click is quick and still: ignore long presses (>300ms) and drags
+  const isRealClick = (e: React.MouseEvent) => {
+    const dt = Date.now() - bgPress.current.t;
+    const moved = Math.hypot(e.clientX - bgPress.current.x, e.clientY - bgPress.current.y);
+    return dt <= 300 && moved <= 6;
+  };
   const onBackground = (e: React.MouseEvent) => {
     if (!isBg(e) || !downOnBg.current) return;
+    if (!isRealClick(e)) return;
     if (e.detail > 1) {
       // second click of a double click: cancel the pending minimize/restore
       if (bgTimer.current) clearTimeout(bgTimer.current);
@@ -112,6 +120,7 @@ export default function Desktop(props: MacActions) {
   };
   const onBackgroundDouble = (e: React.MouseEvent) => {
     if (!isBg(e) || !downOnBg.current) return;
+    if (!isRealClick(e)) return;
     if (bgTimer.current) clearTimeout(bgTimer.current);
     bgTimer.current = null;
     toggleFullScreen(!isFullScreen());
@@ -292,6 +301,7 @@ export default function Desktop(props: MacActions) {
       onDoubleClick={onBackgroundDouble}
       onMouseDownCapture={(e) => {
         downOnBg.current = isBg(e);
+        bgPress.current = { t: Date.now(), x: e.clientX, y: e.clientY };
         menuWasOpen.current =
           !!document.querySelector(".menu-box, .shadow-menu") || state.spotlight || state.showLaunchpad;
       }}
