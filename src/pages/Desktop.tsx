@@ -72,9 +72,11 @@ export default function Desktop(props: MacActions) {
       if ((st.mode === "back" && dx > 60 && Math.abs(dy) < 80) || (st.mode === "home" && dy < -50 && Math.abs(dx) < 120)) homeRef.current();
       st = null;
     };
+    const onHome = () => homeRef.current();
+    window.addEventListener("phone-home", onHome);
     document.addEventListener("touchstart", down, { passive: true });
     document.addEventListener("touchend", up, { passive: true });
-    return () => { document.removeEventListener("touchstart", down); document.removeEventListener("touchend", up); };
+    return () => { window.removeEventListener("phone-home", onHome); document.removeEventListener("touchstart", down); document.removeEventListener("touchend", up); };
   }, [isPhone]);
 
   const { fullscreen, toggleFullScreen } = useStore((st) => ({ fullscreen: st.fullscreen, toggleFullScreen: st.toggleFullScreen }));

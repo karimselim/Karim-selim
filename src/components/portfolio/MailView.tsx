@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { profile } from "~/data/content";
+import { isPhoneViewport } from "~/utils/phone";
 
 const TO = "kareemsleem7@gmail.com";
 
@@ -33,6 +34,42 @@ export default function MailView() {
     const sub = subject.current?.value || "Let's talk QA";
     window.location.href = `mailto:${TO}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(text)}`;
   };
+
+  if (isPhoneViewport()) {
+    const dark = useStore.getState().dark;
+    const fg = dark ? "#fff" : "#000";
+    const sep = dark ? "rgba(84,84,88,.6)" : "rgba(60,60,67,.18)";
+    const sub = dark ? "rgba(235,235,245,.6)" : "rgba(60,60,67,.6)";
+    const goHome = () => window.dispatchEvent(new CustomEvent("phone-home"));
+    return (
+      <div className="h-full flex flex-col" style={{ background: dark ? "#1c1c1e" : "#fff", color: fg, fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }}>
+        <div className="shrink-0 h-12 mt-3 px-4 grid grid-cols-[1fr_auto_1fr] items-center" style={{ color: dark ? "#0a84ff" : "#007aff" }}>
+          <button className="justify-self-start text-[17px] active:opacity-50" onClick={goHome}>Cancel</button>
+          <span className="text-[17px] font-semibold" style={{ color: fg }}>New Message</span>
+          <button onClick={send} aria-label="Send" className="justify-self-end size-8 rounded-full flex items-center justify-center active:opacity-60" style={{ background: dark ? "#0a84ff" : "#007aff" }}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 14V2M3 7l5-5 5 5" /></svg>
+          </button>
+        </div>
+        <div className="mx-4 flex items-center gap-2 h-11 text-[17px]" style={{ borderBottom: `0.5px solid ${sep}` }}>
+          <span style={{ color: sub }}>To:</span>
+          <span className="px-2.5 py-0.5 rounded-full text-[15px]" style={{ background: dark ? "rgba(10,132,255,.25)" : "rgba(0,122,255,.12)", color: dark ? "#0a84ff" : "#007aff" }}>{profile.name}</span>
+        </div>
+        <div className="mx-4 flex items-center gap-2 h-11 text-[17px]" style={{ borderBottom: `0.5px solid ${sep}` }}>
+          <span style={{ color: sub }}>Subject:</span>
+          <input ref={subject} defaultValue="Let's talk QA" className="flex-1 min-w-0 outline-none bg-transparent" style={{ color: fg }} />
+        </div>
+        <div
+          ref={body}
+          contentEditable
+          suppressContentEditableWarning
+          spellCheck={false}
+          onClick={onBodyClick}
+          className="flex-1 overflow-y-auto px-4 py-3 text-[17px] leading-snug outline-none"
+          dangerouslySetInnerHTML={{ __html: BODY }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="h-full bg-white text-zinc-900 flex flex-col">
