@@ -4,7 +4,7 @@ import { apps } from "~/configs";
 // Phone home screen: app icons spread over the wallpaper in a grid, like iOS.
 // Replaces the macOS dock on phones.
 const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boolean }) => {
-  const list = apps.filter((a) => a.id !== "launchpad" && a.id !== "vscode" && a.id !== "terminal");
+  const list = apps.filter((a) => a.id !== "launchpad" && a.id !== "vscode" && a.id !== "terminal" && !a.laptopOnly);
   return (
     <div
       className="absolute inset-x-0 top-0 grid grid-cols-4 gap-y-6 px-4"

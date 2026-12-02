@@ -15,4 +15,5 @@ export interface AppsData {
   link?: string;
   /** shown only in the phone view's dock */
   phoneOnly?: boolean;
+  laptopOnly?: boolean;
 }
