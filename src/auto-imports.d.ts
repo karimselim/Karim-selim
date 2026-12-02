@@ -14,6 +14,7 @@ declare global {
   const Bear: typeof import('./components/apps/Bear')['default']
   const BooksApp: typeof import('./components/portfolio/BooksApp')['default']
   const CVView: typeof import('./components/portfolio/Views')['CVView']
+  const CalcView: typeof import('./components/portfolio/CalcView')['default']
   const CalendarIcon: typeof import('./components/portfolio/IosIcons')['CalendarIcon']
   const CalendarView: typeof import('./components/portfolio/IosViews')['CalendarView']
   const CasesView: typeof import('./components/portfolio/Views')['CasesView']

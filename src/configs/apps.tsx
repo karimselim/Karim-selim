@@ -2,6 +2,10 @@ import type { AppsData } from "~/types";
 import MailView from "~/components/portfolio/MailView";
 import CvView from "~/components/portfolio/CvView";
 import BooksApp from "~/components/portfolio/BooksApp";
+import CalcView from "~/components/portfolio/CalcView";
+import ClockView from "~/components/portfolio/ClockView";
+import { CalendarView, NotesView } from "~/components/portfolio/IosViews";
+import { CalendarIcon, ClockIcon } from "~/components/portfolio/IosIcons";
 
 const Vs = () => (
   <iframe
@@ -24,7 +28,11 @@ const apps: AppsData[] = [
   { id: "mail", title: "Mail", desktop: true, width: 560, height: 420, x: -60, y: 20, img: "img/icons/mail.png", imgPhone: "img/ios-phone/mail.png", content: <MailView /> },
   { id: "terminal", title: "Terminal", desktop: true, img: "img/icons/terminal.png", content: <Terminal /> },
   { id: "github", title: "GitHub", desktop: false, img: "img/icons/github.png", imgPhone: "img/ios-phone/github.png", link: "https://github.com/karimselim" },
-  { id: "linkedin", title: "LinkedIn", desktop: false, img: "img/icons/linkedin.svg", imgPhone: "img/ios-phone/linkedin.png", link: "https://linkedin.com/in/karim-selim-qa" }
+  { id: "linkedin", title: "LinkedIn", desktop: false, img: "img/icons/linkedin.svg", imgPhone: "img/ios-phone/linkedin.png", link: "https://linkedin.com/in/karim-selim-qa" },
+  { id: "experience", title: "Experience", desktop: true, phoneOnly: true, page: 2, width: 400, height: 480, img: "img/ios26/calendar.png", iconComp: CalendarIcon, content: <CalendarView /> },
+  { id: "skills", title: "Skills", desktop: true, phoneOnly: true, page: 2, width: 400, height: 480, img: "img/ios-phone/skills.svg", content: <NotesView /> },
+  { id: "clock", title: "Clock", desktop: true, phoneOnly: true, page: 2, width: 400, height: 480, img: "img/ios26/clock.png", iconComp: ClockIcon, content: <ClockView /> },
+  { id: "calculator", title: "Calculator", desktop: true, phoneOnly: true, page: 2, width: 400, height: 480, img: "img/ios-phone/calculator.svg", content: <CalcView /> }
 ];
 
 export default apps;

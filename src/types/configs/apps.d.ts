@@ -18,4 +18,8 @@ export interface AppsData {
   /** shown only in the phone view's dock */
   phoneOnly?: boolean;
   laptopOnly?: boolean;
+  /** phone home page (1 = first, 2 = second); default 1 */
+  page?: number;
+  /** live icon component used in the phone home grid instead of an image */
+  iconComp?: () => JSX.Element;
 }
