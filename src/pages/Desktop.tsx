@@ -3,7 +3,7 @@ import { isPhoneViewport } from "~/utils/phone";
 import { apps, wallpapers } from "~/configs";
 import { minMarginY, isFullScreen } from "~/utils";
 import { session } from "~/stores/session";
-import MobileStatusBar from "~/components/menus/MobileStatusBar";
+import PhoneHome from "~/components/PhoneHome";
 import type { MacActions } from "~/types";
 
 interface DesktopState {
@@ -53,6 +53,28 @@ export default function Desktop(props: MacActions) {
       if (a.desktop && state.showApps[a.id] && !state.minApps[a.id]) minimizeApp(a.id);
     });
   };
+
+  // phone gestures: swipe right from the left edge, or up from the bottom edge, to go back home
+  const homeRef = useRef<() => void>(() => {});
+  homeRef.current = anyMax ? goHome : () => {};
+  useEffect(() => {
+    if (!isPhone) return;
+    let st: { x: number; y: number; mode: string } | null = null;
+    const down = (e: TouchEvent) => {
+      const t = e.touches[0];
+      st = { x: t.clientX, y: t.clientY, mode: t.clientX < 28 ? "back" : t.clientY > window.innerHeight - 36 ? "home" : "" };
+    };
+    const up = (e: TouchEvent) => {
+      if (!st || !st.mode) { st = null; return; }
+      const t = e.changedTouches[0];
+      const dx = t.clientX - st.x, dy = t.clientY - st.y;
+      if ((st.mode === "back" && dx > 60 && Math.abs(dy) < 80) || (st.mode === "home" && dy < -50 && Math.abs(dx) < 120)) homeRef.current();
+      st = null;
+    };
+    document.addEventListener("touchstart", down, { passive: true });
+    document.addEventListener("touchend", up, { passive: true });
+    return () => { document.removeEventListener("touchstart", down); document.removeEventListener("touchend", up); };
+  }, [isPhone]);
 
   const { fullscreen, toggleFullScreen } = useStore((st) => ({ fullscreen: st.fullscreen, toggleFullScreen: st.toggleFullScreen }));
   const { dark, brightness } = useStore((state) => ({
@@ -192,7 +214,9 @@ export default function Desktop(props: MacActions) {
     setWindowPosition(id);
 
     // get the corrosponding dock icon's position
-    let r = document.querySelector(`#dock-${id}`) as HTMLElement;
+    const title = apps.find((a) => a.id === id)?.title ?? "";
+    let r = (document.querySelector(`#dock-${id}`) ?? document.querySelector(`button[aria-label="${title}"]`)) as HTMLElement | null;
+    if (!r) { setAppMin(id, true); return; }
     const dockAppRect = r.getBoundingClientRect();
 
     r = document.querySelector(`#window-${id}`) as HTMLElement;
@@ -313,9 +337,7 @@ export default function Desktop(props: MacActions) {
       }}
     >
       {/* Top Menu Bar */}
-      {isPhone ? (
-        <MobileStatusBar />
-      ) : (
+      {isPhone ? null : (
         <TopBar
           title={state.currentTitle}
           setLogin={props.setLogin}
@@ -346,14 +368,18 @@ export default function Desktop(props: MacActions) {
       {/* Launchpad */}
       <Launchpad show={state.showLaunchpad} toggleLaunchpad={toggleLaunchpad} openApp={openApp} />
 
-      {/* Dock */}
-      <Dock
-        open={openApp}
-        showApps={state.showApps}
-        showLaunchpad={state.showLaunchpad}
-        toggleLaunchpad={toggleLaunchpad}
-        hide={state.hideDockAndTopbar || (isPhone && anyMax)}
-      />
+      {/* Dock on laptops, icon grid on phones */}
+      {isPhone ? (
+        <PhoneHome open={openApp} active={!anyMax} />
+      ) : (
+        <Dock
+          open={openApp}
+          showApps={state.showApps}
+          showLaunchpad={state.showLaunchpad}
+          toggleLaunchpad={toggleLaunchpad}
+          hide={state.hideDockAndTopbar}
+        />
+      )}
 
       {isPhone && anyMax && (
         <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center pb-1.5 pointer-events-none">

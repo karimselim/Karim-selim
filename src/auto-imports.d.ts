@@ -46,6 +46,7 @@ declare global {
   const NotesIcon: typeof import('./components/portfolio/IosIcons')['NotesIcon']
   const NotesView: typeof import('./components/portfolio/IosViews')['NotesView']
   const NotificationCenter: typeof import('./components/portfolio/IosCenters')['NotificationCenter']
+  const PhoneHome: typeof import('./components/PhoneHome')['default']
   const Safari: typeof import('./components/apps/Safari')['default']
   const SafariIcon: typeof import('./components/portfolio/IosIcons')['SafariIcon']
   const SettingsIcon: typeof import('./components/portfolio/IosIcons')['SettingsIcon']
