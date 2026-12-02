@@ -36,6 +36,7 @@ export default function Desktop(props: MacActions) {
     hideDockAndTopbar: false,
     spotlight: false
   }) as DesktopState);
+  const hadSession = useRef(!!session.desktop);
   useEffect(() => { session.desktop = state; }, [state]);
 
   const [spotlightBtnRef, setSpotlightBtnRef] =
@@ -76,7 +77,7 @@ export default function Desktop(props: MacActions) {
   };
 
   useEffect(() => {
-    if (!session.desktop) getAppsData();
+    if (!hadSession.current) getAppsData();
   }, []);
 
   const bgMinned = useRef<string[]>([]);
