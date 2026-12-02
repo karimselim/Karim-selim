@@ -31,17 +31,36 @@ export const SettingsView = () => (
   </Page>
 );
 
+// iOS Calendar look: month grid with today circled, events below
 export const CalendarView = () => {
   const d = new Date();
+  const year = d.getFullYear();
+  const month = d.getMonth();
+  const first = new Date(year, month, 1).getDay();
+  const days = new Date(year, month + 1, 0).getDate();
+  const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
   return (
     <Page bg="#fff">
-      <div>
-        <div className="text-red-500 text-sm font-semibold uppercase">{d.toLocaleDateString("en-US", { weekday: "long" })}</div>
-        <div className="text-5xl font-light">{d.getDate()} <span className="text-2xl text-zinc-500">{d.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span></div>
+      <div className="flex items-baseline justify-between px-1">
+        <div className="text-3xl font-bold">{d.toLocaleDateString("en-US", { month: "long" })} <span className="text-zinc-400 font-normal">{year}</span></div>
+        <div className="text-red-500 font-semibold">{d.toLocaleDateString("en-US", { weekday: "long" })} {d.getDate()}</div>
       </div>
-      <div className="text-[13px] uppercase text-zinc-500">Experience</div>
+      <div className="grid grid-cols-7 text-center text-[11px] text-zinc-400 font-semibold">
+        {["S", "M", "T", "W", "T", "F", "S"].map((w, i) => <div key={i} className="py-1">{w}</div>)}
+      </div>
+      <div className="grid grid-cols-7 text-center text-[15px]">
+        {cells.map((n, i) => (
+          <div key={i} className="py-1.5">
+            {n && (
+              <span className={`inline-flex size-8 items-center justify-center rounded-full ${n === d.getDate() ? "bg-red-500 text-white font-semibold" : ""}`}>{n}</span>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="text-[13px] uppercase text-zinc-500 px-1 pt-2">Experience</div>
       {experience.map((e) => (
-        <div key={e.company} className="flex gap-3">
+        <div key={e.company} className="flex gap-3 px-1">
           <div className="w-1 rounded bg-red-500 shrink-0" />
           <div>
             <div className="font-semibold">{e.role}</div>
@@ -54,26 +73,27 @@ export const CalendarView = () => {
   );
 };
 
+// iOS Notes look: white page, yellow highlights, checklist
 export const NotesView = () => (
-  <Page bg="#fffbe6">
-    <div className="text-2xl font-bold">Skills</div>
+  <Page bg="#fff">
+    <div className="text-right text-[15px] text-[#e6a700] font-medium">Done</div>
+    <div className="text-3xl font-bold">Skills</div>
+    <div className="text-[13px] text-zinc-400">{new Date().toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}</div>
     {skillGroups.map((g) => (
-      <div key={g.title}>
-        <div className="font-semibold">{g.title}</div>
-        <div className="text-sm text-zinc-600 mb-1">{g.text}</div>
-        <ul className="list-disc ml-5 text-[15px]">{g.items.map((i) => <li key={i}>{i}</li>)}</ul>
+      <div key={g.title} className="space-y-2">
+        <div className="text-lg font-bold">
+          <mark className="bg-transparent" style={{ backgroundImage: "linear-gradient(transparent 62%, #ffe066 62%)" }}>{g.title}</mark>
+        </div>
+        <div className="text-sm text-zinc-500 italic">{g.text}</div>
+        <ul className="space-y-1.5">
+          {g.items.map((i) => (
+            <li key={i} className="flex items-start gap-2.5 text-[15px]">
+              <span className="mt-1 size-4 rounded-full border-2 border-[#e6a700] shrink-0" />
+              {i}
+            </li>
+          ))}
+        </ul>
       </div>
     ))}
   </Page>
 );
-
-export const ClockView = () => {
-  const [t, setT] = useState(new Date());
-  useEffect(() => { const i = setInterval(() => setT(new Date()), 1000); return () => clearInterval(i); }, []);
-  return (
-    <div className="h-full bg-black text-white flex flex-col items-center justify-center gap-2">
-      <div className="text-6xl font-light tabular-nums">{t.toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo" })}</div>
-      <div className="text-zinc-400">Cairo · {t.toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" })}</div>
-    </div>
-  );
-};
