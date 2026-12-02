@@ -326,6 +326,12 @@ const Bear = ({ section }: { section?: number } = {}) => {
   const nid = () => Date.now() + Math.floor(Math.random() * 1000);
   const toBottom = () => window.setTimeout(() => noteRef.current?.scrollTo({ top: 99999, behavior: "smooth" }), 60);
   const addItem = (kind: DraftItem["kind"], extra: Partial<DraftItem> = {}) => { const id = nid(); setDraft((p) => [...p, { id, kind, text: "", ...extra }]); if (kind === "check" || kind === "text") setFocusId(id); toBottom(); };
+  const [menuMount, setMenuMount] = useState(false);
+  useEffect(() => {
+    if (menu) { setMenuMount(true); return; }
+    const t = window.setTimeout(() => setMenuMount(false), 170);
+    return () => window.clearTimeout(t);
+  }, [menu]);
   const menuRef = useRef(menu);
   menuRef.current = menu;
   const showListRef = useRef(showList);
@@ -364,9 +370,9 @@ const Bear = ({ section }: { section?: number } = {}) => {
     const sys = { fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" };
     const goHome = () => window.dispatchEvent(new CustomEvent("phone-home"));
     const chev = (
-      <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2L2 10l8 8" /></svg>
+      <svg style={{ display: "block" }} width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2L2 10l8 8" /></svg>
     );
-    const gl = `g26 ${dark ? "g26-dark" : "g26-light"}`;
+    const gl = `g26 ${dark ? "g26-dark" : "nglass-light"}`;
     const cur = state.midbarList[state.curMidbar];
     if (showList) {
       const q = query.trim().toLowerCase();
@@ -415,10 +421,10 @@ const Bear = ({ section }: { section?: number } = {}) => {
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" /><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8 8 16l1.2-4z" /></svg>
               </button>
             </div>
-            {menu && (
+            {menuMount && (
               <>
-                <div style={{ position: "absolute", inset: 0, zIndex: 20 }} onClick={() => setMenu(false)} />
-                <div className={`rounded-3xl py-1 ${gl}`} style={{ position: "absolute", zIndex: 30, right: 16, top: 72, width: 224 }}>
+                <div style={{ position: "absolute", inset: 0, zIndex: 20, pointerEvents: menu ? "auto" : "none" }} onClick={() => setMenu(false)} />
+                <div className={`rounded-3xl py-1 ${gl}`} style={{ position: "absolute", zIndex: 30, right: 16, top: 72, width: 224, transformOrigin: "top right", animation: menu ? "pop-in .38s cubic-bezier(.2,1.1,.3,1) both" : "pop-out .16s ease-in both" }}>
                   {[{ l: T.newNote, f: newNote }, { l: T.copyPage, f: () => { copyText(location.origin + location.pathname); setMenu(false); } }, ...(query ? [{ l: T.clearSearch, f: () => { setQuery(""); setMenu(false); } }] : [])].map((m, n) => (
                     <button key={m.l} onClick={m.f} className="w-full text-left px-4 py-3 text-[17px] active:opacity-50" style={n ? { borderTop: `0.5px solid ${sep}` } : undefined}>{m.l}</button>
                   ))}
@@ -521,10 +527,10 @@ const Bear = ({ section }: { section?: number } = {}) => {
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" /><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8 8 16l1.2-4z" /></svg>
             </button>
           </div>
-          {menu && (
+          {menuMount && (
             <>
-              <div style={{ position: "absolute", inset: 0, zIndex: 20 }} onClick={() => setMenu(false)} />
-              <div className={`rounded-3xl py-1 ${gl}`} style={{ position: "absolute", zIndex: 30, right: 16, top: 76, width: 224 }}>
+              <div style={{ position: "absolute", inset: 0, zIndex: 20, pointerEvents: menu ? "auto" : "none" }} onClick={() => setMenu(false)} />
+              <div className={`rounded-3xl py-1 ${gl}`} style={{ position: "absolute", zIndex: 30, right: 16, top: 76, width: 224, transformOrigin: "top right", animation: menu ? "pop-in .38s cubic-bezier(.2,1.1,.3,1) both" : "pop-out .16s ease-in both" }}>
                 {menuItems.map((m, n) => (
                   <button key={m.l} onClick={m.f} className="w-full text-left px-4 py-3 text-[17px] active:opacity-50" style={n ? { borderTop: `0.5px solid ${sep}` } : undefined}>{m.l}</button>
                 ))}
