@@ -144,6 +144,14 @@ export default function Mobile() {
         onPointerCancel={onTopUp}
       />
 
+      {/* scrollable home content: clears the status bar on top and the dock + search pill below */}
+      <div
+        className="absolute inset-0 overflow-y-auto ios-noscroll"
+        style={{
+          paddingTop: "calc(max(env(safe-area-inset-top), 10px) + 44px)",
+          paddingBottom: "calc(env(safe-area-inset-bottom) + 176px)"
+        }}
+      >
       <div className="mx-[22px] mt-3 rounded-[27px] p-4 g26-widget text-white">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold tracking-[0.18em] opacity-70">PORTFOLIO</span>
@@ -194,6 +202,7 @@ export default function Mobile() {
             LinkedIn
           </a>
         </div>
+      </div>
       </div>
 
       <div className="absolute inset-x-0 flex flex-col items-center" style={{ bottom: "calc(env(safe-area-inset-bottom) + 118px)" }}>
