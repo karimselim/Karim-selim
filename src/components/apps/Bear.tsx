@@ -343,12 +343,12 @@ const Bear = ({ section }: { section?: number } = {}) => {
     const chev = (
       <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2L2 10l8 8" /></svg>
     );
+    const btn = { background: dark ? "#1c1c1e" : "#fff", color: dark ? "#fff" : "#000", boxShadow: dark ? "none" : "0 1px 6px rgba(0,0,0,.12)" };
     const cur = state.midbarList[state.curMidbar];
     if (showList) {
       const q = query.trim().toLowerCase();
       const rows = state.midbarList.map((item, i) => ({ item, i })).filter(({ item }) => !q || (item.title + " " + item.excerpt).toLowerCase().includes(q));
       if (!files) {
-        const btn = { background: dark ? "#1c1c1e" : "#fff", color: dark ? "#fff" : "#000", boxShadow: dark ? "none" : "0 1px 6px rgba(0,0,0,.12)" };
         return (
           <div className="h-full relative flex flex-col" style={{ ...sys, background: dark ? "#000" : "#f2f2f7", color: dark ? "#fff" : "#000", paddingTop: 16 }}>
             <div className="shrink-0 px-4 pt-3 flex items-center justify-between">
@@ -414,6 +414,38 @@ const Bear = ({ section }: { section?: number } = {}) => {
           </div>
           <div className="absolute inset-x-0 bottom-0 pb-8 pt-2 text-center text-[12px] backdrop-blur-xl" style={{ color: dark ? "#fff" : "#000", background: dark ? "rgba(28,28,30,.8)" : "rgba(249,249,249,.8)", borderTop: `0.5px solid ${sep}` }}>
             {files ? `${state.midbarList.length} items` : `${state.midbarList.length} Notes`}
+          </div>
+        </div>
+      );
+    }
+    if (!files) {
+      return (
+        <div className="h-full relative flex flex-col" style={{ ...sys, background: dark ? "#000" : "#f2f2f7" }}>
+          <div className="flex-1 overflow-auto ios-noscroll" style={{ background: dark ? "#000" : "#fff", paddingTop: 76, paddingBottom: 96 }}>
+            <Content contentID={state.contentID} contentURL={state.contentURL} ios />
+          </div>
+          <div className="absolute inset-x-0 top-0 px-4 pt-7 pb-2 flex items-center justify-between pointer-events-none">
+            <button className="pointer-events-auto w-11 h-11 rounded-full flex items-center justify-center active:opacity-60" style={btn} onClick={() => setShowList(true)} aria-label="Back to Notes">{chev}</button>
+            <div className="pointer-events-auto h-11 rounded-full flex items-center gap-5 px-4" style={btn}>
+              {cur?.link ? (
+                <a href={cur.link} target="_blank" rel="noreferrer" aria-label="Share" className="active:opacity-50">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 11H4v10h16V11h-1" /></svg>
+                </a>
+              ) : (
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 11H4v10h16V11h-1" /></svg>
+              )}
+              <svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><circle cx="3.5" cy="10" r="1.8" /><circle cx="10" cy="10" r="1.8" /><circle cx="16.5" cy="10" r="1.8" /></svg>
+            </div>
+          </div>
+          <div className="absolute inset-x-0 bottom-0 px-3 pb-7 pt-2 flex items-center justify-between pointer-events-none">
+            <div className="h-12 rounded-full flex items-center gap-7 px-5" style={btn}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><circle cx="5.5" cy="6" r="2.6" /><path d="M4.4 6l.9.9 1.5-1.7M11 6h9" /><circle cx="5.5" cy="17" r="2.6" /><path d="M11 17h9" /></svg>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7-7l8.7-8.7a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8" /></svg>
+              <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><circle cx="13" cy="13" r="10.5" /><path d="M8.5 18l4.5-11 4.5 11M10 14.5h6" /></svg>
+            </div>
+            <div className="w-12 h-12 rounded-full flex items-center justify-center" style={btn}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" /><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8 8 16l1.2-4z" /></svg>
+            </div>
           </div>
         </div>
       );
