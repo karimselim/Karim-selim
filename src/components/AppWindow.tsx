@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { isPhoneViewport } from "~/utils/phone";
+import { phoneZoom } from "~/utils/phoneZoom";
 import { Rnd } from "react-rnd";
 import { minMarginX, minMarginY, appBarHeight } from "~/utils";
 import { session } from "~/stores/session";
@@ -189,6 +190,8 @@ const Window = (props: WindowProps) => {
   }, []);
   const [closing, setClosing] = useState(false);
   useEffect(() => { session.live[props.id] = true; }, []);
+  // phones: first open zooms out of the tapped icon like iOS
+  useEffect(() => { if (mobWin && animateOpen) requestAnimationFrame(() => phoneZoom(props.id, props.title, "open")); }, []);
   const requestClose = (id: string) => {
     if (closing) return;
     setClosing(true);
@@ -251,7 +254,7 @@ const Window = (props: WindowProps) => {
       className={`${minimized} ${anim ? "win-anim" : ""}`}
       id={`window-${props.id}`}
     >
-      <div className={`size-full overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${closing ? (mobWin ? "win-close-mob" : "win-close") : animateOpen ? (mobWin ? "win-open-mob" : "win-open") : ""}`}>
+      <div className={`size-full overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${closing ? "win-close" : animateOpen && !mobWin ? "win-open" : ""}`}>
       <div
         className="window-bar relative h-6 text-center bg-c-200"
         style={mobWin ? { height: "calc(1.5rem + env(safe-area-inset-top))", paddingTop: "env(safe-area-inset-top)" } : undefined}

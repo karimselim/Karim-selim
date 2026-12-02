@@ -3,6 +3,7 @@ import { isPhoneViewport } from "~/utils/phone";
 import { apps, wallpapers } from "~/configs";
 import { minMarginY, isFullScreen } from "~/utils";
 import { session } from "~/stores/session";
+import { phoneZoom } from "~/utils/phoneZoom";
 import PhoneHome from "~/components/PhoneHome";
 import type { MacActions } from "~/types";
 
@@ -220,19 +221,9 @@ export default function Desktop(props: MacActions) {
     const dockAppRect = (r.querySelector("img") ?? r).getBoundingClientRect();
 
     if (isPhoneViewport()) {
-      // iPhone-style exit: the app shrinks into its home-screen icon, corners rounding as it goes
-      const w = document.querySelector(`#window-${id}`) as HTMLElement;
-      const wr = w.getBoundingClientRect();
-      const cx = dockAppRect.left + dockAppRect.width / 2 - wr.left;
-      const cy = dockAppRect.top + dockAppRect.height / 2 - wr.top;
-      w.style.overflow = "hidden";
-      w.style.transformOrigin = `${cx}px ${cy}px`;
-      void w.offsetWidth;
-      w.style.transition =
-        "scale .42s cubic-bezier(.3,.75,.15,1), border-radius .42s cubic-bezier(.3,.75,.15,1), opacity .22s ease .2s, visibility 0s linear .45s";
-      w.style.scale = String(dockAppRect.width / Math.max(wr.width, 1));
-      w.style.borderRadius = "14px";
+      // iPhone-style exit: the app falls back into its icon, the home screen settles back in
       setAppMin(id, true);
+      phoneZoom(id, title, "close");
       return;
     }
 
@@ -291,12 +282,7 @@ export default function Desktop(props: MacActions) {
 
     // if the app has already been shown but minimized
     if (wasMin && isPhoneViewport()) {
-      // grow back out of the icon
-      const w = document.querySelector(`#window-${id}`) as HTMLElement;
-      w.style.transition = "scale .4s cubic-bezier(.2,.9,.25,1), border-radius .4s cubic-bezier(.2,.9,.25,1), opacity .15s ease";
-      w.style.scale = "1";
-      w.style.borderRadius = "0px";
-      setTimeout(() => { w.style.transformOrigin = ""; w.style.overflow = ""; w.style.scale = ""; w.style.borderRadius = ""; }, 450);
+      requestAnimationFrame(() => phoneZoom(id, currentApp.title, "open"));
     } else if (wasMin) {
       // move to window's last position
       const r = document.querySelector(`#window-${id}`) as HTMLElement;

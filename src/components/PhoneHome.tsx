@@ -8,7 +8,18 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
   return (
     <div
       className="absolute inset-x-0 top-0 grid grid-cols-4 gap-y-6 px-4"
-      style={{ zIndex: active ? 20 : 0, pointerEvents: active ? "auto" : "none", paddingTop: "calc(env(safe-area-inset-top) + 48px)", alignContent: "start" }}
+      data-phone-grid
+      style={{
+        zIndex: active ? 20 : 0,
+        pointerEvents: active ? "auto" : "none",
+        transform: active ? "scale(1)" : "scale(1.14)",
+        filter: active ? "blur(0px)" : "blur(6px)",
+        opacity: active ? 1 : 0.4,
+        transformOrigin: "50% 40%",
+        transition: active
+          ? "transform .5s cubic-bezier(.32,.72,0,1), filter .4s ease, opacity .4s ease"
+          : "transform .5s cubic-bezier(.32,.72,0,1), filter .4s ease, opacity .35s ease",
+        paddingTop: "calc(env(safe-area-inset-top) + 48px)", alignContent: "start" }}
     >
       {list.map((a) => (
         <button
