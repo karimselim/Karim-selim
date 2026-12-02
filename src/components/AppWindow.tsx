@@ -131,11 +131,25 @@ const Window = (props: WindowProps) => {
     y: Math.max(minGapY, (winHeight - initHeight - dockSize - minMarginY) / 2 + (props.y || 0))
   });
   useEffect(() => { session.geo[props.id] = state; }, [state]);
+  const prevWin = useRef({ w: winWidth, h: winHeight });
   useEffect(() => {
-    setState({
-      ...state,
-      width: Math.min(winWidth, state.width),
-      height: Math.min(winHeight, state.height)
+    const { w: pw, h: ph } = prevWin.current;
+    prevWin.current = { w: winWidth, h: winHeight };
+    if (pw === winWidth && ph === winHeight) return;
+    setState((s) => {
+      const width = Math.min(winWidth, s.width);
+      const height = Math.min(winHeight, s.height);
+      // keep the window's center at the same relative spot when the viewport
+      // changes (full screen on/off, window resize), then clamp below the menu bar
+      const cx = ((s.x - pw + s.width / 2) / pw) * winWidth;
+      const cy = ((s.y + s.height / 2) / ph) * winHeight;
+      return {
+        ...s,
+        width,
+        height,
+        x: winWidth + cx - width / 2,
+        y: Math.max(minGapY, cy - height / 2)
+      };
     });
   }, [winWidth, winHeight]);
 
