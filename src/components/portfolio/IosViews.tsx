@@ -9,12 +9,21 @@ const Row = ({ k, v, icon }: { k: string; v: string; icon: string }) => (
   </div>
 );
 
-// Settings: large title, inset rounded groups
-export const SettingsView = () => (
-  <Frame bg="#f2f2f7" light>
+// Settings: large title, inset rounded groups; Display section wires the
+// site's real dark mode and brightness into phone-native controls
+export const SettingsView = () => {
+  const { dark, brightness, toggleDark, setBrightness } = useStore((st) => ({
+    dark: st.dark,
+    brightness: st.brightness,
+    toggleDark: st.toggleDark,
+    setBrightness: st.setBrightness
+  }));
+  const cardCls = dark ? "ios-card-dark" : "ios-card";
+  return (
+  <Frame bg={dark ? "#000" : "#f2f2f7"} light={!dark}>
     <div className="px-5 pb-3 ios-large-title">Settings</div>
     <div className="px-4 space-y-5">
-      <div className="ios-card p-4 flex items-center gap-4">
+      <div className={`${cardCls} p-4 flex items-center gap-4`}>
         <img src="img/ui/avatar.jpg" alt="" className="size-[64px] rounded-full object-cover" />
         <div>
           <div className="text-[21px] font-semibold leading-tight">{profile.name}</div>
@@ -22,18 +31,46 @@ export const SettingsView = () => (
           <div className="text-zinc-400 text-[13px]">{profile.location}</div>
         </div>
       </div>
-      <div className="ios-card divide-y divide-zinc-200/80">
+      <div className={`${cardCls} divide-y ${dark ? "divide-zinc-600/50" : "divide-zinc-200/80"}`}>
         <Row k="Bugs reported" v="300+" icon="linear-gradient(#ff6a5e,#ff3b30)" />
         <Row k="Test cases" v="393" icon="linear-gradient(#5fd0ff,#0a84ff)" />
         <Row k="Tests passing in CI" v="68" icon="linear-gradient(#67f286,#0cbf3b)" />
       </div>
       <div>
+        <div className="px-4 pb-1.5 text-[13px] uppercase text-zinc-500">Display</div>
+        <div className={`${cardCls} divide-y ${dark ? "divide-zinc-600/50" : "divide-zinc-200/80"}`}>
+          <div className="flex items-center gap-3 px-4 py-2.5 text-[16px]">
+            <span>Dark Mode</span>
+            <button
+              aria-label="Toggle dark mode"
+              onClick={toggleDark}
+              className={`ml-auto w-12 h-7 rounded-full p-0.5 transition-colors duration-200 ${dark ? "bg-green-500" : "bg-zinc-300"}`}
+            >
+              <span className={`block w-6 h-6 rounded-full bg-white shadow transition-transform duration-200 ${dark ? "translate-x-5" : ""}`} />
+            </button>
+          </div>
+          <div className="flex items-center gap-3 px-4 py-3 text-[16px]">
+            <span>Brightness</span>
+            <input
+              type="range"
+              min={30}
+              max={100}
+              value={brightness}
+              onChange={(e) => setBrightness(Number(e.target.value))}
+              className="ml-auto w-32 accent-blue-500"
+              aria-label="Brightness"
+            />
+          </div>
+        </div>
+      </div>
+      <div>
         <div className="px-4 pb-1.5 text-[13px] uppercase text-zinc-500">Summary</div>
-        <div className="ios-card px-4 py-3.5 text-[15px] leading-relaxed">{profile.summary}</div>
+        <div className={`${cardCls} px-4 py-3.5 text-[15px] leading-relaxed`}>{profile.summary}</div>
       </div>
     </div>
   </Frame>
-);
+  );
+};
 
 // Calendar: month grid, today in red, experience as events, glass Today button
 export const CalendarView = () => {
