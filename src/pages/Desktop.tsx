@@ -343,7 +343,7 @@ export default function Desktop(props: MacActions) {
       className="size-full overflow-hidden bg-center bg-cover"
       style={{
         backgroundImage: `url(${dark ? (isPhone ? wallpapers.nightPhone : wallpapers.night) : (isPhone ? wallpapers.dayPhone : wallpapers.day)})`,
-        filter: `brightness( ${(brightness as number) * 0.7 + 50}% )`
+        filter: `brightness( ${isPhone ? (brightness as number) : (brightness as number) * 0.7 + 50}% )`
       }}
     >
       {/* Top Menu Bar */}
