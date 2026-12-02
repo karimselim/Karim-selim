@@ -12,16 +12,16 @@ const Vs = () => (
 const apps: AppsData[] = [
   { id: "launchpad", title: "Launchpad", desktop: false, img: "img/icons/launchpad.png" },
   { id: "bear", title: "Bear", desktop: true, laptopOnly: true, width: 860, height: 500, show: true, y: -40, img: "img/icons/bear.png", content: <Bear /> },
-  { id: "profile", title: "Profile", desktop: true, phoneOnly: true, width: 860, height: 500, img: "img/icons/profile.svg", content: <Bear section={0} /> },
-  { id: "cases", title: "Case studies", desktop: true, phoneOnly: true, width: 860, height: 500, img: "img/icons/cases.svg", content: <Bear section={1} /> },
-  { id: "safari", title: "Safari", desktop: true, width: 1024, minWidth: 375, minHeight: 200, x: -20, img: "img/icons/safari.png", content: <Safari /> },
-  { id: "typora", title: "Typora", desktop: true, width: 600, height: 580, y: -20, img: "img/icons/typora.png", content: <Typora /> },
+  { id: "profile", title: "Profile", desktop: true, phoneOnly: true, width: 860, height: 500, img: "img/ios-phone/notes.png", content: <Bear section={0} /> },
+  { id: "cases", title: "Case studies", desktop: true, phoneOnly: true, width: 860, height: 500, img: "img/ios-phone/files.png", content: <Bear section={1} /> },
+  { id: "safari", title: "Safari", desktop: true, width: 1024, minWidth: 375, minHeight: 200, x: -20, img: "img/icons/safari.png", imgPhone: "img/ios-phone/safari.png", content: <Safari /> },
+  { id: "typora", title: "Typora", desktop: true, width: 600, height: 580, y: -20, img: "img/icons/typora.png", imgPhone: "img/ios-phone/typora.png", content: <Typora /> },
   { id: "settings", title: "Settings", desktop: true, phoneOnly: true, width: 400, height: 480, img: "img/icons/settings.png", content: <SettingsView /> },
   { id: "vscode", title: "VS Code", desktop: true, width: 900, height: 600, x: 80, y: -30, img: "img/icons/vscode.png", content: <Vs /> },
-  { id: "mail", title: "Mail", desktop: true, width: 560, height: 420, x: -60, y: 20, img: "img/icons/mail.png", content: <MailView /> },
+  { id: "mail", title: "Mail", desktop: true, width: 560, height: 420, x: -60, y: 20, img: "img/icons/mail.png", imgPhone: "img/ios-phone/mail.png", content: <MailView /> },
   { id: "terminal", title: "Terminal", desktop: true, img: "img/icons/terminal.png", content: <Terminal /> },
-  { id: "github", title: "GitHub", desktop: false, img: "img/icons/github.png", link: "https://github.com/karimselim" },
-  { id: "linkedin", title: "LinkedIn", desktop: false, img: "img/icons/linkedin.svg", link: "https://linkedin.com/in/karim-selim-qa" }
+  { id: "github", title: "GitHub", desktop: false, img: "img/icons/github.png", imgPhone: "img/ios-phone/github.png", link: "https://github.com/karimselim" },
+  { id: "linkedin", title: "LinkedIn", desktop: false, img: "img/icons/linkedin.svg", imgPhone: "img/ios-phone/linkedin.png", link: "https://linkedin.com/in/karim-selim-qa" }
 ];
 
 export default apps;

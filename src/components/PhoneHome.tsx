@@ -33,7 +33,7 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
             else open(a.id);
           }}
         >
-          <img src={a.img} width={60} height={60} alt="" draggable={false} style={{ width: 60, height: 60, borderRadius: 14 }} />
+          <img src={a.imgPhone ?? a.img} width={60} height={60} alt="" draggable={false} style={{ width: 60, height: 60, borderRadius: 14 }} />
           <span className="text-[11px] text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,.6)" }}>{a.title}</span>
         </button>
       ))}

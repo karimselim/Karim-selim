@@ -3,6 +3,8 @@ export interface AppsData {
   title: string;
   desktop: boolean;
   img: string;
+  /** icon used in the phone home grid (iOS style); falls back to img */
+  imgPhone?: string;
   show?: boolean;
   width?: number;
   height?: number;
