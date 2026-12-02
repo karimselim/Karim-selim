@@ -142,6 +142,15 @@ const TopBar = (props: TopBarProps) => {
     });
   };
 
+  // like macOS: while one menu is open, hovering another menu title switches to it
+  const switchTo = (key: "showAppleMenu" | "showWifiMenu" | "showControlCenter") => {
+    setState((s) => {
+      const anyOpen = s.showAppleMenu || s.showWifiMenu || s.showControlCenter;
+      if (!anyOpen || s[key]) return s;
+      return { ...s, showAppleMenu: false, showWifiMenu: false, showControlCenter: false, [key]: true };
+    });
+  };
+
   const logout = (): void => {
     controls.pause();
     props.setLogin(false);
@@ -173,15 +182,13 @@ const TopBar = (props: TopBarProps) => {
           className="px-2"
           forceHover={state.showAppleMenu}
           onClick={toggleAppleMenu}
+          onMouseEnter={() => switchTo("showAppleMenu")}
           ref={appleBtnRef}
         >
           <span className="i-ri:apple-fill text-base" />
         </TopBarItem>
         <TopBarItem
           className="font-semibold px-2"
-          onMouseEnter={() => {
-            if (state.showAppleMenu) toggleAppleMenu();
-          }}
         >
           {props.title}
         </TopBarItem>
@@ -210,6 +217,7 @@ const TopBar = (props: TopBarProps) => {
           hideOnMobile={true}
           forceHover={state.showWifiMenu}
           onClick={toggleWifiMenu}
+          onMouseEnter={() => switchTo("showWifiMenu")}
           ref={wifiBtnRef}
         >
           {wifi ? (
@@ -224,6 +232,7 @@ const TopBar = (props: TopBarProps) => {
         <TopBarItem
           forceHover={state.showControlCenter}
           onClick={toggleControlCenter}
+          onMouseEnter={() => switchTo("showControlCenter")}
           ref={controlCenterBtnRef}
         >
           <CCMIcon size={16} />
