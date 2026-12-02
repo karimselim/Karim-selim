@@ -232,7 +232,7 @@ const NavPage = ({ width, setGoURL }: NavProps) => {
               <span className="text-xl">{numTracker}</span>
             </div>
             <div className={`col-start-2 ${span} hstack px-2`}>
-              In the last seven days, Safari has prevent {numTracker} tracker from
+              In the last seven days, Safari has prevented {numTracker} trackers from
               profiling you.
             </div>
           </div>
