@@ -1,37 +1,41 @@
 import { profile, experience, skillGroups } from "~/data/content";
+import { Frame, GlassBar, GlassBtn } from "./IosGlass";
 
-const Page = ({ bg = "#f2f2f7", children }: { bg?: string; children: React.ReactNode }) => (
-  <div className="h-full overflow-y-auto text-black p-4 space-y-4" style={{ background: bg, WebkitOverflowScrolling: "touch" }}>{children}</div>
-);
-const Group = ({ title, children }: { title?: string; children: React.ReactNode }) => (
-  <div>
-    {title && <div className="px-4 pb-1 text-[13px] uppercase text-zinc-500">{title}</div>}
-    <div className="rounded-xl bg-white divide-y divide-zinc-200 overflow-hidden">{children}</div>
+const Row = ({ k, v, icon }: { k: string; v: string; icon: string }) => (
+  <div className="flex items-center gap-3 px-4 py-3 text-[16px]">
+    <span className="size-[30px] rounded-[8px] shrink-0" style={{ background: icon }} />
+    <span>{k}</span>
+    <span className="ml-auto text-zinc-500 text-right">{v}</span>
   </div>
 );
-const Row = ({ k, v }: { k: string; v: string }) => (
-  <div className="flex justify-between gap-4 px-4 py-2.5 text-[16px]"><span>{k}</span><span className="text-zinc-500 text-right">{v}</span></div>
-);
 
+// Settings: large title, inset rounded groups
 export const SettingsView = () => (
-  <Page>
-    <div className="rounded-xl bg-white p-4 flex items-center gap-4">
-      <img src="img/ui/avatar.jpg" alt="" className="size-16 rounded-full" />
-      <div><div className="text-xl font-semibold">{profile.name}</div><div className="text-zinc-500 text-sm">{profile.title}</div></div>
+  <Frame bg="#f2f2f7" light>
+    <div className="px-5 pb-3 ios-large-title">Settings</div>
+    <div className="px-4 space-y-5">
+      <div className="ios-card p-4 flex items-center gap-4">
+        <img src="img/ui/avatar.jpg" alt="" className="size-[64px] rounded-full object-cover" />
+        <div>
+          <div className="text-[21px] font-semibold leading-tight">{profile.name}</div>
+          <div className="text-zinc-500 text-[14px]">{profile.title}</div>
+          <div className="text-zinc-400 text-[13px]">{profile.location}</div>
+        </div>
+      </div>
+      <div className="ios-card divide-y divide-zinc-200/80">
+        <Row k="Bugs reported" v="300+" icon="linear-gradient(#ff6a5e,#ff3b30)" />
+        <Row k="Test cases" v="393" icon="linear-gradient(#5fd0ff,#0a84ff)" />
+        <Row k="Tests passing in CI" v="68" icon="linear-gradient(#67f286,#0cbf3b)" />
+      </div>
+      <div>
+        <div className="px-4 pb-1.5 text-[13px] uppercase text-zinc-500">Summary</div>
+        <div className="ios-card px-4 py-3.5 text-[15px] leading-relaxed">{profile.summary}</div>
+      </div>
     </div>
-    <Group title="About">
-      <Row k="Name" v={profile.name} />
-      <Row k="Role" v={profile.title} />
-      <Row k="Location" v={profile.location} />
-      <Row k="Bugs reported" v="300+" />
-      <Row k="Test cases" v="393" />
-      <Row k="Tests passing in CI" v="68" />
-    </Group>
-    <Group title="Summary"><div className="px-4 py-3 text-[15px] leading-relaxed">{profile.summary}</div></Group>
-  </Page>
+  </Frame>
 );
 
-// iOS Calendar look: month grid with today circled, events below
+// Calendar: month grid, today in red, experience as events, glass Today button
 export const CalendarView = () => {
   const d = new Date();
   const year = d.getFullYear();
@@ -40,60 +44,91 @@ export const CalendarView = () => {
   const days = new Date(year, month + 1, 0).getDate();
   const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push(null);
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
-    <Page bg="#fff">
-      <div className="flex items-baseline justify-between px-1">
-        <div className="text-3xl font-bold">{d.toLocaleDateString("en-US", { month: "long" })} <span className="text-zinc-400 font-normal">{year}</span></div>
-        <div className="text-red-500 font-semibold">{d.toLocaleDateString("en-US", { weekday: "long" })} {d.getDate()}</div>
+    <Frame
+      bg="#fff"
+      light
+      scrollId="cal-scroll"
+      bar={
+        <div className="flex items-center gap-3 px-5 w-full">
+          <GlassBar light className="rounded-[30px] flex-1 flex p-1.5">
+            <button className="flex-1 py-2 rounded-[24px] g26-sel-light text-[15px] font-semibold text-[#ff3b30]" onClick={() => document.getElementById("cal-scroll")?.scrollTo({ top: 0, behavior: "smooth" })}>Today</button>
+            <button className="flex-1 py-2 text-[15px] font-medium" onClick={() => jump("cal-exp")}>Experience</button>
+          </GlassBar>
+        </div>
+      }
+    >
+      <div className="px-5 flex items-end justify-between">
+        <div className="ios-large-title text-[#ff3b30]">{d.toLocaleDateString("en-US", { month: "long" })}</div>
+        <div className="text-[22px] text-zinc-400 pb-1">{year}</div>
       </div>
-      <div className="grid grid-cols-7 text-center text-[11px] text-zinc-400 font-semibold">
+      <div className="grid grid-cols-7 text-center text-[11px] text-zinc-400 font-semibold px-3 pt-4">
         {["S", "M", "T", "W", "T", "F", "S"].map((w, i) => <div key={i} className="py-1">{w}</div>)}
       </div>
-      <div className="grid grid-cols-7 text-center text-[15px]">
+      <div className="grid grid-cols-7 text-center text-[17px] px-3">
         {cells.map((n, i) => (
-          <div key={i} className="py-1.5">
-            {n && (
-              <span className={`inline-flex size-8 items-center justify-center rounded-full ${n === d.getDate() ? "bg-red-500 text-white font-semibold" : ""}`}>{n}</span>
-            )}
+          <div key={i} className="py-1.5 border-t border-zinc-100">
+            {n && <span className={`inline-flex size-9 items-center justify-center rounded-full ${n === d.getDate() ? "bg-[#ff3b30] text-white font-semibold" : ""}`}>{n}</span>}
           </div>
         ))}
       </div>
-      <div className="text-[13px] uppercase text-zinc-500 px-1 pt-2">Experience</div>
-      {experience.map((e) => (
-        <div key={e.company} className="flex gap-3 px-1">
-          <div className="w-1 rounded bg-red-500 shrink-0" />
-          <div>
-            <div className="font-semibold">{e.role}</div>
-            <div className="text-sm text-zinc-500">{e.company} · {e.dates}</div>
-            <ul className="list-disc ml-5 mt-1 text-sm space-y-0.5">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
+      <div id="cal-exp" className="px-5 pt-6 pb-2 text-[13px] uppercase text-zinc-500 font-medium">Experience</div>
+      <div className="px-4 space-y-3">
+        {experience.map((e) => (
+          <div key={e.company} className="rounded-2xl bg-[#ff3b30]/10 p-4 flex gap-3">
+            <div className="w-1 rounded bg-[#ff3b30] shrink-0" />
+            <div>
+              <div className="font-semibold">{e.role}</div>
+              <div className="text-sm text-zinc-500">{e.company} · {e.dates}</div>
+              <ul className="list-disc ml-5 mt-1.5 text-[14px] space-y-0.5">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
+            </div>
           </div>
-        </div>
-      ))}
-    </Page>
+        ))}
+      </div>
+    </Frame>
   );
 };
 
-// iOS Notes look: white page, yellow highlights, checklist
-export const NotesView = () => (
-  <Page bg="#fff">
-    <div className="text-right text-[15px] text-[#e6a700] font-medium">Done</div>
-    <div className="text-3xl font-bold">Skills</div>
-    <div className="text-[13px] text-zinc-400">{new Date().toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}</div>
-    {skillGroups.map((g) => (
-      <div key={g.title} className="space-y-2">
-        <div className="text-lg font-bold">
-          <mark className="bg-transparent" style={{ backgroundImage: "linear-gradient(transparent 62%, #ffe066 62%)" }}>{g.title}</mark>
-        </div>
-        <div className="text-sm text-zinc-500 italic">{g.text}</div>
-        <ul className="space-y-1.5">
-          {g.items.map((i) => (
-            <li key={i} className="flex items-start gap-2.5 text-[15px]">
-              <span className="mt-1 size-4 rounded-full border-2 border-[#e6a700] shrink-0" />
-              {i}
-            </li>
+// Notes: white page, yellow accents, floating glass toolbar that jumps between groups
+export const NotesView = () => {
+  const jump = (i: number) => document.getElementById(`note-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  return (
+    <Frame
+      bg="#fff"
+      light
+      bar={
+        <GlassBar light className="rounded-[30px] mx-5 px-2 py-1.5 flex items-center gap-1 w-[calc(100%-40px)] justify-between">
+          {skillGroups.map((g, i) => (
+            <button key={g.title} className="flex-1 py-2 rounded-[22px] text-[13.5px] font-medium text-[#b88a00] active:g26-sel-light" onClick={() => jump(i)}>{g.title.split(" ")[0]}</button>
           ))}
-        </ul>
+        </GlassBar>
+      }
+    >
+      <div className="px-6">
+        <div className="ios-large-title">Skills</div>
+        <div className="text-[13px] text-zinc-400 pt-1">{new Date().toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}</div>
       </div>
-    ))}
-  </Page>
-);
+      <div className="px-6 pt-4 space-y-6">
+        {skillGroups.map((g, i) => (
+          <div key={g.title} id={`note-${i}`} className="space-y-2 scroll-mt-24">
+            <div className="text-[20px] font-bold">
+              <mark className="bg-transparent" style={{ backgroundImage: "linear-gradient(transparent 58%, #ffe066 58%)" }}>{g.title}</mark>
+            </div>
+            <div className="text-[14px] text-zinc-500">{g.text}</div>
+            <ul className="space-y-2">
+              {g.items.map((it) => (
+                <li key={it} className="flex items-center gap-3 text-[16px]">
+                  <span className="size-[20px] rounded-full border-[1.6px] border-[#e5b800] shrink-0" />
+                  {it}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </Frame>
+  );
+};
+
+export { GlassBtn };
