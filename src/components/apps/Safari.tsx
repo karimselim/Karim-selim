@@ -5,6 +5,8 @@ import { checkURL } from "~/utils";
 import type { SiteSectionData, SiteData } from "~/types";
 import { projects } from "~/data/content";
 import { session } from "~/stores/session";
+import { SafariStart, SafariBlocked } from "~/components/portfolio/SafariPhone";
+import { SF } from "~/configs/safariText";
 
 const sevStyle: Record<string, string> = {
   Critical: "bg-red-100 text-red-700",
@@ -342,6 +344,18 @@ const Safari = ({ width }: SafariProps) => {
   const canFwd = hist.current.idx < hist.current.stack.length - 1;
 
   const [toast, setToast] = useState("");
+  const [menu, setMenu] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const phoneRef = useRef<{ menu: boolean; canBack: boolean; goBack: () => void }>({ menu: false, canBack: false, goBack: () => {} });
+  useEffect(() => {
+    const onBack = (e: Event) => {
+      const r = phoneRef.current;
+      if (r.menu) { (e as CustomEvent).detail.handled = true; setMenu(false); } else if (r.canBack) { (e as CustomEvent).detail.handled = true; r.goBack(); }
+    };
+    window.addEventListener("phone-back", onBack);
+    return () => window.removeEventListener("phone-back", onBack);
+  }, []);
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 1600); };
   const pageURL = () => {
     const u = state.currentURL || "karim-selim.vercel.app";
@@ -368,65 +382,77 @@ const Safari = ({ width }: SafariProps) => {
 
   if (isPhoneViewport()) {
     const blue = dark ? "#0a84ff" : "#007aff";
-    const ib = (on: boolean) => ({ color: on ? blue : dark ? "rgba(235,235,245,.3)" : "rgba(60,60,67,.3)" });
+    const gl = `g26 g26-s ${dark ? "g26-dark" : "g26-light"}`;
+    const fg = dark ? "#fff" : "#000";
+    const dim = dark ? "rgba(235,235,245,.3)" : "rgba(60,60,67,.3)";
+    const isBlocked = state.goURL.startsWith("blocked://");
+    const hostOf = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
+    const shown = focused ? state.currentURL : state.goURL === "" ? "" : state.goURL.startsWith("karim://") ? "karim-selim" : hostOf(state.currentURL);
+    const reload = () => { if (state.goURL === "" || isBlocked) return; setReloadKey((k) => k + 1); };
+    const stRef = { menu, canBack };
+    phoneRef.current = { ...stRef, goBack };
     return (
-      <div className="w-full h-full relative safari-phone" style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }}>
+      <div className="w-full h-full relative safari-phone" style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif", background: dark ? "#000" : "#fff", overflow: "hidden", WebkitTapHighlightColor: "transparent" }}>
         {toast && (
-          <div className="absolute z-20 top-4 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-lg bg-black/75 text-white text-xs">{toast}</div>
+          <div className="absolute z-40 top-5 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-lg bg-black/75 text-white text-xs">{toast}</div>
         )}
-        <div className="absolute inset-x-0 top-0" style={{ bottom: 92 }}>
+        <div style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
           {wifi ? (
             state.goURL === "" ? (
-              <NavPage setGoURL={setGoURL} width={width as number} />
-            ) : state.goURL.startsWith("blocked://") ? (
-              <div className="w-full safari-content flex-center bg-white text-black">
-                <div className="text-center max-w-sm px-6">
-                  <div className="text-xl font-semibold">This site can't open inside the browser</div>
-                  <div className="mt-2 text-sm text-zinc-500">{state.goURL.slice(10).replace(/^https?:\/\//, "").split("/")[0]} doesn't allow itself to be shown in a frame. It was opened in a separate window.</div>
-                  <button className="mt-4 px-4 py-1.5 rounded-full bg-blue-600 text-white text-sm" onClick={() => window.open(state.goURL.slice(10), "_blank", "noopener")}>Open in your browser</button>
-                </div>
-              </div>
+              <SafariStart go={setGoURL} dark={dark} trackers={numTracker} />
+            ) : isBlocked ? (
+              <SafariBlocked url={state.goURL.slice(10)} dark={dark} />
             ) : state.goURL.startsWith("search://") ? (
-              <SearchPage q={state.goURL.slice(9)} />
+              <div style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, overflowY: "auto", paddingBottom: 110 }}><SearchPage q={state.goURL.slice(9)} /></div>
             ) : state.goURL.startsWith("karim://") ? (
-              <CasePage slug={state.goURL.split("/").pop() as string} />
+              <div style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, overflowY: "auto", paddingBottom: 110 }}><CasePage slug={state.goURL.split("/").pop() as string} /></div>
             ) : (
-              <div className="relative w-full safari-content">
-                <iframe title={"Safari clone browser"} src={state.goURL} className="w-full h-full bg-white" />
-              </div>
+              <iframe key={reloadKey} title={"Safari clone browser"} src={state.goURL} style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: 0, background: "#fff" }} />
             )
           ) : (
             <NoInternetPage />
           )}
         </div>
-        <div className="absolute inset-x-0 bottom-0 pb-7 pt-2">
-          <div className={`g26 g26-s ${dark ? "g26-dark" : "g26-light"} mx-4 h-12 rounded-full flex items-center px-4 gap-2`}>
+
+        {menu && <div onClick={() => setMenu(false)} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 28 }} />}
+        {menu && (
+          <div className={`${gl} gpop`} style={{ position: "absolute", right: 14, bottom: 96, width: 230, borderRadius: 22, padding: "6px 0", zIndex: 30, color: fg, background: dark ? "rgba(44,44,48,.92)" : "rgba(250,250,252,.92)" }}>
+            {[[SF.share, () => { setMenu(false); shareLink(); }], [SF.copy, () => { setMenu(false); copyLink(); }], [SF.openExt, () => { setMenu(false); window.open(pageURL(), "_blank", "noopener"); }], [SF.startPage, () => { setMenu(false); setGoURL(""); }]].map(([l, f]) => (
+              <button key={l as string} onClick={f as () => void} style={{ width: "100%", textAlign: "left", padding: "12px 18px", fontSize: 16, color: fg }}>{l as string}</button>
+            ))}
+          </div>
+        )}
+
+        <div style={{ position: "absolute", left: 12, right: 12, bottom: 24, display: "flex", gap: 8, alignItems: "center", zIndex: 25 }}>
+          <div className={`${gl} rounded-full`} style={{ display: "flex", height: 52, padding: "0 4px", flexShrink: 0 }}>
+            <button aria-label={SF.back} onClick={goBack} style={{ width: 40, display: "flex", alignItems: "center", justifyContent: "center", color: canBack ? fg : dim }}>
+              <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2L2 10l8 8" /></svg>
+            </button>
+            <button aria-label={SF.forward} onClick={goFwd} style={{ width: 40, display: "flex", alignItems: "center", justifyContent: "center", color: canFwd ? fg : dim }}>
+              <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2 2l8 8-8 8" /></svg>
+            </button>
+          </div>
+          <div className={`${gl} rounded-full`} style={{ flex: 1, minWidth: 0, height: 52, display: "flex", alignItems: "center", padding: "0 12px", gap: 8, color: fg }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18M8 14h8" /></svg>
             <input
               type="text"
-              value={state.currentURL}
+              value={shown}
+              onFocus={(e) => { setFocused(true); e.target.select(); }}
+              onBlur={() => setFocused(false)}
               onChange={(e) => setState({ ...state, currentURL: e.target.value })}
-              onKeyDown={pressURL}
-              className="flex-1 min-w-0 bg-transparent outline-none text-center text-[17px]"
-              style={{ color: dark ? "#fff" : "#000", fontSize: 16 }}
-              placeholder="Search or enter website"
+              onKeyDown={(e) => { pressURL(e); if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+              style={{ flex: 1, minWidth: 0, background: "transparent", outline: "none", textAlign: focused ? "left" : "center", fontSize: 16, color: fg }}
+              placeholder={SF.placeholder}
               autoCapitalize="none"
               autoCorrect="off"
             />
-          </div>
-          <div className="mt-2 mx-6 flex items-center justify-between">
-            <button aria-label="Back" className="size-10 flex-center" style={ib(canBack)} onClick={goBack}>
-              <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2L2 10l8 8" /></svg>
-            </button>
-            <button aria-label="Forward" className="size-10 flex-center" style={ib(canFwd)} onClick={goFwd}>
-              <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2 2l8 8-8 8" /></svg>
-            </button>
-            <button aria-label="Share" className="size-10 flex-center" style={ib(true)} onClick={shareLink}>
-              <svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 14V2M6 6l4-4 4 4M5 10H3v12h14V10h-2" /></svg>
-            </button>
-            <button aria-label="Copy link" className="size-10 flex-center" style={ib(true)} onClick={copyLink}>
-              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="7" width="12" height="12" rx="3" /><path d="M15 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2h2" /></svg>
+            <button aria-label={SF.reload} onClick={reload} style={{ display: "flex", color: fg, opacity: state.goURL === "" || isBlocked ? 0.3 : 1 }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20 4v5h-5" /></svg>
             </button>
           </div>
+          <button aria-label={SF.more} onClick={() => setMenu((m) => !m)} className={`${gl} rounded-full`} style={{ width: 52, height: 52, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: fg }}>
+            <svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><circle cx="3.5" cy="10" r="1.8" /><circle cx="10" cy="10" r="1.8" /><circle cx="16.5" cy="10" r="1.8" /></svg>
+          </button>
         </div>
       </div>
     );
