@@ -1,5 +1,6 @@
 import type { AppsData } from "~/types";
 import MailView from "~/components/portfolio/MailView";
+import CvView from "~/components/portfolio/CvView";
 
 const Vs = () => (
   <iframe
@@ -14,6 +15,7 @@ const apps: AppsData[] = [
   { id: "bear", title: "Bear", desktop: true, laptopOnly: true, width: 860, height: 500, show: true, y: -40, img: "img/icons/bear.png", content: <Bear /> },
   { id: "profile", title: "Profile", desktop: true, phoneOnly: true, width: 860, height: 500, img: "img/ios-phone/notes.png", content: <Bear section={0} /> },
   { id: "cases", title: "Case studies", desktop: true, phoneOnly: true, width: 860, height: 500, img: "img/ios-phone/files.png", content: <Bear section={1} /> },
+  { id: "cv", title: "CV", desktop: true, phoneOnly: true, width: 600, height: 700, img: "img/ios-phone/files.png", content: <CvView /> },
   { id: "safari", title: "Safari", desktop: true, width: 1024, minWidth: 375, minHeight: 200, x: -20, img: "img/icons/safari.png", imgPhone: "img/ios-phone/safari.png", content: <Safari /> },
   { id: "typora", title: "Typora", desktop: true, width: 600, height: 580, y: -20, img: "img/icons/typora.png", imgPhone: "img/ios-phone/typora.png", content: <Typora /> },
   { id: "settings", title: "Settings", desktop: true, phoneOnly: true, width: 400, height: 480, img: "img/icons/settings.png", content: <SettingsView /> },

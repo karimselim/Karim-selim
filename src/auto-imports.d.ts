@@ -22,6 +22,7 @@ declare global {
   const ContactView: typeof import('./components/portfolio/Views')['ContactView']
   const ControlCenter: typeof import('./components/portfolio/IosCenters')['ControlCenter']
   const ControlCenterMenu: typeof import('./components/menus/ControlCenterMenu')['default']
+  const CvView: typeof import('./components/portfolio/CvView')['default']
   const Dock: typeof import('./components/dock/Dock')['default']
   const DockItem: typeof import('./components/dock/DockItem')['default']
   const ExperienceView: typeof import('./components/portfolio/Views')['ExperienceView']
