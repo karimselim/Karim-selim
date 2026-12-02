@@ -163,7 +163,13 @@ const Window = (props: WindowProps) => {
   const disableMax = props.aspectRatio !== undefined;
 
   // open/close animation lives on an inner wrapper so it never disturbs the window's position
-  const [animateOpen] = useState(() => !session.live[props.id]);
+  const [animateOpen, setAnimateOpen] = useState(() => !session.live[props.id]);
+  // always drop the animation class once it should be done, so a stalled animation can never leave the window half-scaled
+  useEffect(() => {
+    if (!animateOpen) return;
+    const t = setTimeout(() => setAnimateOpen(false), 300);
+    return () => clearTimeout(t);
+  }, []);
   const [closing, setClosing] = useState(false);
   useEffect(() => { session.live[props.id] = true; }, []);
   const requestClose = (id: string) => {
