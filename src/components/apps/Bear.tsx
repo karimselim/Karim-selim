@@ -334,6 +334,21 @@ const Bear = () => {
         </div>
         {showList ? (
           <div className="flex-1 overflow-auto bg-gray-50 dark:bg-gray-800">
+            <div className="flex gap-2 px-3 pt-3">
+              {bear.map((sec, i) => (
+                <button
+                  key={`bear-sec-${sec.id}`}
+                  onClick={() => setMidBar(bear[i].md, i)}
+                  className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    i === state.curSidebar
+                      ? "bg-red-500 text-white"
+                      : "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200"
+                  }`}
+                >
+                  {sec.title}
+                </button>
+              ))}
+            </div>
             <Middlebar items={state.midbarList} cur={state.curMidbar} setContent={setContent} />
           </div>
         ) : (
