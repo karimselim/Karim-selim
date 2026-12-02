@@ -15,6 +15,8 @@ export default function FullscreenBanner() {
   const [visible, setVisible] = useState(false);
   const [help, setHelp] = useState(false);
   const drag = useRef<number | null>(null);
+  const moved = useRef(0);
+  const t0 = useRef(0);
   const el = useRef<HTMLDivElement>(null);
   const root = document.documentElement as any;
   const canFs = !!(root.requestFullscreen || root.webkitRequestFullscreen) && !(isIOS() && !/iPad/.test(navigator.userAgent) && navigator.maxTouchPoints > 0 && window.innerWidth < 600);
@@ -55,21 +57,47 @@ export default function FullscreenBanner() {
         style={{
           top: "max(env(safe-area-inset-top), 8px)",
           transform: visible ? "translateY(0)" : "translateY(-150%)",
-          transition: drag.current === null ? "transform .45s cubic-bezier(.2,.9,.25,1)" : "none"
+          opacity: visible ? 1 : 0,
+          transition: "transform .45s cubic-bezier(.2,.9,.25,1), opacity .3s ease"
         }}
-        onTouchStart={(e) => { drag.current = e.touches[0].clientY; }}
-        onTouchMove={(e) => {
+        onPointerDown={(e) => {
+          drag.current = e.clientY;
+          moved.current = 0;
+          t0.current = performance.now();
+          (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+        }}
+        onPointerMove={(e) => {
           if (drag.current === null || !el.current) return;
-          const dy = Math.min(0, e.touches[0].clientY - drag.current);
-          el.current.style.transform = `translateY(${dy}px)`;
+          const dy = e.clientY - drag.current;
+          moved.current = Math.max(moved.current, Math.abs(dy));
+          // follow the finger upwards, resist a little when pulled down (iOS rubber band)
+          const y = dy < 0 ? dy : Math.pow(dy, 0.7);
+          el.current.style.transition = "none";
+          el.current.style.transform = `translateY(${y}px)`;
         }}
-        onTouchEnd={(e) => {
-          const dy = e.changedTouches[0].clientY - (drag.current ?? 0);
+        onPointerUp={(e) => {
+          if (drag.current === null) return;
+          const dy = e.clientY - drag.current;
+          const v = dy / Math.max(1, performance.now() - t0.current); // px per ms
           drag.current = null;
-          if (el.current) el.current.style.transform = "";
-          if (dy < -25) setVisible(false);
+          if (!el.current) return;
+          if (dy < -28 || v < -0.5) {
+            // fling away with the current velocity
+            el.current.style.transition = "transform .32s cubic-bezier(.3,.7,.4,1), opacity .32s ease";
+            el.current.style.transform = "translateY(-160%)";
+            el.current.style.opacity = "0";
+            setTimeout(() => setVisible(false), 320);
+          } else {
+            // spring back
+            el.current.style.transition = "transform .5s cubic-bezier(.34,1.56,.64,1)";
+            el.current.style.transform = "translateY(0)";
+          }
         }}
-        onClick={act}
+        onPointerCancel={() => {
+          drag.current = null;
+          if (el.current) { el.current.style.transition = "transform .5s cubic-bezier(.34,1.56,.64,1)"; el.current.style.transform = "translateY(0)"; }
+        }}
+        onClick={() => { if (moved.current < 6) act(); }}
         role="alert"
       >
         <div
