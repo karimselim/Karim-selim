@@ -7,7 +7,6 @@ import IosSearch from "~/components/portfolio/IosSearch";
 import { NotificationCenter, ControlCenter } from "~/components/portfolio/IosCenters";
 import * as V from "~/components/portfolio/IosViews";
 import { Chevron } from "~/components/portfolio/IosGlass";
-import LiquidGlass from "liquid-glass-react";
 import { CasesView, CVView, ContactView } from "~/components/portfolio/Views";
 import { profile } from "~/data/content";
 
@@ -152,17 +151,15 @@ export default function Mobile() {
         {gridIds.map((id) => <Icon key={id} id={id} />)}
       </div>
 
-      <div className="absolute inset-x-0 flex flex-col items-center" style={{ bottom: "calc(env(safe-area-inset-bottom) + 108px)" }}>
+      <div className="absolute inset-x-0 flex flex-col items-center" style={{ bottom: "calc(env(safe-area-inset-bottom) + 126px)" }}>
         <button onClick={() => setSearchOpen(true)} aria-label="Search" className="g26 px-4 py-1.5 rounded-full text-white text-[13px] flex items-center gap-1.5 active:scale-95 transition-transform">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
           Search
         </button>
       </div>
       <div className="absolute inset-x-3" style={{ bottom: "calc(env(safe-area-inset-bottom) + 14px)" }}>
-        <div className="relative w-full h-[86px]">
-          <LiquidGlass cornerRadius={32} displacementScale={64} blurAmount={0.1} saturation={140} aberrationIntensity={1.2} elasticity={0} padding="12px" className="lg-box lg-dock" style={{ position: "absolute", top: "50%", left: "50%", width: "100%" }}>
-            {dockIds.map((id) => <Icon key={id} id={id} label={false} />)}
-          </LiquidGlass>
+        <div className="g26-dock rounded-[32px] px-3 py-3 flex items-center justify-around">
+          {dockIds.map((id) => <Icon key={id} id={id} label={false} />)}
         </div>
       </div>
 
