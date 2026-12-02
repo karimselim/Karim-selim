@@ -67,7 +67,7 @@ export default function Launchpad({ show, toggleLaunchpad, openApp }: LaunchpadP
           {search().map((app) => (
             <div key={`launchpad-${app.id}`} h="32 sm:36" flex="~ col">
               <a
-                className="w-14 sm:w-20 mx-auto"
+                className="mx-auto flex flex-col items-center"
                 href={app.link}
                 target="_blank"
                 rel="noreferrer"
@@ -88,11 +88,11 @@ export default function Launchpad({ show, toggleLaunchpad, openApp }: LaunchpadP
                   }
                 }}
               >
-                <img src={app.img} alt={app.title} title={app.title} draggable={false} style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,.35))" }} />
+                <img className="w-14 sm:w-20" src={app.img} alt={app.title} title={app.title} draggable={false} style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,.35))" }} />
+                <span m="t-2" text="white xs sm:sm center">
+                  {app.title}
+                </span>
               </a>
-              <span m="t-2 x-auto" text="white xs sm:sm">
-                {app.title}
-              </span>
             </div>
           ))}
         </div>
