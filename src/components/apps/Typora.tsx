@@ -1,3 +1,4 @@
+import { isPhoneViewport } from "~/utils/phone";
 import { Editor, rootCtx, defaultValueCtx, editorViewOptionsCtx } from "@milkdown/core";
 import { Milkdown, MilkdownProvider, useEditor } from "@milkdown/react";
 import { commonmark } from "@milkdown/preset-commonmark";
@@ -43,7 +44,9 @@ const MilkdownEditor = () => {
 export default function Typora() {
   return (
     <MilkdownProvider>
-      <MilkdownEditor />
+      <div className="h-full" style={isPhoneViewport() ? { paddingTop: 16, paddingBottom: 30, background: useStore.getState().dark ? "#1f2937" : "#fff", fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" } : undefined}>
+        <MilkdownEditor />
+      </div>
     </MilkdownProvider>
   );
 }
