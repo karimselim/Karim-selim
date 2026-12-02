@@ -4,6 +4,7 @@ import { apps, wallpapers } from "~/configs";
 import { minMarginY, isFullScreen } from "~/utils";
 import { session } from "~/stores/session";
 import { initGlassLens } from "~/utils/glassLens";
+import { initRubberBand } from "~/utils/rubberband";
 import { phoneZoom } from "~/utils/phoneZoom";
 import PhoneHome from "~/components/PhoneHome";
 import type { MacActions } from "~/types";
@@ -90,6 +91,7 @@ export default function Desktop(props: MacActions) {
     document.addEventListener("touchend", up, { passive: true });
     return () => { window.removeEventListener("phone-home", onHome); document.removeEventListener("touchstart", down); document.removeEventListener("touchend", up); };
   }, [isPhone]);
+  React.useEffect(() => (isPhone ? initRubberBand() : undefined), [isPhone]);
 
   const { fullscreen, toggleFullScreen } = useStore((st) => ({ fullscreen: st.fullscreen, toggleFullScreen: st.toggleFullScreen }));
   const { dark, brightness } = useStore((state) => ({
