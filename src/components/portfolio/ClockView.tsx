@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { TOP, BAR_BOTTOM, GlassTabs } from "./IosGlass";
 
 type Tab = "world" | "alarms" | "stopwatch" | "timers";
 
@@ -21,24 +22,24 @@ const dayDiff = (tz: string, now: Date) => {
   return days === 0 ? "Today" : days > 0 ? "Tomorrow" : "Yesterday";
 };
 
-const TabIcon = ({ tab, active }: { tab: Tab; active: boolean }) => {
-  const c = active ? "#ff9500" : "#8e8e93";
-  const common = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: c, strokeWidth: 1.7, strokeLinecap: "round" as const };
-  if (tab === "world")
+const TabIcon = ({ id, active }: { id: Tab; active: boolean }) => {
+  const c = active ? "#ff9f0a" : "rgba(255,255,255,.85)";
+  const common = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: c, strokeWidth: 1.7, strokeLinecap: "round" as const };
+  if (id === "world")
     return (
       <svg {...common}>
         <circle cx="12" cy="12" r="8.5" />
         <path d="M3.5 12h17M12 3.5c2.8 2.3 4.2 5.1 4.2 8.5s-1.4 6.2-4.2 8.5c-2.8-2.3-4.2-5.1-4.2-8.5s1.4-6.2 4.2-8.5z" />
       </svg>
     );
-  if (tab === "alarms")
+  if (id === "alarms")
     return (
       <svg {...common}>
         <circle cx="12" cy="13" r="7.5" />
         <path d="M12 9.5V13l2.5 2M5 3.5 3 5.5M19 3.5l2 2" />
       </svg>
     );
-  if (tab === "stopwatch")
+  if (id === "stopwatch")
     return (
       <svg {...common}>
         <circle cx="12" cy="13.5" r="7" />
@@ -55,17 +56,20 @@ const TabIcon = ({ tab, active }: { tab: Tab; active: boolean }) => {
 
 interface Alarm { id: number; h: number; m: number; on: boolean; label: string }
 
+const scrollCls = "h-full overflow-y-auto ios-noscroll";
+const scrollStyle = { paddingTop: TOP, paddingBottom: "150px", WebkitOverflowScrolling: "touch" as const };
+
 const WorldClock = ({ now }: { now: Date }) => (
-  <div className="flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: "touch" }}>
-    <div className="px-5 pt-2 pb-1 text-3xl font-semibold">World Clock</div>
-    <div className="divide-y divide-zinc-800">
-      {CITIES.map((c) => (
-        <div key={c.tz} className="flex items-center justify-between px-5 py-3.5">
+  <div className={scrollCls} style={scrollStyle}>
+    <div className="px-5 pb-2 text-[34px] font-bold tracking-tight">World Clock</div>
+    <div className="mx-4 rounded-[26px] overflow-hidden ios-card ios-card-dark">
+      {CITIES.map((c, i) => (
+        <div key={c.tz} className={`flex items-center justify-between px-5 py-3.5 ${i ? "border-t border-white/8" : ""}`}>
           <div>
-            <div className="text-zinc-500 text-[13px]">{c.note ?? dayDiff(c.tz, now)}</div>
-            <div className="text-2xl">{c.name}</div>
+            <div className="text-[13px]" style={{ color: "rgba(255,255,255,.55)" }}>{c.note ?? dayDiff(c.tz, now)}</div>
+            <div className="text-[22px]">{c.name}</div>
           </div>
-          <div className="text-5xl font-extralight tabular-nums">{timeIn(c.tz, now)}</div>
+          <div className="text-[44px] font-extralight tabular-nums leading-none">{timeIn(c.tz, now)}</div>
         </div>
       ))}
     </div>
@@ -97,51 +101,62 @@ const Alarms = ({ now }: { now: Date }) => {
     setAdding(false);
   };
 
+  const snooze = (a: Alarm) => {
+    const t = a.h * 60 + a.m + 9;
+    const nh2 = Math.floor(t / 60) % 24;
+    const nm2 = t % 60;
+    setAlarms((all) => all.map((x) => (x.id === a.id ? { ...x, h: nh2, m: nm2, on: true } : x)));
+    setRinging(null);
+  };
+
   return (
-    <div className="flex-1 overflow-y-auto relative" style={{ WebkitOverflowScrolling: "touch" }}>
-      <div className="px-5 pt-2 pb-1 flex items-center justify-between">
-        <div className="text-3xl font-semibold">Alarms</div>
-        <button className="text-[#ff9500] text-3xl leading-none" onClick={() => setAdding((v) => !v)} aria-label="Add alarm">+</button>
+    <div className={`${scrollCls} relative`} style={scrollStyle}>
+      <div className="px-5 pb-2 flex items-center justify-between">
+        <div className="text-[34px] font-bold tracking-tight">Alarms</div>
+        <button className="text-[#ff9f0a] text-[30px] leading-none font-light" onClick={() => setAdding((v) => !v)} aria-label="Add alarm">+</button>
       </div>
       {adding && (
-        <div className="mx-5 mb-3 rounded-xl bg-zinc-900 border border-zinc-800 p-4 flex items-center gap-2">
-          <input value={nh} onChange={(e) => setNh(e.target.value.replace(/\D/g, "").slice(0, 2))} inputMode="numeric" className="w-16 bg-zinc-800 rounded-lg px-3 py-2 text-2xl text-center tabular-nums outline-none" aria-label="Hour" />
+        <div className="mx-4 mb-3 rounded-[22px] p-4 flex items-center gap-2 ios-card ios-card-dark">
+          <input value={nh} onChange={(e) => setNh(e.target.value.replace(/\D/g, "").slice(0, 2))} inputMode="numeric" className="w-16 bg-white/10 rounded-xl px-3 py-2 text-2xl text-center tabular-nums outline-none" aria-label="Hour" />
           <span className="text-2xl">:</span>
-          <input value={nm} onChange={(e) => setNm(e.target.value.replace(/\D/g, "").slice(0, 2))} inputMode="numeric" className="w-16 bg-zinc-800 rounded-lg px-3 py-2 text-2xl text-center tabular-nums outline-none" aria-label="Minute" />
-          <button className="ml-auto px-4 py-2 rounded-full bg-[#ff9500] text-black font-semibold" onClick={add}>Save</button>
+          <input value={nm} onChange={(e) => setNm(e.target.value.replace(/\D/g, "").slice(0, 2))} inputMode="numeric" className="w-16 bg-white/10 rounded-xl px-3 py-2 text-2xl text-center tabular-nums outline-none" aria-label="Minute" />
+          <button className="ml-auto px-5 py-2 rounded-full bg-[#ff9f0a] text-black font-semibold" onClick={add}>Save</button>
         </div>
       )}
-      <div className="divide-y divide-zinc-800">
-        {alarms.map((a) => (
-          <div key={a.id} className="flex items-center justify-between px-5 py-4">
+      <div className="mx-4 rounded-[26px] overflow-hidden ios-card ios-card-dark">
+        {alarms.map((a, i) => (
+          <div key={a.id} className={`flex items-center justify-between px-5 py-3.5 ${i ? "border-t border-white/8" : ""}`}>
             <div>
-              <span className={`text-4xl font-extralight tabular-nums ${a.on ? "" : "text-zinc-600"}`}>{fmt2(a.h)}:{fmt2(a.m)}</span>
-              <span className={`ml-2 text-sm ${a.on ? "text-zinc-400" : "text-zinc-600"}`}>{a.label}</span>
+              <span className={`text-[42px] font-extralight tabular-nums leading-none ${a.on ? "" : "text-white/35"}`}>{fmt2(a.h)}:{fmt2(a.m)}</span>
+              <span className={`ml-2 text-[14px] ${a.on ? "text-white/55" : "text-white/35"}`}>{a.label}</span>
             </div>
             <button
               aria-label={a.on ? "Disable alarm" : "Enable alarm"}
               onClick={() => setAlarms((all) => all.map((x) => (x.id === a.id ? { ...x, on: !x.on } : x)))}
-              className={`w-12 h-7 rounded-full relative transition-colors ${a.on ? "bg-green-500" : "bg-zinc-700"}`}
+              className={`w-[52px] h-8 rounded-full relative transition-colors ${a.on ? "bg-[#30d158]" : "bg-white/20"}`}
             >
-              <span className={`absolute top-0.5 size-6 rounded-full bg-white transition-all ${a.on ? "left-[22px]" : "left-0.5"}`} />
+              <span className={`absolute top-[2px] size-7 rounded-full bg-white shadow transition-all ${a.on ? "left-[22px]" : "left-[2px]"}`} />
             </button>
           </div>
         ))}
       </div>
       {ringing && (
-        <div className="absolute inset-0 z-10 bg-black/85 backdrop-blur flex flex-col items-center justify-center gap-6">
-          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#ff9500" strokeWidth="1.5" strokeLinecap="round" className="animate-pulse">
-            <circle cx="12" cy="13" r="7.5" /><path d="M12 9.5V13l2.5 2M5 3.5 3 5.5M19 3.5l2 2" />
-          </svg>
-          <div className="text-5xl font-extralight tabular-nums">{fmt2(ringing.h)}:{fmt2(ringing.m)}</div>
-          <div className="text-zinc-400">Alarm</div>
-          <button
-            className="mt-2 px-10 py-3 rounded-full bg-[#ff9500] text-black text-lg font-semibold"
-            onClick={() => {
-              setAlarms((all) => all.map((x) => (x.id === ringing.id ? { ...x, on: false } : x)));
-              setRinging(null);
-            }}
-          >Stop</button>
+        <div className="fixed inset-0 z-20 flex flex-col items-center justify-center gap-3" style={{ background: "rgba(0,0,0,.72)", backdropFilter: "blur(28px)", WebkitBackdropFilter: "blur(28px)" }}>
+          <div className="text-white/70 text-[15px]">Alarm</div>
+          <div className="text-[84px] font-extralight tabular-nums leading-none">{fmt2(ringing.h)}:{fmt2(ringing.m)}</div>
+          <div className="flex flex-col items-center gap-3 mt-8 w-full px-10">
+            <button
+              className="w-full py-4 rounded-[30px] text-[19px] font-semibold bg-[#ff9f0a] text-white active:scale-95 transition-transform"
+              onClick={() => snooze(ringing)}
+            >Snooze</button>
+            <button
+              className="w-full py-4 rounded-[30px] text-[19px] font-semibold bg-[#3a3a3c] text-white active:scale-95 transition-transform"
+              onClick={() => {
+                setAlarms((all) => all.map((x) => (x.id === ringing.id ? { ...x, on: false } : x)));
+                setRinging(null);
+              }}
+            >Stop</button>
+          </div>
         </div>
       )}
     </div>
@@ -176,19 +191,19 @@ const Stopwatch = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden">
-      <div className="pt-10 pb-8 text-center text-7xl font-extralight tabular-nums">
-        {fmt2(mins)}:{fmt2(secs)}<span className="text-4xl">.{fmt2(cs)}</span>
+    <div className={`${scrollCls} flex flex-col`} style={scrollStyle}>
+      <div className="pt-8 pb-8 text-center text-[72px] font-extralight tabular-nums leading-none">
+        {fmt2(mins)}:{fmt2(secs)}<span className="text-[38px]">.{fmt2(cs)}</span>
       </div>
       <div className="flex justify-between px-8">
-        <button onClick={lapOrReset} className="size-20 rounded-full bg-zinc-800 text-white text-[15px]">{running ? "Lap" : "Reset"}</button>
-        <button onClick={toggle} className={`size-20 rounded-full text-[15px] ${running ? "bg-red-500/20 text-red-400" : "bg-green-500/20 text-green-400"}`}>
+        <button onClick={lapOrReset} className="g26 g26-dark size-20 rounded-full text-white text-[15px] active:scale-95 transition-transform">{running ? "Lap" : "Reset"}</button>
+        <button onClick={toggle} className={`size-20 rounded-full text-[15px] active:scale-95 transition-transform ${running ? "bg-red-500/25 text-red-400" : "bg-green-500/25 text-green-400"}`}>
           {running ? "Stop" : "Start"}
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto mt-6 divide-y divide-zinc-800 border-t border-zinc-800" style={{ WebkitOverflowScrolling: "touch" }}>
+      <div className="mt-6 mx-4 rounded-[22px] overflow-hidden ios-card ios-card-dark">
         {laps.map((l, i) => (
-          <div key={i} className="flex justify-between px-6 py-2.5 text-zinc-300 tabular-nums">
+          <div key={i} className={`flex justify-between px-6 py-2.5 tabular-nums ${i ? "border-t border-white/8" : ""}`} style={{ color: "rgba(255,255,255,.8)" }}>
             <span>Lap {laps.length - i}</span>
             <span>{fmt2(Math.floor(l / 60000))}:{fmt2(Math.floor((l % 60000) / 1000))}.{fmt2(Math.floor((l % 1000) / 10))}</span>
           </div>
@@ -220,33 +235,33 @@ const Timers = () => {
   const C = 2 * Math.PI * R;
 
   return (
-    <div className="flex-1 flex flex-col items-center overflow-y-auto pt-6" style={{ WebkitOverflowScrolling: "touch" }}>
+    <div className={`${scrollCls} flex flex-col items-center`} style={scrollStyle}>
       {left === 0 && !done ? (
         <>
-          <div className="text-3xl font-semibold self-start px-5 pb-3">Timers</div>
-          <div className="grid grid-cols-3 gap-3 px-6">
+          <div className="text-[34px] font-bold tracking-tight self-start px-5 pb-4">Timers</div>
+          <div className="grid grid-cols-3 gap-3 px-5 w-full">
             {[1, 5, 10, 15, 20, 30].map((m) => (
-              <button key={m} className="rounded-2xl bg-zinc-900 border border-zinc-800 py-4 text-xl" onClick={() => { setTotal(m * 60); setLeft(m * 60); }}>
-                {m}<span className="text-sm text-zinc-500"> min</span>
+              <button key={m} className="rounded-[22px] ios-card ios-card-dark py-4 text-xl active:scale-95 transition-transform" onClick={() => { setTotal(m * 60); setLeft(m * 60); }}>
+                {m}<span className="text-sm text-white/50"> min</span>
               </button>
             ))}
           </div>
         </>
       ) : (
         <>
-          <div className="relative mt-4" style={{ width: 260, height: 260 }}>
+          <div className="relative mt-6" style={{ width: 260, height: 260 }}>
             <svg width="260" height="260" viewBox="0 0 260 260" className="-rotate-90">
-              <circle cx="130" cy="130" r={R} fill="none" stroke="#2c2c2e" strokeWidth="6" />
-              <circle cx="130" cy="130" r={R} fill="none" stroke={done ? "#ff3b30" : "#ff9500"} strokeWidth="6" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} style={{ transition: "stroke-dashoffset .9s linear" }} />
+              <circle cx="130" cy="130" r={R} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="6" />
+              <circle cx="130" cy="130" r={R} fill="none" stroke={done ? "#ff453a" : "#ff9f0a"} strokeWidth="6" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} style={{ transition: "stroke-dashoffset .9s linear" }} />
             </svg>
             <div className="absolute inset-0 flex-center text-6xl font-extralight tabular-nums">
               {done ? "Done" : `${fmt2(Math.floor(left / 3600))}:${fmt2(Math.floor((left % 3600) / 60))}:${fmt2(left % 60)}`.replace(/^00:/, "")}
             </div>
           </div>
-          <div className="flex gap-6 mt-8">
-            <button className="px-8 py-3 rounded-full bg-zinc-800" onClick={() => { setRunning(false); setLeft(0); setDone(false); }}>Cancel</button>
+          <div className="flex gap-4 mt-8">
+            <button className="g26 g26-dark px-8 py-3 rounded-full active:scale-95 transition-transform" onClick={() => { setRunning(false); setLeft(0); setDone(false); }}>Cancel</button>
             {!done && (
-              <button className={`px-8 py-3 rounded-full ${running ? "bg-zinc-800" : "bg-[#ff9500] text-black font-semibold"}`} onClick={() => setRunning((r) => !r)}>
+              <button className={`px-8 py-3 rounded-full active:scale-95 transition-transform ${running ? "g26 g26-dark" : "bg-[#ff9f0a] text-black font-semibold"}`} onClick={() => setRunning((r) => !r)}>
                 {running ? "Pause" : "Resume"}
               </button>
             )}
@@ -258,23 +273,28 @@ const Timers = () => {
 };
 
 export default function ClockView() {
-  const [tab, setTab] = useState<Tab>("world");
+  const [cur, setCur] = useState<Tab>("world");
   const [now, setNow] = useState(new Date());
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(i); }, []);
 
   return (
-    <div className="h-full bg-black text-white flex flex-col">
-      {tab === "world" && <WorldClock now={now} />}
-      {tab === "alarms" && <Alarms now={now} />}
-      {tab === "stopwatch" && <Stopwatch />}
-      {tab === "timers" && <Timers />}
-      <div className="shrink-0 grid grid-cols-4 border-t border-zinc-800 bg-[#111]/95 pt-2 pb-1">
-        {(["world", "alarms", "stopwatch", "timers"] as Tab[]).map((t) => (
-          <button key={t} className="flex flex-col items-center gap-0.5" onClick={() => setTab(t)}>
-            <TabIcon tab={t} active={tab === t} />
-            <span className={`text-[10px] capitalize ${tab === t ? "text-[#ff9500]" : "text-zinc-500"}`}>{t === "world" ? "World Clock" : t}</span>
-          </button>
-        ))}
+    <div className="h-full relative" style={{ background: "#000", color: "#fff" }}>
+      {cur === "world" && <WorldClock now={now} />}
+      {cur === "alarms" && <Alarms now={now} />}
+      {cur === "stopwatch" && <Stopwatch />}
+      {cur === "timers" && <Timers />}
+      <div className="absolute inset-x-0 flex justify-center z-10" style={{ bottom: BAR_BOTTOM }}>
+        <GlassTabs
+          value={cur}
+          onChange={setCur}
+          accent="#ff9f0a"
+          items={([
+            { id: "world", label: "World Clock" },
+            { id: "alarms", label: "Alarms" },
+            { id: "stopwatch", label: "Stopwatch" },
+            { id: "timers", label: "Timers" }
+          ] as { id: Tab; label: string }[]).map((it) => ({ ...it, icon: <TabIcon id={it.id} active={cur === it.id} /> }))}
+        />
       </div>
     </div>
   );
