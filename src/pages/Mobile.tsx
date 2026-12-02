@@ -1,7 +1,7 @@
 import { user } from "~/configs";
 import * as I from "~/components/portfolio/IosIcons";
-import IosLockScreen from "~/components/portfolio/IosLockScreen";
-import { FRAME_BLOCKED } from "~/utils/linkRouter";
+import IosLockScreen, { IosIsland } from "~/components/portfolio/IosLockScreen";
+import { FRAME_BLOCKED, OPEN_NEW_TAB_LABEL } from "~/utils/linkRouter";
 import * as V from "~/components/portfolio/IosViews";
 import { CasesView, CVView, ContactView } from "~/components/portfolio/Views";
 import { profile } from "~/data/content";
@@ -115,7 +115,8 @@ export default function Mobile() {
   const cur = open ? byId(open) : null;
 
   return (
-    <div className="fixed inset-0 overflow-hidden ios-wall select-none" style={{ touchAction: "manipulation" }}>
+    <div className={`fixed inset-0 overflow-hidden ios-wall select-none ${locked ? "" : "ios-home-in"}`} style={{ touchAction: "manipulation" }}>
+      {!locked && <IosIsland />}
       <StatusBar light />
 
       <div className="mx-4 mt-3 rounded-[22px] p-4 backdrop-blur-xl bg-slate-900/30 border border-white/25 text-white shadow-lg">
@@ -160,7 +161,7 @@ export default function Mobile() {
               <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="text-zinc-500 mb-4"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
               <div className="text-lg font-semibold">This site can't open inside the app</div>
               <div className="mt-2 text-sm text-zinc-400">{webUrl.replace(/^https?:\/\//, "").split("/")[0]} doesn't allow itself to be shown in a frame.</div>
-              <button className="mt-5 px-5 py-2 rounded-full bg-sky-500 text-white text-sm font-medium active:bg-sky-600" onClick={() => window.open(webUrl, "_blank", "noopener")}>Open in new tab</button>
+              <button className="mt-5 px-5 py-2 rounded-full bg-sky-500 text-white text-sm font-medium active:bg-sky-600" onClick={() => window.open(webUrl, "_blank", "noopener")}>{OPEN_NEW_TAB_LABEL}</button>
             </div>
           ) : (
             <iframe src={webUrl} title="web" className="flex-1 w-full bg-white" />

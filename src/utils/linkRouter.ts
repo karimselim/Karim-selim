@@ -18,3 +18,5 @@ export const openInSafari = (url: string): void => {
 export const openPhoneWeb = (url: string): void => {
   window.dispatchEvent(new CustomEvent("phone-web", { detail: url }));
 };
+
+export const OPEN_NEW_TAB_LABEL = "Open in new tab";

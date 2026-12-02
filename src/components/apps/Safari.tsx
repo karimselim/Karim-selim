@@ -4,7 +4,7 @@ import { checkURL } from "~/utils";
 import type { SiteSectionData, SiteData } from "~/types";
 import { projects } from "~/data/content";
 import { session } from "~/stores/session";
-import { FRAME_BLOCKED } from "~/utils/linkRouter";
+import { FRAME_BLOCKED, OPEN_NEW_TAB_LABEL } from "~/utils/linkRouter";
 
 const sevStyle: Record<string, string> = {
   Critical: "bg-red-100 text-red-700",
@@ -416,7 +416,7 @@ const Safari = ({ width }: SafariProps) => {
             <div className="text-center max-w-sm px-6">
               <div className="text-xl font-semibold">This site can't open inside the browser</div>
               <div className="mt-2 text-sm text-zinc-500">{state.goURL.slice(10).replace(/^https?:\/\//, "").split("/")[0]} doesn't allow itself to be shown in a frame.</div>
-              <button className="mt-4 px-4 py-1.5 rounded-md bg-blue-600 text-white text-sm" onClick={() => window.open(state.goURL.slice(10), "_blank", "noopener")}>Open in new tab</button>
+              <button className="mt-4 px-4 py-1.5 rounded-md bg-blue-600 text-white text-sm" onClick={() => window.open(state.goURL.slice(10), "_blank", "noopener")}>{OPEN_NEW_TAB_LABEL}</button>
             </div>
           </div>
         ) : state.goURL.startsWith("search://") ? (

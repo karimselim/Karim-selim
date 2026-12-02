@@ -26,6 +26,8 @@ declare global {
   const FilesIcon: typeof import('./components/portfolio/IosIcons')['FilesIcon']
   const FullscreenBanner: typeof import('./components/portfolio/FullscreenBanner')['default']
   const GithubIcon: typeof import('./components/portfolio/IosIcons')['GithubIcon']
+  const IosIsland: typeof import('./components/portfolio/IosLockScreen')['IosIsland']
+  const IosLockScreen: typeof import('./components/portfolio/IosLockScreen')['default']
   const Launchpad: typeof import('./components/Launchpad')['default']
   const MailIcon: typeof import('./components/portfolio/IosIcons')['MailIcon']
   const MailView: typeof import('./components/portfolio/MailView')['default']
