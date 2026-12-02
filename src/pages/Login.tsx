@@ -6,6 +6,7 @@ export default function Login(props: MacActions) {
   const [password, setPassword] = useState("");
   const [sign, setSign] = useState("Click to enter");
   const dark = useStore((state) => state.dark);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const keyPress = (e: React.KeyboardEvent) => {
     const keyCode = e.key;
@@ -29,7 +30,16 @@ export default function Login(props: MacActions) {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (["Shift", "Control", "Alt", "Meta", "CapsLock"].includes(e.key)) return;
-      loginHandle();
+      if (e.key === "Enter") {
+        loginHandle();
+        return;
+      }
+      // like macOS: typing anywhere on the lock screen goes into the password field
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement !== inputRef.current) {
+        e.preventDefault();
+        setPassword((p) => p + e.key);
+        inputRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
@@ -53,6 +63,7 @@ export default function Login(props: MacActions) {
         {/* Password Input */}
         <div className="mx-auto grid grid-cols-5 w-44 h-8 mt-4 rounded-md backdrop-blur-2xl bg-gray-300/50">
           <input
+            ref={inputRef}
             className="text-sm text-white col-start-1 col-span-4 no-outline bg-transparent px-2"
             type="password"
             placeholder="Enter Password"
