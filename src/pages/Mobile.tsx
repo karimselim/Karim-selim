@@ -1,6 +1,10 @@
 import { user } from "~/configs";
 import * as I from "~/components/portfolio/IosIcons";
 import IosLockScreen, { IosIsland } from "~/components/portfolio/IosLockScreen";
+import StatusBar from "~/components/portfolio/IosStatusBar";
+import ClockView from "~/components/portfolio/ClockView";
+import IosSearch from "~/components/portfolio/IosSearch";
+import { NotificationCenter, ControlCenter } from "~/components/portfolio/IosCenters";
 import * as V from "~/components/portfolio/IosViews";
 import { CasesView, CVView, ContactView } from "~/components/portfolio/Views";
 import { profile } from "~/data/content";
@@ -10,42 +14,25 @@ const M: MApp[] = [
   { id: "settings", title: "Settings", icon: I.SettingsIcon, view: <V.SettingsView />, light: true, navTitle: "About" },
   { id: "calendar", title: "Calendar", icon: I.CalendarIcon, view: <V.CalendarView />, light: true, navTitle: "Experience" },
   { id: "notes", title: "Notes", icon: I.NotesIcon, view: <V.NotesView />, light: true, navTitle: "Skills" },
-  { id: "clock", title: "Clock", icon: I.ClockIcon, view: <V.ClockView /> },
+  { id: "clock", title: "Clock", icon: I.ClockIcon, view: <ClockView /> },
   { id: "github", title: "GitHub", icon: I.GithubIcon, link: "https://github.com/karimselim" },
-  { id: "safari", title: "Safari", icon: I.SafariIcon, view: <CasesView />, navTitle: "Case studies" },
-  { id: "mail", title: "Mail", icon: I.MailIcon, view: <ContactView />, navTitle: "Contact" },
-  { id: "files", title: "Files", icon: I.FilesIcon, view: <CVView />, navTitle: "CV" }
+  { id: "safari", title: "Safari", icon: I.SafariIcon, view: <CasesView />, light: true, navTitle: "Case studies" },
+  { id: "mail", title: "Mail", icon: I.MailIcon, view: <ContactView />, light: true, navTitle: "Contact" },
+  { id: "files", title: "Files", icon: I.FilesIcon, view: <CVView />, light: true, navTitle: "CV" }
 ];
 const gridIds = ["settings", "calendar", "notes", "clock", "github"];
 const dockIds = ["safari", "mail", "files"];
-
-const Clock = () => {
-  const [t, setT] = useState(new Date());
-  useEffect(() => {
-    const i = setInterval(() => setT(new Date()), 10000);
-    return () => clearInterval(i);
-  }, []);
-  return <>{t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: false })}</>;
-};
-
-const StatusBar = ({ light }: { light?: boolean }) => (
-  <div
-    className={`flex justify-between items-center px-8 text-[15px] font-semibold ${light ? "text-white" : "text-black/85"}`}
-    style={{ paddingTop: "max(env(safe-area-inset-top), 10px)", height: "calc(max(env(safe-area-inset-top), 10px) + 28px)" }}
-  >
-    <span><Clock /></span>
-    <span className="flex gap-1.5 items-center">
-      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
-      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M1 4.2a10 10 0 0 1 14 0M3.5 7a6.3 6.3 0 0 1 9 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
-      <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".5"/></svg>
-    </span>
-  </div>
-);
 
 const chips = ["help", "ls", "cd about", "cat bio.txt", "cd ..", "clear"];
 
 export default function Mobile() {
   const [locked, setLocked] = useState(true);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [center, setCenter] = useState<"" | "notif" | "control">("");
+  const [centerDrag, setCenterDrag] = useState(0);
+  const centerDragRef = useRef(0);
+  const centerStart = useRef<{ y: number; side: "notif" | "control" } | null>(null);
+  const [brightness, setBrightness] = useState(100);
   useEffect(() => {
     document.body.classList.toggle("ios-locked", locked);
     if (!locked) window.dispatchEvent(new Event("ios-unlock"));
@@ -66,6 +53,14 @@ export default function Mobile() {
     setOpen(id);
     setPhase("in");
   };
+  const launchById = (id: string) => {
+    const a = byId(id);
+    if (a.link) return void window.open(a.link, "_blank", "noreferrer");
+    setOrigin("50% 40%");
+    setOpen(id);
+    setPhase("in");
+  };
+
   const close = () => {
     setPhase("out");
     setTimeout(() => { setOpen(null); setPhase("idle"); }, 240);
@@ -105,12 +100,40 @@ export default function Mobile() {
     );
   };
 
+  const onTopDown = (e: React.PointerEvent) => {
+    if (open || center || locked) return;
+    centerStart.current = { y: e.clientY, side: e.clientX < window.innerWidth / 2 ? "notif" : "control" };
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+  const onTopMove = (e: React.PointerEvent) => {
+    if (!centerStart.current) return;
+    centerDragRef.current = Math.max(0, e.clientY - centerStart.current.y);
+    setCenterDrag(centerDragRef.current);
+  };
+  const onTopUp = () => {
+    const s0 = centerStart.current;
+    centerStart.current = null;
+    if (!s0) return;
+    if (centerDragRef.current > 110) setCenter(s0.side);
+    centerDragRef.current = 0;
+    setCenterDrag(0);
+  };
+
   const cur = open ? byId(open) : null;
 
   return (
     <div className={`fixed inset-0 overflow-hidden ios-wall select-none ${locked ? "" : "ios-home-in"}`} style={{ touchAction: "manipulation" }}>
       {!locked && <IosIsland />}
       <StatusBar light />
+      {/* top-edge pull zone: left = notifications, right = control center */}
+      <div
+        className="absolute inset-x-0 top-0 z-[72] touch-none"
+        style={{ height: "calc(max(env(safe-area-inset-top), 10px) + 30px)" }}
+        onPointerDown={onTopDown}
+        onPointerMove={onTopMove}
+        onPointerUp={onTopUp}
+        onPointerCancel={onTopUp}
+      />
 
       <div className="mx-4 mt-3 rounded-[22px] p-4 backdrop-blur-xl bg-slate-900/30 border border-white/25 text-white shadow-lg">
         <div className="text-[13px] opacity-90">{profile.title} · Cairo</div>
@@ -130,15 +153,26 @@ export default function Mobile() {
       </div>
 
       <div className="absolute inset-x-0 flex flex-col items-center" style={{ bottom: "calc(env(safe-area-inset-bottom) + 108px)" }}>
-        <div className="px-4 py-1.5 rounded-full backdrop-blur-xl bg-white/30 text-white text-[13px] flex items-center gap-1.5">
+        <button onClick={() => setSearchOpen(true)} aria-label="Search" className="px-4 py-1.5 rounded-full backdrop-blur-xl bg-white/30 text-white text-[13px] flex items-center gap-1.5 active:bg-white/50">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
           Search
-        </div>
+        </button>
       </div>
       <div className="absolute inset-x-3 rounded-[32px] backdrop-blur-2xl bg-white/30 border border-white/30 px-3 py-3.5 flex justify-around" style={{ bottom: "calc(env(safe-area-inset-bottom) + 14px)" }}>
         {dockIds.map((id) => <Icon key={id} id={id} label={false} />)}
       </div>
 
+
+      {(center === "notif" || (centerDrag > 0 && centerStart.current?.side === "notif")) && (
+        <NotificationCenter dragY={centerDrag} open={center === "notif"} onClose={() => setCenter("")} />
+      )}
+      {(center === "control" || (centerDrag > 0 && centerStart.current?.side === "control")) && (
+        <ControlCenter dragY={centerDrag} open={center === "control"} onClose={() => setCenter("")} brightness={brightness} setBrightness={setBrightness} />
+      )}
+      {searchOpen && <IosSearch apps={M} onOpenApp={launchById} onClose={() => setSearchOpen(false)} />}
+      {brightness < 100 && (
+        <div className="absolute inset-0 z-[95] pointer-events-none bg-black" style={{ opacity: ((100 - brightness) / 100) * 0.75 }} />
+      )}
 
       {locked && <IosLockScreen onUnlock={() => setLocked(false)} />}
 
