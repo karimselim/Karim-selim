@@ -386,20 +386,21 @@ const Safari = ({ width }: SafariProps) => {
     const fg = dark ? "#fff" : "#000";
     const dim = dark ? "rgba(235,235,245,.3)" : "rgba(60,60,67,.3)";
     const isBlocked = state.goURL.startsWith("blocked://");
+    const isStart = state.goURL === "";
     const hostOf = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
     const shown = focused ? state.currentURL : state.goURL === "" ? "" : state.goURL.startsWith("karim://") ? "karim-selim" : hostOf(state.currentURL);
     const reload = () => { if (state.goURL === "" || isBlocked) return; setReloadKey((k) => k + 1); };
     const stRef = { menu, canBack };
     phoneRef.current = { ...stRef, goBack };
     return (
-      <div className="w-full h-full relative safari-phone" style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif", background: dark ? "#000" : "#fff", overflow: "hidden", WebkitTapHighlightColor: "transparent" }}>
+      <div className="w-full h-full relative safari-phone" style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif", background: dark ? "#1c1c1e" : "#f2f2f7", overflow: "hidden", WebkitTapHighlightColor: "transparent" }}>
         {toast && (
           <div className="absolute z-40 top-5 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-lg bg-black/75 text-white text-xs">{toast}</div>
         )}
         <div style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
           {wifi ? (
             state.goURL === "" ? (
-              <SafariStart go={setGoURL} dark={dark} trackers={numTracker} />
+              <SafariStart go={setGoURL} dark={dark} trackers={numTracker} onCustomize={() => flash("Not available in this demo")} />
             ) : isBlocked ? (
               <SafariBlocked url={state.goURL.slice(10)} dark={dark} />
             ) : state.goURL.startsWith("search://") ? (
@@ -424,16 +425,20 @@ const Safari = ({ width }: SafariProps) => {
         )}
 
         <div style={{ position: "absolute", left: 12, right: 12, bottom: 24, display: "flex", gap: 8, alignItems: "center", zIndex: 25 }}>
-          <div className={`${gl} rounded-full`} style={{ display: "flex", height: 52, padding: "0 4px", flexShrink: 0 }}>
+          <div className={`${gl} rounded-full`} style={{ display: "flex", height: 52, padding: "0 4px", flexShrink: 0, width: canFwd ? undefined : 52, justifyContent: "center" }}>
             <button aria-label={SF.back} onClick={goBack} style={{ width: 40, display: "flex", alignItems: "center", justifyContent: "center", color: canBack ? fg : dim }}>
               <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2L2 10l8 8" /></svg>
             </button>
-            <button aria-label={SF.forward} onClick={goFwd} style={{ width: 40, display: "flex", alignItems: "center", justifyContent: "center", color: canFwd ? fg : dim }}>
+            {canFwd && <button aria-label={SF.forward} onClick={goFwd} style={{ width: 40, display: "flex", alignItems: "center", justifyContent: "center", color: fg }}>
               <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2 2l8 8-8 8" /></svg>
-            </button>
+            </button>}
           </div>
           <div className={`${gl} rounded-full`} style={{ flex: 1, minWidth: 0, height: 52, display: "flex", alignItems: "center", padding: "0 12px", gap: 8, color: fg }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18M8 14h8" /></svg>
+            {isStart || focused ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18M8 14h8" /></svg>
+            )}
             <input
               type="text"
               value={shown}
@@ -441,14 +446,20 @@ const Safari = ({ width }: SafariProps) => {
               onBlur={() => setFocused(false)}
               onChange={(e) => setState({ ...state, currentURL: e.target.value })}
               onKeyDown={(e) => { pressURL(e); if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-              style={{ flex: 1, minWidth: 0, background: "transparent", outline: "none", textAlign: focused ? "left" : "center", fontSize: 16, color: fg }}
+              style={{ flex: 1, minWidth: 0, background: "transparent", outline: "none", textAlign: focused || isStart ? "left" : "center", fontSize: 16, color: fg }}
               placeholder={SF.placeholder}
               autoCapitalize="none"
               autoCorrect="off"
             />
-            <button aria-label={SF.reload} onClick={reload} style={{ display: "flex", color: fg, opacity: state.goURL === "" || isBlocked ? 0.3 : 1 }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20 4v5h-5" /></svg>
-            </button>
+            {isStart || focused ? (
+              <span aria-label={SF.mic} style={{ display: "flex", color: dim === fg ? fg : (dark ? "rgba(235,235,245,.6)" : "rgba(60,60,67,.6)") }}>
+                <svg width="18" height="22" viewBox="0 0 18 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5.500" y="1.500" width="7" height="13" rx="3.500" /><path d="M2 11a7 7 0 0 0 14 0M9 18v4" /></svg>
+              </span>
+            ) : (
+              <button aria-label={SF.reload} onClick={reload} style={{ display: "flex", color: fg, opacity: isBlocked ? 0.3 : 1 }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20 4v5h-5" /></svg>
+              </button>
+            )}
           </div>
           <button aria-label={SF.more} onClick={() => setMenu((m) => !m)} className={`${gl} rounded-full`} style={{ width: 52, height: 52, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: fg }}>
             <svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><circle cx="3.5" cy="10" r="1.8" /><circle cx="10" cy="10" r="1.8" /><circle cx="16.5" cy="10" r="1.8" /></svg>
