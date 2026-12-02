@@ -1,20 +1,20 @@
 import { format } from "date-fns";
 
-const LockGlyph = ({ open }: { open: boolean }) =>
+const LockGlyph = ({ open, size = 22 }: { open: boolean; size?: number }) =>
   open ? (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round">
       <rect x="5" y="11" width="14" height="9" rx="2.5" fill="white" fill-opacity="0.25" />
       <path d="M8.5 11 V7.5 a5.5 5.5 0 0 1 10.8 -1.6" />
     </svg>
   ) : (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round">
       <rect x="5" y="11" width="14" height="9" rx="2.5" fill="white" fill-opacity="0.25" />
       <path d="M8 11 V7.5 a4 4 0 0 1 8 0 V11" />
     </svg>
   );
 
-const FaceIdGlyph = () => (
-  <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.1" strokeLinecap="round">
+const FaceIdGlyph = ({ size = 24, color = "#4ADE80" }: { size?: number; color?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round">
     <path d="M4 8 V5.5 A1.5 1.5 0 0 1 5.5 4 H8" />
     <path d="M16 4 h2.5 A1.5 1.5 0 0 1 20 5.5 V8" />
     <path d="M20 16 v2.5 a1.5 1.5 0 0 1 -1.5 1.5 H16" />
@@ -34,8 +34,17 @@ const FlashlightIcon = () => (
 
 const CameraIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
-    <path d="M9 4.5 7.8 6.5H5a2 2 0 0 0 -2 2V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a2 2 0 0 0 -2-2h-2.8L15 4.5H9zm3 5A3.5 3.5 0 1 1 8.5 13 3.5 3.5 0 0 1 12 9.5zm0 2A1.5 1.5 0 1 0 13.5 13 1.5 1.5 0 0 0 12 11.5z" />
+    <path d="M9 4.5 7.8 6.5H5a2 2 0 0 0 -2 2V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a2 2 0 0 0 -2-2h-2.8L15 4.5H9zm3 5A3.5 3.5 0 1 1 8.5 13 3.5 3.5 0 1 1 12 9.5zm0 2A1.5 1.5 0 1 0 13.5 13 1.5 1.5 0 0 0 12 11.5z" />
   </svg>
+);
+
+export const IosIsland = () => (
+  <div
+    className="absolute inset-x-0 flex justify-center pointer-events-none z-[80]"
+    style={{ top: "calc(max(env(safe-area-inset-top), 10px) + 2px)" }}
+  >
+    <div className="w-[122px] h-[34px] rounded-full bg-black" />
+  </div>
 );
 
 export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
@@ -44,7 +53,6 @@ export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
   const [dragging, setDragging] = useState(false);
   const [phase, setPhase] = useState<"idle" | "scan" | "open">("idle");
   const startY = useRef<number | null>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const i = setInterval(() => setNow(new Date()), 10000);
@@ -55,8 +63,8 @@ export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
     if (phase !== "idle") return;
     setDragY(0);
     setPhase("scan");
-    window.setTimeout(() => setPhase("open"), 1250);
-    window.setTimeout(() => onUnlock(), 1850);
+    window.setTimeout(() => setPhase("open"), 1050);
+    window.setTimeout(() => onUnlock(), 1550);
   };
 
   const onDown = (e: React.PointerEvent) => {
@@ -78,17 +86,19 @@ export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
     else setDragY(0);
   };
 
+  const scanning = phase === "scan";
+
   return (
     <div
-      ref={rootRef}
       className="absolute inset-0 z-[70] overflow-hidden select-none"
       style={{
         touchAction: "none",
-        transform: phase === "open" ? "translateY(-100%)" : `translateY(${-dragY}px)`,
+        transform: phase === "open" ? "scale(1.12)" : `translateY(${-dragY}px)`,
+        opacity: phase === "open" ? 0 : 1,
         transition: dragging
           ? "none"
           : phase === "open"
-            ? "transform .55s cubic-bezier(.32,.72,.35,1)"
+            ? "transform .5s cubic-bezier(.32,.72,.35,1), opacity .45s ease .05s"
             : "transform .3s ease-out"
       }}
       onPointerDown={onDown}
@@ -99,14 +109,37 @@ export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
       <img src="img/ios/wallpaper.jpg" alt="" className="absolute inset-0 size-full object-cover" draggable={false} />
       <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/45" />
 
-      {/* lock glyph */}
+      {/* Dynamic Island: idle pill -> expands with padlock + green Face ID glyph on scan */}
       <div
-        className="absolute inset-x-0 flex justify-center"
-        style={{ top: "calc(max(env(safe-area-inset-top), 10px) + 6px)" }}
+        className="absolute inset-x-0 flex justify-center pointer-events-none"
+        style={{ top: "calc(max(env(safe-area-inset-top), 10px) + 2px)" }}
       >
-        <span className={phase === "scan" ? "animate-[lockshake_.5s_ease-in-out]" : ""}>
-          <LockGlyph open={phase === "open"} />
-        </span>
+        <div
+          className="relative h-[34px] rounded-full bg-black flex items-center justify-between overflow-hidden"
+          style={{
+            width: phase === "idle" ? 122 : 236,
+            paddingLeft: phase === "idle" ? 0 : 18,
+            paddingRight: phase === "idle" ? 0 : 18,
+            transition: "width .38s cubic-bezier(.32,.72,.35,1), padding .38s cubic-bezier(.32,.72,.35,1)"
+          }}
+        >
+          {phase !== "idle" && (
+            <>
+              <LockGlyph open={phase === "open"} size={20} />
+              <span className={scanning ? "animate-[faceidpulse_.55s_ease-in-out_infinite_alternate]" : ""}>
+                <FaceIdGlyph size={22} />
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* lock glyph below the island, hidden while the island takes over */}
+      <div
+        className="absolute inset-x-0 flex justify-center transition-opacity duration-200"
+        style={{ top: "calc(max(env(safe-area-inset-top), 10px) + 46px)", opacity: phase === "idle" ? 1 : 0 }}
+      >
+        <LockGlyph open={false} />
       </div>
 
       {/* date + big time, top-left like the reference */}
@@ -121,20 +154,6 @@ export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
           {format(now, "H:mm")}
         </div>
       </div>
-
-      {/* Face ID scanning overlay */}
-      {phase !== "idle" && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-[2px]">
-          <div className="relative flex items-center justify-center">
-            {phase === "scan" && (
-              <span className="absolute size-28 rounded-full border-[3px] border-white/25 border-t-white animate-spin" />
-            )}
-            <span className={phase === "scan" ? "animate-[faceidpulse_.6s_ease-in-out_infinite_alternate]" : "scale-105 transition-transform"}>
-              <FaceIdGlyph />
-            </span>
-          </div>
-        </div>
-      )}
 
       {/* bottom corners: flashlight / camera */}
       <div
