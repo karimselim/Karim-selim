@@ -40,6 +40,7 @@ export default function Dock({
   return (
     <div
       className={`dock fixed inset-x-0 mx-auto bottom-1 ${hide ? "z-0" : "z-50"}`}
+      style={{ marginBottom: "env(safe-area-inset-bottom)" }}
       w="full sm:max"
       overflow="x-scroll sm:x-visible"
     >
