@@ -24,6 +24,16 @@ const M: MApp[] = [
 const gridIds = ["settings", "calendar", "notes", "clock"];
 const dockIds = ["safari", "mail", "files", "github"];
 
+const HomeClock = () => {
+  const [t, setT] = useState(new Date());
+  useEffect(() => {
+    const i = setInterval(() => setT(new Date()), 5000);
+    return () => clearInterval(i);
+  }, []);
+  return <>{t.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</>;
+};
+const HomeDate = () => <>{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</>;
+
 export default function Mobile() {
   const [locked, setLocked] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -135,20 +145,55 @@ export default function Mobile() {
       />
 
       <div className="mx-[22px] mt-3 rounded-[27px] p-4 g26-widget text-white">
-        <div className="text-[13px] opacity-90">{profile.title} · Cairo</div>
-        <div className="text-2xl font-bold -mt-0.5">{user.name}</div>
-        <div className="flex gap-6 mt-3">
-          {profile.facts.map((f) => (
-            <div key={f.label}>
-              <div className="text-xl font-bold leading-tight">{f.value}</div>
-              <div className="text-[11px] opacity-85">{f.label}</div>
-            </div>
-          ))}
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-semibold tracking-[0.18em] opacity-70">PORTFOLIO</span>
+          <span className="flex items-center gap-1.5 text-[11px] font-medium opacity-90"><span className="size-1.5 rounded-full bg-[#30d158]" />Open to work</span>
+        </div>
+        <div className="text-[44px] font-bold leading-none mt-1.5 tracking-tight"><HomeClock /></div>
+        <div className="text-[14px] opacity-85 mt-1"><HomeDate /></div>
+        <div className="h-px bg-white/15 my-3" />
+        <div className="flex items-end justify-between">
+          <div>
+            <div className="text-[15px] font-semibold">{user.name}</div>
+            <div className="text-[12px] opacity-75">{profile.title} · Cairo</div>
+          </div>
+          <div className="text-right leading-tight">
+            <span className="text-[22px] font-bold">300+</span>
+            <div className="text-[10.5px] opacity-75">bugs reported</div>
+          </div>
         </div>
       </div>
 
       <div className="grid grid-cols-4 gap-x-[10px] gap-y-4 px-[22px] pt-5 justify-items-center">
         {gridIds.map((id) => <Icon key={id} id={id} />)}
+      </div>
+
+      <div className="mx-[22px] mt-5 rounded-[27px] p-4 g26-widget text-white">
+        <div className="text-[11px] font-semibold tracking-[0.18em] opacity-70">RECRUITER VIEW</div>
+        <div className="text-[19px] font-bold mt-1.5">{profile.title} · Cairo</div>
+        <div className="text-[12.5px] opacity-75 mt-0.5">Open to QA and QA automation roles - remote friendly</div>
+        <div className="flex gap-5 mt-3">
+          {profile.facts.map((f) => (
+            <div key={f.label} className="leading-tight">
+              <span className="text-[17px] font-bold">{f.value}</span>
+              <span className="text-[10.5px] opacity-75 ml-1">{f.label}</span>
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-2 mt-3.5">
+          <button onClick={() => launchById("files")} className="flex items-center gap-1.5 rounded-full bg-white/12 border border-white/15 px-3.5 py-2 text-[12px] font-medium active:scale-95 transition-transform">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            Resume
+          </button>
+          <button onClick={() => launchById("mail")} className="flex items-center gap-1.5 rounded-full bg-white/12 border border-white/15 px-3.5 py-2 text-[12px] font-medium active:scale-95 transition-transform">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            Contact
+          </button>
+          <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full bg-white/12 border border-white/15 px-3.5 py-2 text-[12px] font-medium active:scale-95 transition-transform">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            LinkedIn
+          </a>
+        </div>
       </div>
 
       <div className="absolute inset-x-0 flex flex-col items-center" style={{ bottom: "calc(env(safe-area-inset-bottom) + 118px)" }}>
