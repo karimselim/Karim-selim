@@ -6,6 +6,7 @@ import ClockView from "~/components/portfolio/ClockView";
 import IosSearch from "~/components/portfolio/IosSearch";
 import { NotificationCenter, ControlCenter } from "~/components/portfolio/IosCenters";
 import * as V from "~/components/portfolio/IosViews";
+import { Chevron } from "~/components/portfolio/IosGlass";
 import { CasesView, CVView, ContactView } from "~/components/portfolio/Views";
 import { profile } from "~/data/content";
 
@@ -22,8 +23,6 @@ const M: MApp[] = [
 ];
 const gridIds = ["settings", "calendar", "notes", "clock", "github"];
 const dockIds = ["safari", "mail", "files"];
-
-const chips = ["help", "ls", "cd about", "cat bio.txt", "cd ..", "clear"];
 
 export default function Mobile() {
   const [locked, setLocked] = useState(true);
@@ -94,7 +93,7 @@ export default function Mobile() {
     const a = byId(id);
     return (
       <button className="flex flex-col items-center gap-1.5 w-[76px] active:opacity-70" onClick={(e) => launch(id, e.currentTarget.querySelector("span")!)} aria-label={a.title}>
-        <span className="size-[62px] block shadow-[0_2px_8px_rgba(0,0,0,.25)] rounded-[22.37%]"><a.icon /></span>
+        <span className="size-[62px] ic26"><a.icon /></span>
         {label && <span className="text-[12px] text-white leading-none" style={{ textShadow: "0 1px 3px rgba(0,0,0,.45)" }}>{a.title}</span>}
       </button>
     );
@@ -135,7 +134,7 @@ export default function Mobile() {
         onPointerCancel={onTopUp}
       />
 
-      <div className="mx-4 mt-3 rounded-[22px] p-4 backdrop-blur-xl bg-slate-900/30 border border-white/25 text-white shadow-lg">
+      <div className="mx-4 mt-3 rounded-[26px] p-4 g26 text-white">
         <div className="text-[13px] opacity-90">{profile.title} · Cairo</div>
         <div className="text-2xl font-bold -mt-0.5">{user.name}</div>
         <div className="flex gap-6 mt-3">
@@ -153,12 +152,12 @@ export default function Mobile() {
       </div>
 
       <div className="absolute inset-x-0 flex flex-col items-center" style={{ bottom: "calc(env(safe-area-inset-bottom) + 108px)" }}>
-        <button onClick={() => setSearchOpen(true)} aria-label="Search" className="px-4 py-1.5 rounded-full backdrop-blur-xl bg-white/30 text-white text-[13px] flex items-center gap-1.5 active:bg-white/50">
+        <button onClick={() => setSearchOpen(true)} aria-label="Search" className="g26 px-4 py-1.5 rounded-full text-white text-[13px] flex items-center gap-1.5 active:scale-95 transition-transform">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
           Search
         </button>
       </div>
-      <div className="absolute inset-x-3 rounded-[32px] backdrop-blur-2xl bg-white/30 border border-white/30 px-3 py-3.5 flex justify-around" style={{ bottom: "calc(env(safe-area-inset-bottom) + 14px)" }}>
+      <div className="absolute inset-x-3 rounded-[32px] g26 px-3 py-3 flex justify-around" style={{ bottom: "calc(env(safe-area-inset-bottom) + 14px)" }}>
         {dockIds.map((id) => <Icon key={id} id={id} label={false} />)}
       </div>
 
@@ -179,44 +178,35 @@ export default function Mobile() {
       {cur && (
         <div
           ref={sheet}
-          className={`absolute inset-0 flex flex-col z-50 overflow-hidden ${cur.light ? "bg-[#f2f2f7]" : "bg-zinc-900"}`}
+          className={`absolute inset-0 z-50 overflow-hidden ${cur.light ? "bg-[#f2f2f7]" : "bg-black"}`}
           style={{ transformOrigin: origin, animation: `${phase === "out" ? "appOut" : "appIn"} .24s ease-out forwards` }}
           onTouchStart={onStart}
           onTouchMove={onMove}
           onTouchEnd={onEnd}
         >
-          <div className={`shrink-0 border-b ${cur.light ? "bg-[#f2f2f7] text-black border-zinc-300" : "bg-zinc-900 text-white border-zinc-800"}`}>
+          <div className="absolute inset-0">{cur.view}</div>
+          {/* scrim so the floating status bar and back capsule stay readable over scrolling content */}
+          <div
+            className="absolute inset-x-0 top-0 z-20 pointer-events-none ios-scrim-top"
+            style={{ height: "calc(max(env(safe-area-inset-top), 10px) + 86px)", "--scrim": cur.light ? "#f2f2f7" : "#000" } as React.CSSProperties}
+          />
+          <div className="absolute inset-x-0 top-0 z-20 pointer-events-none">
             <StatusBar light={!cur.light} />
-            <div className="h-10 flex items-center justify-between px-4">
-              <button className="text-sky-400 text-base w-16 text-left" onClick={close}>‹ Home</button>
-              <span className="font-semibold">{cur.navTitle ?? cur.title}</span>
-              <span className="w-16" />
-            </div>
           </div>
-          <div className="flex-1 min-h-0 relative">
-            <div className="absolute inset-0 flex flex-col">
-              <div className="flex-1 min-h-0 relative">{cur.view}</div>
-              {cur.id === "terminal" && (
-                <div className="flex gap-2 overflow-x-auto px-3 py-2 bg-zinc-800 shrink-0">
-                  {chips.map((c) => (
-                    <button
-                      key={c}
-                      className="px-3 py-1 rounded-full bg-zinc-700 text-sm text-white whitespace-nowrap font-mono"
-                      onClick={() => {
-                        const input = [...document.querySelectorAll<HTMLInputElement>("input[id^=terminal-input-]")].pop();
-                        if (!input) return;
-                        const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-                        set.call(input, c);
-                        input.dispatchEvent(new Event("input", { bubbles: true }));
-                        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-                      }}
-                    >{c}</button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-          <button className={`shrink-0 flex items-center justify-center ${cur.light ? "bg-[#f2f2f7]" : "bg-zinc-900"}`} style={{ height: "calc(env(safe-area-inset-bottom) + 22px)" }} onClick={close} aria-label="Go home">
+          <button
+            className={`absolute z-20 left-4 g26 ${cur.light ? "g26-light" : "g26-dark"} flex items-center gap-0.5 pl-2 pr-3.5 py-1.5 rounded-full text-[15px] font-semibold active:scale-95 transition-transform`}
+            style={{ top: "calc(max(env(safe-area-inset-top), 10px) + 40px)" }}
+            onClick={close}
+            aria-label="Back to home screen"
+          >
+            <Chevron size={18} /> Home
+          </button>
+          <button
+            className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-center pb-1.5"
+            style={{ height: "calc(env(safe-area-inset-bottom) + 22px)" }}
+            onClick={close}
+            aria-label="Go home"
+          >
             <span className={`w-32 h-1.5 rounded-full ${cur.light ? "bg-black/70" : "bg-white/80"}`} />
           </button>
         </div>
