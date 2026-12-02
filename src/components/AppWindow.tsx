@@ -263,7 +263,7 @@ const Window = (props: WindowProps) => {
         />
         <span className="font-semibold text-c-700">{props.title}</span>
       </div>
-      <div className="innner-window w-full overflow-y-hidden">{children}</div>
+      <div className="innner-window allow-select w-full overflow-y-hidden">{children}</div>
       </div>
     </Rnd>
   );
