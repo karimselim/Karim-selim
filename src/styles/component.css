@@ -153,3 +153,7 @@ a img { -webkit-user-drag: none; }
 
 /* dock tooltips are hover-only; on touch they linger after a tap */
 @media (hover: none) { .dock li:hover .tooltip { display: none; } }
+
+.safari-phone .safari-content {
+  height: 100%;
+}

@@ -267,6 +267,7 @@ const NoInternetPage = () => {
 
 const Safari = ({ width }: SafariProps) => {
   const wifi = useStore((state) => state.wifi);
+  const dark = useStore((state) => state.dark);
   const [state, setState] = useState<SafariState>({
     goURL: "",
     currentURL: ""
@@ -364,6 +365,72 @@ const Safari = ({ width }: SafariProps) => {
   const grid = (width as number) < 640 ? "grid-cols-[auto_1fr]" : "grid-cols-3";
   const narrowBar = (width as number) < 640;
   const hideLast = (width as number) < 640 ? "hidden" : "flex";
+
+  if (isPhoneViewport()) {
+    const blue = dark ? "#0a84ff" : "#007aff";
+    const ib = (on: boolean) => ({ color: on ? blue : dark ? "rgba(235,235,245,.3)" : "rgba(60,60,67,.3)" });
+    return (
+      <div className="w-full h-full relative safari-phone" style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }}>
+        {toast && (
+          <div className="absolute z-20 top-4 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-lg bg-black/75 text-white text-xs">{toast}</div>
+        )}
+        <div className="absolute inset-x-0 top-0" style={{ bottom: 92 }}>
+          {wifi ? (
+            state.goURL === "" ? (
+              <NavPage setGoURL={setGoURL} width={width as number} />
+            ) : state.goURL.startsWith("blocked://") ? (
+              <div className="w-full safari-content flex-center bg-white text-black">
+                <div className="text-center max-w-sm px-6">
+                  <div className="text-xl font-semibold">This site can't open inside the browser</div>
+                  <div className="mt-2 text-sm text-zinc-500">{state.goURL.slice(10).replace(/^https?:\/\//, "").split("/")[0]} doesn't allow itself to be shown in a frame. It was opened in a separate window.</div>
+                  <button className="mt-4 px-4 py-1.5 rounded-full bg-blue-600 text-white text-sm" onClick={() => window.open(state.goURL.slice(10), "_blank", "noopener")}>Open in your browser</button>
+                </div>
+              </div>
+            ) : state.goURL.startsWith("search://") ? (
+              <SearchPage q={state.goURL.slice(9)} />
+            ) : state.goURL.startsWith("karim://") ? (
+              <CasePage slug={state.goURL.split("/").pop() as string} />
+            ) : (
+              <div className="relative w-full safari-content">
+                <iframe title={"Safari clone browser"} src={state.goURL} className="w-full h-full bg-white" />
+              </div>
+            )
+          ) : (
+            <NoInternetPage />
+          )}
+        </div>
+        <div className="absolute inset-x-0 bottom-0 pb-7 pt-2 backdrop-blur-xl" style={{ background: dark ? "rgba(28,28,30,.82)" : "rgba(249,249,249,.82)", borderTop: `0.5px solid ${dark ? "rgba(84,84,88,.6)" : "rgba(60,60,67,.18)"}` }}>
+          <div className="mx-3 h-11 rounded-[14px] flex items-center px-3 gap-2" style={{ background: dark ? "rgba(118,118,128,.24)" : "rgba(118,118,128,.12)" }}>
+            <input
+              type="text"
+              value={state.currentURL}
+              onChange={(e) => setState({ ...state, currentURL: e.target.value })}
+              onKeyDown={pressURL}
+              className="flex-1 min-w-0 bg-transparent outline-none text-center text-[17px]"
+              style={{ color: dark ? "#fff" : "#000", fontSize: 16 }}
+              placeholder="Search or enter website"
+              autoCapitalize="none"
+              autoCorrect="off"
+            />
+          </div>
+          <div className="mt-2 mx-6 flex items-center justify-between">
+            <button aria-label="Back" className="size-10 flex-center" style={ib(canBack)} onClick={goBack}>
+              <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2L2 10l8 8" /></svg>
+            </button>
+            <button aria-label="Forward" className="size-10 flex-center" style={ib(canFwd)} onClick={goFwd}>
+              <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2 2l8 8-8 8" /></svg>
+            </button>
+            <button aria-label="Share" className="size-10 flex-center" style={ib(true)} onClick={shareLink}>
+              <svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 14V2M6 6l4-4 4 4M5 10H3v12h14V10h-2" /></svg>
+            </button>
+            <button aria-label="Copy link" className="size-10 flex-center" style={ib(true)} onClick={copyLink}>
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="7" width="12" height="12" rx="3" /><path d="M15 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2h2" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full h-full relative">
