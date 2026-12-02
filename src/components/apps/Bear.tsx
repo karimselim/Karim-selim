@@ -10,6 +10,7 @@ import type { BearMdData } from "~/types";
 interface ContentProps {
   contentID: string;
   contentURL: string;
+  ios?: boolean;
 }
 
 interface MiddlebarProps {
@@ -211,7 +212,7 @@ const P = ({ children }: any) => {
   return <p className="my-3 leading-relaxed">{children}</p>;
 };
 
-const Content = ({ contentID, contentURL }: ContentProps) => {
+const Content = ({ contentID, contentURL, ios }: ContentProps) => {
   const [storeMd, setStoreMd] = useState<{ [key: string]: string }>({});
   const dark = useStore((state) => state.dark);
 
@@ -235,7 +236,7 @@ const Content = ({ contentID, contentURL }: ContentProps) => {
   }, [contentID, contentURL, fetchMarkdown]);
 
   return (
-    <div className="markdown w-2/3 mx-auto px-2 py-6 text-c-700">
+    <div className={ios ? "markdown ios-md px-5 pt-2 pb-28" : "markdown w-2/3 mx-auto px-2 py-6 text-c-700"} style={ios ? { color: dark ? "#fff" : "#000" } : undefined}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[
@@ -262,6 +263,8 @@ const findNote = (id: string, bear: typeof allBear = allBear) => {
 
 const Bear = ({ section }: { section?: number } = {}) => {
   const bear = section === undefined ? allBear : [allBear[section]];
+  const startInNote = useRef(!!(session.pendingBear && findNote(session.pendingBear, bear)));
+  const dark = useStore((st) => st.dark);
   const initial = () => {
     const f = session.pendingBear ? findNote(session.pendingBear, bear) : null;
     if (f) {
@@ -286,6 +289,7 @@ const Bear = ({ section }: { section?: number } = {}) => {
       if (!f) return;
       const items = bear[f.sidebar].md;
       setState({ curSidebar: f.sidebar, curMidbar: f.index, midbarList: items, contentID: items[f.index].id, contentURL: items[f.index].file });
+      setShowList(false);
     };
     window.addEventListener("bear-go", on);
     return () => window.removeEventListener("bear-go", on);
@@ -301,7 +305,7 @@ const Bear = ({ section }: { section?: number } = {}) => {
     });
   };
 
-  const [showList, setShowList] = useState(false);
+  const [showList, setShowList] = useState(!startInNote.current);
 
   const setContent = (id: string, url: string, index: number) => {
     setState({
@@ -313,39 +317,46 @@ const Bear = ({ section }: { section?: number } = {}) => {
     setShowList(false);
   };
 
-  // phone widths: one column at a time (list of notes OR the note), like the iOS app
+  // phone widths: iOS Notes pattern. A large-title list of notes, then a note with a back chevron.
   if (window.innerWidth < 560) {
+    const title = bear[state.curSidebar]?.title ?? bear[0].title;
+    const blue = dark ? "#0a84ff" : "#007aff";
+    const sep = dark ? "rgba(84,84,88,.6)" : "rgba(60,60,67,.18)";
+    const sub = dark ? "rgba(235,235,245,.6)" : "rgba(60,60,67,.6)";
+    const sys = { fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" };
+    if (showList) {
+      return (
+        <div className="h-full overflow-y-auto ios-noscroll" style={{ ...sys, background: dark ? "#000" : "#f2f2f7", color: dark ? "#fff" : "#000", paddingTop: 16 }}>
+          <div className="px-5 pt-2 pb-3 ios-large-title">{title}</div>
+          <div className="mx-4 rounded-[12px] overflow-hidden" style={{ background: dark ? "#1c1c1e" : "#fff" }}>
+            {state.midbarList.map((item, i) => (
+              <button
+                key={`ios-note-${item.id}`}
+                onClick={() => setContent(item.id, item.file, i)}
+                className="w-full text-left flex items-center gap-2 pl-4 pr-3 active:opacity-60"
+              >
+                <div className="flex-1 min-w-0 py-2.5" style={i ? { borderTop: `0.5px solid ${sep}` } : undefined}>
+                  <div className="text-[17px] font-semibold leading-snug truncate">{item.title}</div>
+                  <div className="text-[15px] leading-snug truncate" style={{ color: sub }}>{item.excerpt}</div>
+                </div>
+                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke={dark ? "rgba(235,235,245,.3)" : "rgba(60,60,67,.3)"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 1l6 6-6 6" /></svg>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
     return (
-      <div className="bear font-avenir flex flex-col h-full">
-        <div className="h-10 shrink-0 hstack px-3 border-b border-c-300 bg-gray-50 dark:bg-gray-800">
-          <button className="text-sm font-medium text-blue-500" onClick={() => setShowList(!showList)}>
-            {showList ? backLabel : notesLabel}
+      <div className="h-full flex flex-col" style={{ ...sys, background: dark ? "#000" : "#fff" }}>
+        <div className="shrink-0 h-11 flex items-center px-2 mt-3" style={{ color: blue }}>
+          <button className="flex items-center gap-0.5 text-[17px] active:opacity-50" onClick={() => setShowList(true)} aria-label={`Back to ${title}`}>
+            <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2L2 10l8 8" /></svg>
+            <span>{title}</span>
           </button>
         </div>
-        {showList ? (
-          <div className="flex-1 overflow-auto bg-gray-50 dark:bg-gray-800">
-            <div className="flex gap-2 px-3 pt-3">
-              {bear.length > 1 && bear.map((sec, i) => (
-                <button
-                  key={`bear-sec-${sec.id}`}
-                  onClick={() => setMidBar(bear[i].md, i)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    i === state.curSidebar
-                      ? "bg-red-500 text-white"
-                      : "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200"
-                  }`}
-                >
-                  {sec.title}
-                </button>
-              ))}
-            </div>
-            <Middlebar items={state.midbarList} cur={state.curMidbar} setContent={setContent} />
-          </div>
-        ) : (
-          <div className="flex-1 overflow-auto" bg="gray-50 dark:gray-800">
-            <Content contentID={state.contentID} contentURL={state.contentURL} />
-          </div>
-        )}
+        <div className="flex-1 overflow-auto ios-noscroll">
+          <Content contentID={state.contentID} contentURL={state.contentURL} ios />
+        </div>
       </div>
     );
   }

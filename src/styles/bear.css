@@ -163,3 +163,16 @@
 .bear .markdown table tr {
   @apply border-t border-gray-300 bg-transparent;
 }
+
+/* iOS Notes look for the phone apps */
+.ios-md {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.ios-md h1::before, .ios-md h2::before, .ios-md h3::before, .ios-md h4::before { content: none !important; }
+.ios-md h1 { font-size: 28px; font-weight: 700; letter-spacing: -.3px; line-height: 1.15; margin-top: 4px; }
+.ios-md h2 { font-size: 22px; font-weight: 700; letter-spacing: -.2px; margin-top: 28px; }
+.ios-md h3 { font-size: 19px; font-weight: 600; margin-top: 22px; }
+.ios-md p { margin-top: 12px; }
+.ios-md h2 + p, .ios-md h3 + p, .ios-md h4 + p { margin-top: 8px; }
