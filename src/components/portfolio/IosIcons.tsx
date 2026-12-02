@@ -11,20 +11,18 @@ const GlassEdge = () => (
 export const SettingsIcon = () => (
   <svg viewBox="0 0 60 60" style={box}>
     <defs>
-      <linearGradient id="st-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4a4a4e" /><stop offset="1" stopColor="#242426" /></linearGradient>
-      <linearGradient id="st-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f2f2f7" /><stop offset="1" stopColor="#b9b9c0" /></linearGradient>
+      <linearGradient id="st-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a3a3a8" /><stop offset="1" stopColor="#6b6b70" /></linearGradient>
+      <linearGradient id="st-g" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="57"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dcdce2" /></linearGradient>
     </defs>
     <rect width="60" height="60" fill="url(#st-bg)" />
-    <g stroke="url(#st-g)" fill="none" strokeLinecap="butt">
-      <circle cx="25" cy="25" r="12.5" strokeWidth="7.5" strokeDasharray="5.6 4.2" />
-      <circle cx="25" cy="25" r="6.4" strokeWidth="2.6" />
-      <circle cx="42.5" cy="41.5" r="8.2" strokeWidth="5.4" strokeDasharray="4 3" />
-      <circle cx="42.5" cy="41.5" r="3.9" strokeWidth="2" />
-    </g>
-    <circle cx="25" cy="25" r="2.6" fill="url(#st-g)" />
-    <circle cx="42.5" cy="41.5" r="1.7" fill="url(#st-g)" />
-    <path d="M13 12 A16 16 0 0 1 33 8.5" stroke="#fff" strokeOpacity=".5" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-    <GlassEdge />
+    <path d="M51.80 32.46 L55.45 33.60 L55.23 35.73 L51.41 36.08 L50.93 38.08 L54.17 40.13 L53.40 42.13 L49.63 41.49 L48.65 43.29 L51.24 46.11 L49.98 47.84 L46.50 46.24 L45.09 47.73 L46.86 51.13 L45.20 52.47 L42.25 50.03 L40.50 51.10 L41.34 54.84 L39.39 55.71 L37.17 52.59 L35.20 53.17 L35.04 57.00 L32.93 57.33 L31.60 53.74 L29.54 53.80 L28.40 57.45 L26.27 57.23 L25.92 53.41 L23.92 52.93 L21.87 56.17 L19.87 55.40 L20.51 51.63 L18.71 50.65 L15.89 53.24 L14.16 51.98 L15.76 48.50 L14.27 47.09 L10.87 48.86 L9.53 47.20 L11.97 44.25 L10.90 42.50 L7.16 43.34 L6.29 41.39 L9.41 39.17 L8.83 37.20 L5.00 37.04 L4.67 34.93 L8.26 33.60 L8.20 31.54 L4.55 30.40 L4.77 28.27 L8.59 27.92 L9.07 25.92 L5.83 23.87 L6.60 21.87 L10.37 22.51 L11.35 20.71 L8.76 17.89 L10.02 16.16 L13.50 17.76 L14.91 16.27 L13.14 12.87 L14.80 11.53 L17.75 13.97 L19.50 12.90 L18.66 9.16 L20.61 8.29 L22.83 11.41 L24.80 10.83 L24.96 7.00 L27.07 6.67 L28.40 10.26 L30.46 10.20 L31.60 6.55 L33.73 6.77 L34.08 10.59 L36.08 11.07 L38.13 7.83 L40.13 8.60 L39.49 12.37 L41.29 13.35 L44.11 10.76 L45.84 12.02 L44.24 15.50 L45.73 16.91 L49.13 15.14 L50.47 16.80 L48.03 19.75 L49.10 21.50 L52.84 20.66 L53.71 22.61 L50.59 24.83 L51.17 26.80 L55.00 26.96 L55.33 29.07 L51.74 30.40Z M10.399999999999999 32 a19.6 19.6 0 1 0 39.2 0 a19.6 19.6 0 1 0 -39.2 0Z" fillRule="evenodd" fill="url(#st-g)" />
+    <circle cx="30" cy="32" r="19.2" fill="none" stroke="#7b7b80" strokeWidth="1.4" opacity=".55" />
+    <circle cx="30" cy="32" r="17" fill="none" stroke="url(#st-g)" strokeWidth="1.8" opacity=".9" />
+    <circle cx="30" cy="32" r="12.8" fill="none" stroke="#fff" strokeWidth="3" opacity=".28" />
+    <line x1="30" y1="32" x2="30.00" y2="49.50" stroke="url(#st-g)" strokeWidth="5.2" strokeLinecap="round" /><line x1="30" y1="32" x2="14.84" y2="23.25" stroke="url(#st-g)" strokeWidth="5.2" strokeLinecap="round" /><line x1="30" y1="32" x2="45.16" y2="23.25" stroke="url(#st-g)" strokeWidth="5.2" strokeLinecap="round" />
+    <circle cx="30" cy="32" r="4.2" fill="url(#st-g)" />
+    <circle cx="49.5" cy="10.5" r="9.5" fill="#ff3b30" />
+    <text x="49.5" y="15" textAnchor="middle" fontSize="12.5" fontWeight="600" fill="#fff" fontFamily="-apple-system,Helvetica,Arial,sans-serif">4</text>
   </svg>
 );
 
@@ -34,7 +32,7 @@ export const CalendarIcon = () => {
     <svg viewBox="0 0 60 60" style={box}>
       <defs><linearGradient id="cal-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#ececf1" /></linearGradient></defs>
       <rect width="60" height="60" fill="url(#cal-bg)" />
-      <text x="30" y="16.5" textAnchor="middle" fontSize="9" fontWeight="600" fill="#ff3b30" fontFamily="-apple-system,Helvetica,Arial,sans-serif">
+      <text x="30" y="15.5" textAnchor="middle" fontSize="6.5" letterSpacing=".8" fontWeight="600" fill="#ff3b30" fontFamily="-apple-system,Helvetica,Arial,sans-serif">
         {d.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase()}
       </text>
       <text x="30" y="47" textAnchor="middle" fontSize="32" fontWeight="300" fill="#1c1c1e" fontFamily="-apple-system,Helvetica,Arial,sans-serif">{d.getDate()}</text>
