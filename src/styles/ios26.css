@@ -130,7 +130,7 @@ button.g26:active, a.g26:active { transform: scale(.94); }
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.g26-dock::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+.g26-dock::after { content: ""; pointer-events: none; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: radial-gradient(120% 90% at 8% -10%, rgba(255,255,255,.28), rgba(255,255,255,0) 46%); }
 .g26-dock > * { position: relative; z-index: 1; }
 .lens .g26-dock { -webkit-backdrop-filter: url(#lg-lens-l) blur(3px) saturate(180%); backdrop-filter: url(#lg-lens-l) blur(3px) saturate(180%); }

@@ -62,9 +62,9 @@ const Glass = ({ dark, className = "", style, onClick, label, children }: { dark
 };
 
 const Ico = {
-  home: <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l9 7.3V21a1 1 0 0 1-1 1h-5.5v-6.5h-5V22H4a1 1 0 0 1-1-1V10.5z" /></svg>,
-  lib: <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="4" height="16" rx="1" /><rect x="9" y="4" width="4" height="16" rx="1" /><path d="M15.3 5.6l3.8-1 2.7 14.6-3.8 1z" /></svg>,
-  store: <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a1 1 0 0 1 1 1v3.2a3 3 0 0 1-1 2.2V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9.6a3 3 0 0 1-1-2.2V5a1 1 0 0 1 1-1zm4 8.5V19h8v-6.5a4 4 0 0 1-4-.7 4 4 0 0 1-4 .7z" /></svg>,
+  home: <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l9 7.3V21a1 1 0 0 1-1 1h-5.5v-6.5h-5V22H4a1 1 0 0 1-1-1V10.5z" /></svg>,
+  lib: <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="4" height="16" rx="1" /><rect x="9" y="4" width="4" height="16" rx="1" /><path d="M15.3 5.6l3.8-1 2.7 14.6-3.8 1z" /></svg>,
+  store: <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8.2 6.6V6a3.8 3.8 0 0 1 7.6 0v.6h1.7a2 2 0 0 1 2 1.8l1 10.4A2.2 2.2 0 0 1 18.3 21H5.7a2.2 2.2 0 0 1-2.2-2.2l1-10.4a2 2 0 0 1 2-1.8zm1.8 0h4V6a2 2 0 0 0-4 0z" /></svg>,
   search: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>,
   back: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>,
   more: <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><circle cx="3.5" cy="10" r="1.8" /><circle cx="10" cy="10" r="1.8" /><circle cx="16.5" cy="10" r="1.8" /></svg>,
@@ -120,9 +120,9 @@ export default function BooksApp() {
   const Shelf = ({ title, items, onTitle }: { title: string; items: Project[]; onTitle?: () => void }) => (
     <div style={{ marginTop: 26 }}>
       <button onClick={onTitle} style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 20px", fontSize: 22, fontWeight: 700, fontFamily: SERIF, color: fg, letterSpacing: -0.3 }}>{title}<span style={{ color: sub, marginTop: 2 }}>{Ico.chev}</span></button>
-      <div className="ios-noscroll" style={{ display: "flex", gap: 14, overflowX: "auto", padding: "14px 20px 4px", scrollSnapType: "x proximity" }}>
+      <div className="ios-noscroll" style={{ display: "flex", gap: 14, overflowX: "auto", padding: "14px 20px 4px" }}>
         {items.map((p) => (
-          <button key={p.slug} onClick={() => open(p.slug)} aria-label={p.title} style={{ width: 118, flexShrink: 0, textAlign: "left", scrollSnapAlign: "start" }}>
+          <button key={p.slug} onClick={() => open(p.slug)} aria-label={p.title} style={{ width: 118, flexShrink: 0, textAlign: "left" }}>
             <Cover p={p} w={118} />
             <div style={{ marginTop: 8, fontSize: 13, fontWeight: 600, color: fg, lineHeight: 1.2 }}>{p.title}</div>
             <div style={{ marginTop: 2, fontSize: 12, color: sub }}>{statLine(p)}</div>
@@ -149,23 +149,23 @@ export default function BooksApp() {
 
   const renderHome = () => (
     <>
-      <Title right={
+      {Title({ right: (
         <>
           <Glass dark={dark} className="rounded-full" style={{ width: 46, height: 46, flexDirection: "column", gap: 0 }}><div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1 }}>{projects.length}</div></Glass>
           <div style={{ width: 46, height: 46, borderRadius: 23, background: "linear-gradient(145deg,#8e8e93,#48484a)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, fontSize: 16 }}>{L.initials}</div>
         </>
-      }>{L.home}</Title>
+      ), children: L.home })}
       <div style={{ padding: "4px 20px 0", fontSize: 12, color: sub, textAlign: "right", marginRight: 56, marginTop: -2 }}>{L.ring}</div>
       <div style={{ padding: "18px 20px 0", fontSize: 22, fontWeight: 700, fontFamily: SERIF, color: fg }}>{L.explore}</div>
       <div style={{ padding: "12px 20px 0", display: "flex", flexDirection: "column", gap: 12 }}>
         {KINDS.map((k) => (
           <button key={k} onClick={() => setView({ t: "list", kind: k })} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "16px 12px 16px 18px", borderRadius: 20, background: card, textAlign: "left", color: fg }}>
             <div><div style={{ fontFamily: SERIF, fontSize: 19, fontWeight: 700, lineHeight: 1.15 }}>{k}</div><div style={{ fontSize: 13, color: sub, marginTop: 4 }}>{inKind(k).length} {L.ring}</div></div>
-            <Fan items={inKind(k)} />
+            {Fan({ items: inKind(k) })}
           </button>
         ))}
       </div>
-      <Shelf title={L.shelfBugs} items={byBugs} onTitle={() => setView({ t: "list", kind: L.shelfBugs })} />
+      {Shelf({ title: L.shelfBugs, items: byBugs, onTitle: () => setView({ t: "list", kind: L.shelfBugs }) })}
     </>
   );
 
@@ -173,12 +173,12 @@ export default function BooksApp() {
     const items = projects.filter((p) => lib.includes(p.slug)).sort((a, b) => (sortT ? a.title.localeCompare(b.title) : lib.indexOf(b.slug) - lib.indexOf(a.slug)));
     return (
       <>
-        <Title right={
+        {Title({ right: (
           <>
             <Glass dark={dark} className="rounded-full" style={{ width: 46, height: 46 }} onClick={() => setSortT((v) => !v)} label="Sort">{Ico.sort}</Glass>
             <Glass dark={dark} className="rounded-full" style={{ width: 46, height: 46 }} onClick={() => setMenu(menu ? "" : "lib")} label="More">{Ico.more}</Glass>
           </>
-        }>{L.library}</Title>
+        ), children: L.library })}
         {menu === "lib" && (
           <Glass dark={dark} className="gpop rounded-[22px]" style={{ position: "absolute", right: 20, top: 100, width: 220, zIndex: 30, padding: "6px 0" }}>
             <button onClick={() => { saveLib([]); setMenu(""); }} style={{ width: "100%", textAlign: "left", padding: "12px 18px", fontSize: 16, color: "#ff453a" }}>{L.removeAll}</button>
@@ -205,7 +205,7 @@ export default function BooksApp() {
   };
 
   const hero = (k: string, sub2: string, items: Project[]) => (
-    <div key={k} style={{ width: "calc(100% - 40px)", flexShrink: 0, scrollSnapAlign: "center", borderRadius: 22, overflow: "hidden", position: "relative", height: 230, background: items[0] ? ART[items[0].slug].bg : card }}>
+    <div key={k} style={{ width: "calc(100% - 40px)", flexShrink: 0, scrollSnapAlign: "start", borderRadius: 22, overflow: "hidden", position: "relative", height: 230, background: items[0] ? ART[items[0].slug].bg : card }}>
       <div style={{ padding: "18px 18px 0", color: "#fff" }}>
         <div style={{ fontSize: 11, letterSpacing: 1, opacity: 0.8, fontWeight: 600 }}>{L.featured}</div>
         <div style={{ fontFamily: SERIF, fontSize: 26, fontWeight: 700, marginTop: 4, lineHeight: 1.1 }}>{k}</div>
@@ -219,18 +219,18 @@ export default function BooksApp() {
 
   const renderStore = () => (
     <>
-      <Title right={<Glass dark={dark} className="rounded-full" style={{ height: 40, padding: "0 16px", fontSize: 15, fontWeight: 600, gap: 6 }} onClick={() => setMenu(menu ? "" : "sec")} label="Sections">{L.sections}</Glass>}>{L.store}</Title>
+      {Title({ right: (<Glass dark={dark} className="rounded-full" style={{ height: 40, padding: "0 16px", fontSize: 15, fontWeight: 600, gap: 6 }} onClick={() => setMenu(menu ? "" : "sec")} label="Sections">{L.sections}</Glass>), children: L.store })}
       {menu === "sec" && (
         <Glass dark={dark} className="gpop rounded-[22px]" style={{ position: "absolute", right: 20, top: 88, width: 240, zIndex: 30, padding: "6px 0" }}>
           {KINDS.map((k) => <button key={k} onClick={() => { setMenu(""); setView({ t: "list", kind: k }); }} style={{ width: "100%", textAlign: "left", padding: "12px 18px", fontSize: 16, color: fg }}>{k}</button>)}
         </Glass>
       )}
-      <div className="ios-noscroll" style={{ display: "flex", gap: 12, overflowX: "auto", padding: "18px 20px 0", scrollSnapType: "x mandatory" }}>
+      <div className="ios-noscroll" style={{ display: "flex", gap: 12, overflowX: "auto", padding: "18px 20px 0", scrollSnapType: "x mandatory", scrollPaddingLeft: 20 }}>
         {hero(L.qa, L.heroQa, inKind(L.qa))}
         {hero(L.real, L.heroReal, inKind(L.real))}
       </div>
-      <Shelf title={L.qa} items={inKind(L.qa)} onTitle={() => setView({ t: "list", kind: L.qa })} />
-      <Shelf title={L.real} items={inKind(L.real)} onTitle={() => setView({ t: "list", kind: L.real })} />
+      {Shelf({ title: L.qa, items: inKind(L.qa), onTitle: () => setView({ t: "list", kind: L.qa }) })}
+      {Shelf({ title: L.real, items: inKind(L.real), onTitle: () => setView({ t: "list", kind: L.real }) })}
     </>
   );
 
@@ -242,7 +242,7 @@ export default function BooksApp() {
     const items = kind === L.shelfBugs ? byBugs : inKind(kind);
     return (
       <>
-        <Back onClick={() => setView(null)} />
+        {Back({ onClick: () => setView(null) })}
         <div style={{ padding: "90px 20px 0", fontFamily: SERIF, fontSize: 32, fontWeight: 700, color: fg, letterSpacing: -0.4 }}>{kind}</div>
         <div style={{ padding: "10px 20px 0" }}>
           {items.map((p) => (
@@ -265,7 +265,7 @@ export default function BooksApp() {
     const has = lib.includes(slug);
     return (
       <>
-        <Back onClick={() => setView(null)} />
+        {Back({ onClick: () => setView(null) })}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 84 }}>
           <Cover p={p} w={190} />
           <div style={{ fontFamily: SERIF, fontSize: 26, fontWeight: 700, marginTop: 22, textAlign: "center", padding: "0 24px", color: fg, lineHeight: 1.12 }}>{p.title}</div>
@@ -291,6 +291,20 @@ export default function BooksApp() {
         <div style={{ padding: "8px 20px 0", fontSize: 15, lineHeight: 1.45, color: sub }}>
           {p.tested.map((t) => <div key={t} style={{ marginTop: 6 }}>{t}</div>)}
         </div>
+        {p.note && <div style={{ padding: "14px 20px 0", fontSize: 15, lineHeight: 1.45, color: sub }}>{p.note}</div>}
+        {p.bugs && p.bugs.length > 0 && (
+          <>
+            <div style={{ padding: "22px 20px 0", fontFamily: SERIF, fontSize: 21, fontWeight: 700, color: fg }}>{p.bugsTitle}</div>
+            <div style={{ padding: "6px 20px 0" }}>
+              {p.bugs.map((b) => (
+                <div key={b.title} style={{ display: "flex", gap: 10, padding: "10px 0", borderBottom: `0.5px solid ${sep}`, fontSize: 14.5, lineHeight: 1.35, color: fg }}>
+                  <span style={{ flexShrink: 0, width: 62, fontSize: 12, fontWeight: 700, color: b.severity === "Critical" || b.severity === "High" ? "#ff453a" : b.severity === "Medium" ? "#ff9f0a" : sub }}>{b.severity}</span>
+                  <span>{b.title}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
         <div style={{ padding: "18px 20px 0", display: "flex", flexWrap: "wrap", gap: 8 }}>
           {p.chips.map((c) => <span key={c} style={{ padding: "5px 12px", borderRadius: 14, background: card, fontSize: 13, color: fg }}>{c}</span>)}
         </div>
@@ -307,7 +321,7 @@ export default function BooksApp() {
     const p = projects.find((x) => x.slug === slug)!;
     return (
       <>
-        <Back onClick={() => setView({ t: "book", slug })} />
+        {Back({ onClick: () => setView({ t: "book", slug }) })}
         <div style={{ height: 80 }} />
         <Content contentID={slug} contentURL={`markdown/${slug}.md`} ios />
         <div style={{ display: "none" }}>{p.title}</div>
@@ -333,24 +347,22 @@ export default function BooksApp() {
   const showBar = !view || view.t === "list";
 
   return (
-    <div style={{ position: "absolute", inset: 0, background: bg, color: fg, fontFamily: SANS, paddingTop: 16 }} onClick={() => menu && setMenu("")}>
-      <div ref={scroller} className="ios-noscroll" style={{ position: "absolute", inset: 0, paddingTop: 16, overflowY: "auto", paddingBottom: 150 }}>{body}</div>
-      {tab === "home" && !view && (
-        <button onClick={goHome} aria-label="Close" style={{ display: "none" }} />
-      )}
+    <div style={{ position: "relative", height: "100%", overflow: "hidden", background: bg, color: fg, fontFamily: SANS, touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}>
+      <div ref={scroller} className="ios-noscroll" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, paddingTop: 16, overflowY: "auto", paddingBottom: 150, WebkitOverflowScrolling: "touch" }}>{body}</div>
+      {menu && <div onClick={() => setMenu("")} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 28 }} />}
       {showBar && (
         <div style={{ position: "absolute", left: 16, right: 16, bottom: "calc(env(safe-area-inset-bottom) + 26px)", display: "flex", gap: 10, zIndex: 25 }}>
-          <Glass dark={dark} className="rounded-full" style={{ flex: 1, height: 64, display: "flex", padding: 5, gap: 2 }}>
+          <Glass dark={dark} className="rounded-full" style={{ flex: 1, height: 60, display: "flex", padding: 4, gap: 0 }}>
             {tabs.map((t) => {
               const on = tab === t.id;
               return (
-                <button key={t.id} onClick={() => { setTab(t.id); setView(null); setMenu(""); }} aria-label={t.label} style={{ flex: 1, borderRadius: 30, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: on ? (dark ? "rgba(255,255,255,.18)" : "rgba(0,0,0,.08)") : "transparent", color: on ? blue : fg, fontSize: 10.5, fontWeight: 600 }}>
+                <button key={t.id} onClick={() => { setTab(t.id); setView(null); setMenu(""); }} aria-label={t.label} style={{ flex: on ? 1.25 : 1, borderRadius: 28, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: on ? (dark ? "rgba(255,255,255,.16)" : "rgba(0,0,0,.08)") : "transparent", boxShadow: on ? (dark ? "inset 0 0 0 .6px rgba(255,255,255,.28), inset 0 1px 6px rgba(255,255,255,.12)" : "inset 0 0 0 .6px rgba(0,0,0,.1), inset 0 1px 6px rgba(255,255,255,.7)") : "none", color: fg, fontSize: 11, fontWeight: 600, transition: "background .25s" }}>
                   {t.icon}<span>{t.label}</span>
                 </button>
               );
             })}
           </Glass>
-          <Glass dark={dark} className="rounded-full" style={{ width: 64, height: 64 }} onClick={() => setSearching(true)} label={L.search}>{Ico.search}</Glass>
+          <Glass dark={dark} className="rounded-full" style={{ width: 60, height: 60 }} onClick={() => setSearching(true)} label={L.search}>{Ico.search}</Glass>
         </div>
       )}
       {searching && (
