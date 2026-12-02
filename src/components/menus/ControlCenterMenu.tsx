@@ -78,7 +78,7 @@ export default function ControlCenterMenu({
           <div className={`${wifi ? "cc-btn" : "cc-btn-active"}`} onClick={toggleWIFI}>
             <span className="i-material-symbols:wifi text-base" />
           </div>
-          <div p="t-0.5">
+          <div p="t-0.5" onClick={toggleWIFI}>
             <div className="font-medium leading-4">Wi-Fi</div>
             <div className="cc-text">{wifi ? "Home" : "Off"}</div>
           </div>
@@ -90,7 +90,7 @@ export default function ControlCenterMenu({
           >
             <span className="i-charm:bluetooth text-base" />
           </div>
-          <div p="t-0.5">
+          <div p="t-0.5" onClick={toggleBluetooth}>
             <div className="font-medium leading-4">Bluetooth</div>
             <div className="cc-text">{bluetooth ? "On" : "Off"}</div>
           </div>
@@ -102,7 +102,7 @@ export default function ControlCenterMenu({
           >
             <span className="i-material-symbols:rss-feed-rounded text-base" />
           </div>
-          <div p="t-0.5">
+          <div p="t-0.5" onClick={toggleAirdrop}>
             <div className="font-medium leading-4">AirDrop</div>
             <div className="cc-text">{airdrop ? "Contacts Only" : "Off"}</div>
           </div>
@@ -116,7 +116,7 @@ export default function ControlCenterMenu({
             <span className="i-ion:sunny text-base" />
           )}
         </div>
-        <div font-medium>{dark ? "Dark Mode" : "Light Mode"}</div>
+        <div font-medium onClick={toggleDark}>{dark ? "Dark Mode" : "Light Mode"}</div>
       </div>
       <div className="cc-grid flex-center flex-col">
         <span className="i-bi:brightness-alt-high text-xl" />
