@@ -5,4 +5,5 @@ export interface LaunchpadData {
   link?: string;
   appId?: string;
   url?: string;
+  note?: string;
 }

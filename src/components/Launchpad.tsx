@@ -75,6 +75,10 @@ export default function Launchpad({ show, toggleLaunchpad, openApp }: LaunchpadP
                   e.stopPropagation();
                   if (app.appId) {
                     e.preventDefault();
+                    if (app.note) {
+                      session.pendingBear = app.note;
+                      window.dispatchEvent(new CustomEvent("bear-go", { detail: app.note }));
+                    }
                     if (app.url) {
                       session.pendingSafari = app.url;
                       window.dispatchEvent(new CustomEvent("safari-go", { detail: app.url }));

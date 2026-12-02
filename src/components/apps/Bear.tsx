@@ -6,6 +6,7 @@ import rehypeExternalLinks from "rehype-external-links";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { dracula, prism } from "react-syntax-highlighter/dist/esm/styles/prism";
 import bear from "~/configs/bear";
+import { session } from "~/stores/session";
 import type { BearMdData } from "~/types";
 
 interface ContentProps {
@@ -180,14 +181,43 @@ const Content = ({ contentID, contentURL }: ContentProps) => {
   );
 };
 
+const findNote = (id: string) => {
+  for (let i = 0; i < bear.length; i++) {
+    const idx = bear[i].md.findIndex((m) => m.id === id);
+    if (idx >= 0) return { sidebar: i, index: idx };
+  }
+  return null;
+};
+
 const Bear = () => {
-  const [state, setState] = useState<BearState>({
-    curSidebar: 0,
-    curMidbar: 0,
-    midbarList: bear[0].md,
-    contentID: bear[0].md[0].id,
-    contentURL: bear[0].md[0].file
-  });
+  const initial = () => {
+    const f = session.pendingBear ? findNote(session.pendingBear) : null;
+    if (f) {
+      session.pendingBear = "";
+      const items = bear[f.sidebar].md;
+      return { curSidebar: f.sidebar, curMidbar: f.index, midbarList: items, contentID: items[f.index].id, contentURL: items[f.index].file };
+    }
+    return {
+      curSidebar: 0,
+      curMidbar: 0,
+      midbarList: bear[0].md,
+      contentID: bear[0].md[0].id,
+      contentURL: bear[0].md[0].file
+    };
+  };
+  const [state, setState] = useState<BearState>(initial);
+
+  useEffect(() => {
+    const on = (e: Event) => {
+      const f = findNote((e as CustomEvent).detail);
+      session.pendingBear = "";
+      if (!f) return;
+      const items = bear[f.sidebar].md;
+      setState({ curSidebar: f.sidebar, curMidbar: f.index, midbarList: items, contentID: items[f.index].id, contentURL: items[f.index].file });
+    };
+    window.addEventListener("bear-go", on);
+    return () => window.removeEventListener("bear-go", on);
+  }, []);
 
   const setMidBar = (items: BearMdData[], index: number) => {
     setState({
