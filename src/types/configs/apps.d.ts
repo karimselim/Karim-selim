@@ -13,4 +13,6 @@ export interface AppsData {
   y?: number;
   content?: JSX.Element;
   link?: string;
+  /** shown only in the phone view's dock */
+  phoneOnly?: boolean;
 }
