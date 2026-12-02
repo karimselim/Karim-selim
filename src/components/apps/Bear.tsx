@@ -260,6 +260,9 @@ const Content = ({ contentID, contentURL }: ContentProps) => {
   );
 };
 
+const backLabel = "< Back";
+const notesLabel = "Notes";
+
 const findNote = (id: string) => {
   for (let i = 0; i < bear.length; i++) {
     const idx = bear[i].md.findIndex((m) => m.id === id);
@@ -308,6 +311,8 @@ const Bear = () => {
     });
   };
 
+  const [showList, setShowList] = useState(false);
+
   const setContent = (id: string, url: string, index: number) => {
     setState({
       ...state,
@@ -315,7 +320,30 @@ const Bear = () => {
       contentID: id,
       contentURL: url
     });
+    setShowList(false);
   };
+
+  // phone widths: one column at a time (list of notes OR the note), like the iOS app
+  if (window.innerWidth < 560) {
+    return (
+      <div className="bear font-avenir flex flex-col h-full">
+        <div className="h-10 shrink-0 hstack px-3 border-b border-c-300 bg-gray-50 dark:bg-gray-800">
+          <button className="text-sm font-medium text-blue-500" onClick={() => setShowList(!showList)}>
+            {showList ? backLabel : notesLabel}
+          </button>
+        </div>
+        {showList ? (
+          <div className="flex-1 overflow-auto bg-gray-50 dark:bg-gray-800">
+            <Middlebar items={state.midbarList} cur={state.curMidbar} setContent={setContent} />
+          </div>
+        ) : (
+          <div className="flex-1 overflow-auto" bg="gray-50 dark:gray-800">
+            <Content contentID={state.contentID} contentURL={state.contentURL} />
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="bear font-avenir flex h-full">
