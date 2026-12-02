@@ -73,15 +73,15 @@ export default function Login(props: MacActions) {
       </div>
 
       {/* User block near the bottom */}
-      <div className="absolute inset-x-0 bottom-[22%]">
-        <img className="rounded-full size-16 my-0 mx-auto shadow-lg" src={user.avatar} alt="img" />
-        <div className="font-semibold mt-2 text-lg text-white drop-shadow-md">{user.name}</div>
+      <div className="absolute inset-x-0 bottom-[20%]">
+        <img className="rounded-full size-11 my-0 mx-auto shadow-lg" src={user.avatar} alt="img" />
+        <div className="mt-1 text-sm text-white drop-shadow-md">{user.name}</div>
 
         {/* Password Input */}
-        <div className="mx-auto grid grid-cols-5 w-44 h-8 mt-3 rounded-full backdrop-blur-2xl bg-gray-300/50">
+        <div className="mx-auto w-28 h-6 mt-2 rounded-full backdrop-blur-2xl bg-gray-400/40">
           <input
             ref={inputRef}
-            className="text-sm text-white col-start-1 col-span-4 no-outline bg-transparent px-3"
+            className="size-full text-xs text-white no-outline bg-transparent px-3 text-center placeholder-gray-100/80"
             type="password"
             placeholder="Enter Password"
             onClick={(e) => e.stopPropagation()}
@@ -89,44 +89,10 @@ export default function Login(props: MacActions) {
             value={password}
             onChange={handleInputChange}
           />
-          <div className="col-start-5 col-span-1 flex-center">
-            <span className="i-bi:question-square-fill text-white ml-1" />
-          </div>
         </div>
 
-        <div mt-2 cursor-pointer text="sm gray-200">
+        <div mt-1 cursor-pointer text="xs gray-200">
           {sign}
-        </div>
-      </div>
-
-      {/* buttons */}
-      <div className="text-sm fixed bottom-6 inset-x-0 mx-auto flex flex-row space-x-4 w-max">
-        <div
-          className="hstack flex-col text-white w-24 cursor-pointer"
-          onClick={(e) => props.sleepMac(e)}
-        >
-          <div className="flex-center size-10 bg-gray-700 rounded-full">
-            <span className="i-gg:sleep text-[40px]" />
-          </div>
-          <span>Sleep</span>
-        </div>
-        <div
-          className="hstack flex-col text-white w-24 cursor-pointer"
-          onClick={(e) => props.restartMac(e)}
-        >
-          <div className="flex-center size-10 bg-gray-700 rounded-full">
-            <span className="i-ri:restart-line text-4xl" />
-          </div>
-          <span>Restart</span>
-        </div>
-        <div
-          className="hstack flex-col text-white w-24 cursor-pointer"
-          onClick={(e) => props.shutMac(e)}
-        >
-          <div className="flex-center size-10 bg-gray-700 rounded-full">
-            <span className="i-ri:shut-down-line text-4xl" />
-          </div>
-          <span>Shut Down</span>
         </div>
       </div>
     </div>
