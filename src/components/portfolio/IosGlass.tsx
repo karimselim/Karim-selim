@@ -4,7 +4,7 @@
 import { TabBar } from "@nkanish/liquidglass-ui";
 import "@nkanish/liquidglass-ui/styles.css";
 
-export const TOP = "calc(max(env(safe-area-inset-top), 10px) + 74px)";
+export const TOP = "16px"; // the experiment window bar already clears the notch
 export const BAR_BOTTOM = "calc(env(safe-area-inset-bottom) + 30px)";
 
 export const GlassBar = ({ light, className = "", style, children }: { light?: boolean; className?: string; style?: React.CSSProperties; children: React.ReactNode }) => (

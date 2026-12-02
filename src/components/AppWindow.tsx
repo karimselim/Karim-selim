@@ -174,10 +174,9 @@ const Window = (props: WindowProps) => {
     : "";
   const border = props.max ? "" : "border border-gray-500/30";
   // on phones a maximized window sits below the menu bar (which stays visible) instead of under it
-  const mobMax = props.max && isPhoneViewport();
   const mobWin = isPhoneViewport();
   const width = props.max ? winWidth : state.width;
-  const height = mobMax ? winHeight - minMarginY : props.max ? winHeight : state.height;
+  const height = props.max ? winHeight : state.height;
   const disableMax = props.aspectRatio !== undefined;
 
   // open/close animation lives on an inner wrapper so it never disturbs the window's position
@@ -218,9 +217,7 @@ const Window = (props: WindowProps) => {
                 state.x
               )
             ),
-        y: mobMax
-          ? 0 // below the menu bar (boundary already shifts by minMarginY)
-          : props.max
+        y: props.max
           ? -minMarginY // because of boundary
           : Math.max(
               minGapY, // title bar always below the menu bar
@@ -257,6 +254,7 @@ const Window = (props: WindowProps) => {
       <div className={`size-full overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${closing ? (mobWin ? "win-close-mob" : "win-close") : animateOpen ? (mobWin ? "win-open-mob" : "win-open") : ""}`}>
       <div
         className="window-bar relative h-6 text-center bg-c-200"
+        style={mobWin ? { height: "calc(1.5rem + env(safe-area-inset-top))", paddingTop: "env(safe-area-inset-top)" } : undefined}
         onDoubleClick={() => !disableMax && props.setMax(props.id)}
       >
         {!isPhoneViewport() && (<TrafficLights
