@@ -53,7 +53,7 @@ export const CasesView = () => {
           <div className="grid grid-cols-4 gap-x-3 gap-y-5 pt-4">
             {projects.map((x) => (
               <button key={x.slug} className="flex flex-col items-center gap-1.5" onClick={() => setOpenSlug(x.slug)}>
-                <span className="size-[62px] rounded-[16px] shadow-md flex items-end justify-center pb-1.5 text-white text-[10px] font-semibold text-center leading-tight px-1" style={{ background: heroGrad[x.slug] ?? fallbackGrad }}>{x.kind}</span>
+                <span className="size-[62px] rounded-[16px] shadow-md flex items-center justify-center p-1.5 text-white text-[9.5px] font-semibold text-center leading-tight" style={{ background: heroGrad[x.slug] ?? fallbackGrad }}>{x.kind}</span>
                 <span className="text-[11.5px] text-zinc-700 text-center leading-tight">{x.title}</span>
               </button>
             ))}

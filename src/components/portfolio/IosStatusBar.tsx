@@ -55,7 +55,7 @@ const StatusBar = ({ light }: { light?: boolean }) => {
       style={{ paddingTop: "max(env(safe-area-inset-top), 10px)", height: "calc(max(env(safe-area-inset-top), 10px) + 28px)" }}
     >
       <span><Clock /></span>
-      <span className="flex gap-1.5 items-center">
+      <span className="flex gap-1 items-center text-[13px]">
         <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
         {net && <span className="text-[12px] font-semibold">{net}</span>}
         <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M1 4.2a10 10 0 0 1 14 0M3.5 7a6.3 6.3 0 0 1 9 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>

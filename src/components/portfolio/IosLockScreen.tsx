@@ -43,7 +43,7 @@ export const IosIsland = () => (
     className="absolute inset-x-0 flex justify-center pointer-events-none z-[80]"
     style={{ top: "calc(max(env(safe-area-inset-top), 10px) + 2px)" }}
   >
-    <div className="w-[122px] h-[34px] rounded-full bg-black" />
+    <div className="w-[110px] h-[32px] rounded-full bg-black" />
   </div>
 );
 
@@ -137,7 +137,7 @@ export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
       {/* lock glyph below the island, hidden while the island takes over */}
       <div
         className="absolute inset-x-0 flex justify-center transition-opacity duration-200"
-        style={{ top: "calc(max(env(safe-area-inset-top), 10px) + 46px)", opacity: phase === "idle" ? 1 : 0 }}
+        style={{ top: "calc(max(env(safe-area-inset-top), 10px) + 42px)", opacity: phase === "idle" ? 1 : 0 }}
       >
         <LockGlyph open={false} />
       </div>
@@ -145,7 +145,7 @@ export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
       {/* date + big time, top-left like the reference */}
       <div
         className="absolute left-7 text-white"
-        style={{ top: "calc(max(env(safe-area-inset-top), 10px) + 56px)" }}
+        style={{ top: "calc(max(env(safe-area-inset-top), 10px) + 76px)" }}
       >
         <div className="text-[21px] font-medium tracking-wide opacity-95">
           {format(now, "EEEE, d MMMM")}
