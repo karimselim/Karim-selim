@@ -21,8 +21,8 @@ const M: MApp[] = [
   { id: "mail", title: "Mail", icon: I.MailIcon, view: <ContactView />, light: true, navTitle: "Contact" },
   { id: "files", title: "Files", icon: I.FilesIcon, view: <CVView />, light: true, navTitle: "CV" }
 ];
-const gridIds = ["settings", "calendar", "notes", "clock", "github"];
-const dockIds = ["safari", "mail", "files"];
+const gridIds = ["settings", "calendar", "notes", "clock"];
+const dockIds = ["safari", "mail", "files", "github"];
 
 export default function Mobile() {
   const [locked, setLocked] = useState(true);
@@ -93,7 +93,7 @@ export default function Mobile() {
     const a = byId(id);
     return (
       <button className={`flex flex-col items-center gap-[7px] ${wide ? "w-full" : ""} active:opacity-70`} onClick={(e) => launch(id, e.currentTarget.querySelector("span")!)} aria-label={a.title}>
-        <span className="size-[64px] ic26" style={{ filter: "drop-shadow(0 7px 9px rgba(0,0,0,.26))" }}><a.icon /></span>
+        <span className="size-[64px] block" style={{ filter: "drop-shadow(0 7px 9px rgba(0,0,0,.26))" }}><a.icon /></span>
         {label && <span className="text-[11px] font-medium text-white leading-none tracking-[-0.01em]" style={{ textShadow: "0 1px 4px rgba(0,0,0,.38)" }}>{a.title}</span>}
       </button>
     );
