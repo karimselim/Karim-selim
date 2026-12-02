@@ -1,5 +1,6 @@
 import { user } from "~/configs";
 import * as I from "~/components/portfolio/IosIcons";
+import IosLockScreen from "~/components/portfolio/IosLockScreen";
 import * as V from "~/components/portfolio/IosViews";
 import { CasesView, CVView, ContactView } from "~/components/portfolio/Views";
 import { profile } from "~/data/content";
@@ -44,6 +45,12 @@ const StatusBar = ({ light }: { light?: boolean }) => (
 const chips = ["help", "ls", "cd about", "cat bio.txt", "cd ..", "clear"];
 
 export default function Mobile() {
+  const [locked, setLocked] = useState(true);
+  useEffect(() => {
+    document.body.classList.toggle("ios-locked", locked);
+    if (!locked) window.dispatchEvent(new Event("ios-unlock"));
+    return () => document.body.classList.remove("ios-locked");
+  }, [locked]);
   const [open, setOpen] = useState<string | null>(null);
   const [origin, setOrigin] = useState("50% 50%");
   const [phase, setPhase] = useState<"in" | "out" | "idle">("idle");
@@ -130,6 +137,8 @@ export default function Mobile() {
       <div className="absolute inset-x-3 rounded-[32px] backdrop-blur-2xl bg-white/30 border border-white/30 px-3 py-3.5 flex justify-around" style={{ bottom: "calc(env(safe-area-inset-bottom) + 14px)" }}>
         {dockIds.map((id) => <Icon key={id} id={id} label={false} />)}
       </div>
+
+      {locked && <IosLockScreen onUnlock={() => setLocked(false)} />}
 
       {cur && (
         <div

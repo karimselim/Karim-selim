@@ -24,7 +24,16 @@ export default function FullscreenBanner() {
 
   useEffect(() => {
     if (isStandalone()) return;
-    const a = setTimeout(() => { setShow(true); requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true))); }, 1200);
+    let a: ReturnType<typeof setTimeout>;
+    const showBanner = () => {
+      a = setTimeout(() => { setShow(true); requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true))); }, 1200);
+    };
+    // on the phone lock screen, wait until after the unlock
+    if (document.body.classList.contains("ios-locked")) {
+      window.addEventListener("ios-unlock", showBanner, { once: true });
+      return () => window.removeEventListener("ios-unlock", showBanner);
+    }
+    showBanner();
     return () => clearTimeout(a);
   }, []);
   useEffect(() => {

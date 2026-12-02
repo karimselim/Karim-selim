@@ -18,6 +18,9 @@
     linear-gradient(180deg, #b7dff0 0%, #8fd0d8 50%, #5aa0e6 100%);
 }
 
+@keyframes lockshake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes faceidpulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
 @keyframes appIn { from { transform: scale(0.15); opacity: 0; border-radius: 28px; } to { transform: scale(1); opacity: 1; border-radius: 0; } }
 @keyframes appOut { from { transform: scale(1); opacity: 1; } to { transform: scale(0.15); opacity: 0; border-radius: 28px; } }
 
