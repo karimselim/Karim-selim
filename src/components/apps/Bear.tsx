@@ -214,7 +214,7 @@ const P = ({ children }: any) => {
   return <p className="my-3 leading-relaxed">{children}</p>;
 };
 
-const Content = ({ contentID, contentURL, ios }: ContentProps) => {
+export const Content = ({ contentID, contentURL, ios }: ContentProps) => {
   const [storeMd, setStoreMd] = useState<{ [key: string]: string }>({});
   const dark = useStore((state) => state.dark);
 
