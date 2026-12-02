@@ -4,8 +4,8 @@
 
 Quality for the admin dashboard of a company in the UAE, as the only tester.
 
-- **300+** bugs reported across MOSDEV and Again Please
-- **393** test cases across MOSDEV and Again Please
+- **189** test cases
+- **121** bugs reported
 
 ## The problem
 
@@ -21,7 +21,7 @@ MOSDEV is the admin dashboard of a company in the UAE. Staff use it to create pr
 
 ## Tools
 
-Jira
+- Jira
 
 I wrote test cases for each feature, every one starting with "Verify ...". I reported bugs in Jira with steps to reproduce and screenshots, and re-tested each fix. The dashboard is a private tool behind a login, so there is no public link. Names, addresses and ticket numbers are left out on purpose.
 

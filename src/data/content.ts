@@ -79,8 +79,8 @@ export const projects: Project[] = [
     summary: "Quality for the admin dashboard of a company in the UAE, as the only tester.",
     chips: ["Manual testing", "Test cases", "Jira", "Bug reports"],
     stats: [
-      { value: "300+", label: "bugs reported across MOSDEV and Again Please" },
-      { value: "393", label: "test cases across MOSDEV and Again Please" },
+      { value: "189", label: "test cases" },
+      { value: "121", label: "bugs reported" },
     ],
     problem:
       "MOSDEV is the admin dashboard of a company in the UAE. Staff use it to create products, assets and users, manage location information, scan many products at once, handle invoices and more. I was the only tester in the company and owned quality for it, and I took part in management meetings with the operations manager, the head of engineering and the CEO.",
@@ -111,8 +111,8 @@ export const projects: Project[] = [
     summary: "Quality for a consumer site where people scan cups, return them and get rewarded.",
     chips: ["Manual testing", "Test cases", "Jira", "UAT"],
     stats: [
-      { value: "300+", label: "bugs reported across MOSDEV and Again Please" },
-      { value: "393", label: "test cases across MOSDEV and Again Please" },
+      { value: "204", label: "test cases" },
+      { value: "180", label: "bugs reported" },
     ],
     problem:
       "Again Please is the consumer site of a company in the UAE. People scan cups, return them and are rewarded for it. I was the only tester in the company and owned quality for it, next to the admin dashboard.",

@@ -4,8 +4,8 @@
 
 Quality for a consumer site where people scan cups, return them and get rewarded.
 
-- **300+** bugs reported across MOSDEV and Again Please
-- **393** test cases across MOSDEV and Again Please
+- **204** test cases
+- **180** bugs reported
 
 ## The problem
 
@@ -21,7 +21,7 @@ Again Please is the consumer site of a company in the UAE. People scan cups, ret
 
 ## Tools
 
-Jira
+- Jira
 
 Same process as MOSDEV: test cases per feature, bug reports with steps and screenshots, re-testing of fixes. The staging site is not public, so there is no link.
 
