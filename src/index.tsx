@@ -16,7 +16,8 @@ import { hideLinkStatus } from "~/utils/hideLinkStatus";
 hideLinkStatus();
 
 export default function App() {
-  const [login, setLogin] = useState<boolean>(false);
+  // phones skip the lock screen and land straight on the desktop (per Karim's experiment request)
+  const [login, setLogin] = useState<boolean>(() => window.innerWidth < 768);
   const [booting, setBooting] = useState<boolean>(false);
   const [restart, setRestart] = useState<boolean>(false);
   const [sleep, setSleep] = useState<boolean>(false);
@@ -51,8 +52,6 @@ export default function App() {
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
   }, []);
-
-  if (mobile) return <Mobile />;
 
   if (booting) {
     return <Boot restart={restart} sleep={sleep} setBooting={setBooting} />;
