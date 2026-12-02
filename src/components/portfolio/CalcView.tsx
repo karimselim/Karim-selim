@@ -120,7 +120,7 @@ export default function CalcView() {
               onPointerUp={() => setDown(null)}
               onPointerCancel={() => setDown(null)}
               onPointerLeave={() => setDown(null)}
-              style={{ gridColumn: k === "0" ? "span 2" : undefined, height: 76, borderRadius: 38, fontSize: kind === "top" && k !== "+/-" ? 30 : 34, fontWeight: 400, textAlign: k === "0" ? "left" : "center", paddingLeft: k === "0" ? 30 : 0, background: active ? "#fff" : pr ? BG_DOWN[kind] : BG[kind], color: active ? "#ff9f0a" : kind === "top" ? "#000" : "#fff", WebkitTapHighlightColor: "transparent", transition: pr ? "none" : "background .35s ease, color .2s", touchAction: "manipulation" }}
+              style={{ gridColumn: k === "0" ? "span 2" : undefined, height: 76, borderRadius: 38, fontSize: kind === "top" && k !== "+/-" ? 30 : 34, fontWeight: 400, textAlign: k === "0" ? "left" : "center", paddingLeft: k === "0" ? 30 : 0, background: active ? "#fff" : pr ? BG_DOWN[kind] : BG[kind], color: active ? "#ff9f0a" : kind === "top" ? "#000" : "#fff", WebkitTapHighlightColor: "transparent", transition: pr ? "none" : "background .35s cubic-bezier(.4,0,.2,1), color .2s", touchAction: "manipulation" }}
             >
               {label(k)}
             </button>
