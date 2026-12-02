@@ -3,6 +3,7 @@ import { isPhoneViewport } from "~/utils/phone";
 import { apps, wallpapers } from "~/configs";
 import { minMarginY, isFullScreen } from "~/utils";
 import { session } from "~/stores/session";
+import { initGlassLens } from "~/utils/glassLens";
 import { phoneZoom } from "~/utils/phoneZoom";
 import PhoneHome from "~/components/PhoneHome";
 import type { MacActions } from "~/types";
@@ -47,6 +48,7 @@ export default function Desktop(props: MacActions) {
 
   const { winWidth } = useWindowSize();
   const isPhone = isPhoneViewport();
+  React.useEffect(() => { if (isPhone) initGlassLens(); }, [isPhone]);
   const anyMax = apps.some((a) => state.maxApps[a.id] && state.showApps[a.id] && !state.minApps[a.id]);
   // iPhone-style home gesture: tap the home indicator to send every window down
   const goHome = (): void => {

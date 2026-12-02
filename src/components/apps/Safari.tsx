@@ -399,8 +399,8 @@ const Safari = ({ width }: SafariProps) => {
             <NoInternetPage />
           )}
         </div>
-        <div className="absolute inset-x-0 bottom-0 pb-7 pt-2 backdrop-blur-xl" style={{ background: dark ? "rgba(28,28,30,.82)" : "rgba(249,249,249,.82)", borderTop: `0.5px solid ${dark ? "rgba(84,84,88,.6)" : "rgba(60,60,67,.18)"}` }}>
-          <div className="mx-3 h-11 rounded-[14px] flex items-center px-3 gap-2" style={{ background: dark ? "rgba(118,118,128,.24)" : "rgba(118,118,128,.12)" }}>
+        <div className="absolute inset-x-0 bottom-0 pb-7 pt-2">
+          <div className={`g26 g26-s ${dark ? "g26-dark" : "g26-light"} mx-4 h-12 rounded-full flex items-center px-4 gap-2`}>
             <input
               type="text"
               value={state.currentURL}

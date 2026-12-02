@@ -41,7 +41,7 @@ export default function CvView() {
           <img src={PNG} alt="Karim Selim CV" draggable={false} className="w-full block rounded-[3px]" style={{ boxShadow: "0 2px 14px rgba(0,0,0,.25)", background: "#fff" }} />
         </div>
       </div>
-      <div className="absolute inset-x-0 bottom-0 pt-2 pb-8 px-10 flex items-center justify-between backdrop-blur-xl" style={{ background: bar, borderTop: `0.5px solid ${sep}`, color: blue }}>
+      <div className={`g26 g26-s ${dark ? "g26-dark" : "g26-light"} absolute bottom-7 inset-x-6 h-14 rounded-full px-6 flex items-center justify-between`} style={{ color: blue }}>
         <button aria-label="Share" onClick={share} className="size-10 flex items-center justify-center active:opacity-50">
           <svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 14V2M6 6l4-4 4 4M5 10H3v12h14V10h-2" /></svg>
         </button>
