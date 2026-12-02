@@ -9,9 +9,50 @@ const pack = (name: string, alt: string) => () => (
 );
 
 export const SettingsIcon = pack("settings", "Settings");
-export const CalendarIcon = pack("calendar", "Calendar");
+// Pack art + cover plate + live date, matching the baked text positions (measured on the 264px export).
+export const CalendarIcon = () => {
+  const d = new Date();
+  const wd = d.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
+  const day = d.getDate();
+  const font = "-apple-system,Helvetica,Arial,sans-serif";
+  return (
+    <span style={{ position: "relative", display: "block", width: "100%", height: "100%" }}>
+      <img src="/img/ios26/calendar.png" alt="Calendar" style={box} draggable={false} />
+      <span style={{ position: "absolute", left: "30%", right: "30%", top: "13%", bottom: "15%", background: "linear-gradient(#ffffff 0%, #fcfcfc 35%, #f4f4f4 100%)" }} />
+      <span style={{ position: "absolute", top: "14.5%", left: 0, right: 0, height: "14%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "8px", fontWeight: 600, letterSpacing: ".05em", color: "#ff3b30", fontFamily: font }}>{wd}</span>
+      <span style={{ position: "absolute", top: "36%", left: 0, right: 0, height: "47%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "25px", fontWeight: 300, color: "#1c1c1e", fontFamily: font }}>{day}</span>
+    </span>
+  );
+};
 export const NotesIcon = pack("notes", "Notes");
-export const ClockIcon = pack("clock", "Clock");
+// Pack art + face plate erasing the baked hands, then live ticks, numerals and hands.
+export const ClockIcon = () => {
+  const d = new Date();
+  const h = ((d.getHours() % 12) + d.getMinutes() / 60) * 30;
+  const m = d.getMinutes() * 6;
+  const s = d.getSeconds() * 6;
+  const num = { textAnchor: "middle" as const, fontSize: "11", fontWeight: 500, fill: "#3a3a3c", fontFamily: "-apple-system,Helvetica,Arial,sans-serif" };
+  return (
+    <span style={{ position: "relative", display: "block", width: "100%", height: "100%" }}>
+      <img src="/img/ios26/clock.png" alt="Clock" style={box} draggable={false} />
+      <span style={{ position: "absolute", inset: "3.5%", borderRadius: "50%", background: "#f0f0f0", boxShadow: "0 0 3px 1px #f0f0f0" }} />
+      <svg viewBox="0 0 60 60" style={{ ...box, position: "absolute", inset: 0 }}>
+        {Array.from({ length: 60 }).map((_, i) => {
+          const card = i % 15 === 0;
+          return <line key={i} x1="30" y1={card ? 1.8 : 2.6} x2="30" y2={card ? 6.2 : 5.6} stroke={card ? "#3a3a3c" : "#c7c7cc"} strokeWidth={card ? 2 : 1} transform={`rotate(${i * 6} 30 30)`} />;
+        })}
+        <text x="30" y="17" {...num}>12</text>
+        <text x="49.5" y="33.5" {...num}>3</text>
+        <text x="10.5" y="33.5" {...num}>9</text>
+        <line x1="30" y1="31.5" x2="30" y2="19.5" stroke="#1c1c1e" strokeWidth="3.4" strokeLinecap="round" transform={`rotate(${h} 30 30)`} />
+        <line x1="30" y1="31.5" x2="30" y2="13.5" stroke="#1c1c1e" strokeWidth="2.6" strokeLinecap="round" transform={`rotate(${m} 30 30)`} />
+        <line x1="30" y1="33.5" x2="30" y2="11.5" stroke="#ff9500" strokeWidth="1.2" strokeLinecap="round" transform={`rotate(${s} 30 30)`} />
+        <circle cx="30" cy="30" r="2" fill="#1c1c1e" />
+        <circle cx="30" cy="30" r="1" fill="#ff9500" />
+      </svg>
+    </span>
+  );
+};
 export const SafariIcon = pack("safari", "Safari");
 export const FilesIcon = pack("files", "Files");
 export const MailIcon = pack("mail", "Mail");
