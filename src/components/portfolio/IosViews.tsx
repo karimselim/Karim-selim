@@ -1,4 +1,6 @@
 import { profile, experience, skillGroups } from "~/data/content";
+import websites from "~/configs/websites";
+const LINKEDIN = (websites.freq.sites.find((x) => x.id === "linkedin") as { link: string }).link;
 import { Frame, GlassBar, GlassBtn } from "./IosGlass";
 
 const Row = ({ k, v, icon }: { k: string; v: string; icon: string }) => (
@@ -23,14 +25,14 @@ export const SettingsView = () => {
   <Frame bg={dark ? "#000" : "#f2f2f7"} light={!dark}>
     <div className="px-5 pb-3 ios-large-title">Settings</div>
     <div className="px-4 space-y-5">
-      <div className={`${cardCls} p-4 flex items-center gap-4`}>
+      <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className={`${cardCls} p-4 flex items-center gap-4 active:opacity-70 transition-opacity`} style={{ color: "inherit", textDecoration: "none", display: "flex", WebkitTapHighlightColor: "transparent" }}>
         <img src="img/ui/avatar.jpg" alt="" className="size-[64px] rounded-full object-cover" />
         <div>
           <div className="text-[21px] font-semibold leading-tight">{profile.name}</div>
           <div className="text-zinc-500 text-[14px]">{profile.title}</div>
           <div className="text-zinc-400 text-[13px]">{profile.location}</div>
         </div>
-      </div>
+      </a>
       <div className={`${cardCls} divide-y ${dark ? "divide-zinc-600/50" : "divide-zinc-200/80"}`}>
         <Row k="Bugs reported" v="300+" icon="linear-gradient(#ff6a5e,#ff3b30)" />
         <Row k="Test cases" v="393" icon="linear-gradient(#5fd0ff,#0a84ff)" />
