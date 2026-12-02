@@ -1,0 +1,31 @@
+@import "./font.css";
+@import "./layout.css";
+@import "./component.css";
+@import "./bear.css";
+@import "./typora.css";
+@import "./ios26.css";
+
+@keyframes sheetIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sheetOut { from { transform: translateY(0); } to { transform: translateY(100%); } }
+
+.terminal input { font-size: 16px; }
+@media (min-width: 768px) { .terminal input { font-size: inherit; } }
+.ios-wall {
+  background: url("/img/ios/wallpaper.jpg") center/cover no-repeat, #0b1220;
+}
+
+@keyframes lockshake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes faceidpulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+@keyframes appIn { from { transform: scale(0.15); opacity: 0; border-radius: 28px; } to { transform: scale(1); opacity: 1; border-radius: 0; } }
+@keyframes appOut { from { transform: scale(1); opacity: 1; } to { transform: scale(0.15); opacity: 0; border-radius: 28px; } }
+
+html, body { overscroll-behavior: none; }
+@supports (height: 100dvh) { html, body, #root { height: 100dvh; } }
+body { touch-action: manipulation; }
+/* keep iOS Safari from zooming the page when an input is focused (needs >=16px) */
+@media (max-width: 767px) {
+  input, textarea, select { font-size: 16px !important; }
+}
+@keyframes iosHomeIn { from { transform: scale(1.12); } to { transform: scale(1); } }
+.ios-home-in { animation: iosHomeIn .55s cubic-bezier(.32,.72,.35,1); }

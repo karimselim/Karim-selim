@@ -1,0 +1,181 @@
+.typora .milkdown {
+  @apply max-w-4xl my-0 mx-auto p-7.5 pb-25;
+}
+
+.typora .milkdown .editor {
+  @apply outline-none;
+}
+
+/* headings */
+
+.typora h1,
+.typora h2,
+.typora h3,
+.typora h4,
+.typora h5,
+.typora h6 {
+  @apply my-4 font-bold;
+}
+
+.typora h1 {
+  @apply text-4xl;
+}
+
+.typora h2 {
+  @apply text-3xl;
+}
+
+.typora h3 {
+  @apply text-2xl;
+}
+
+.typora h4 {
+  @apply text-xl;
+}
+
+.typora h5 {
+  @apply text-base;
+}
+
+.typora h6 {
+  @apply text-base text-[#777];
+}
+
+/* basic */
+
+.typora a {
+  @apply text-[#4183C4] dark:text-blue-400;
+}
+
+.typora p,
+.typora ul,
+.typora ol,
+.typora dl,
+.typora table {
+  @apply my-3 mx-0;
+}
+
+/* listings */
+
+.typora li > ol,
+.typora li > ul {
+  @apply m-0;
+}
+
+.typora ul,
+.typora ol {
+  @apply pl-7.5;
+}
+
+.typora ul:first-child,
+.typora ol:first-child {
+  @apply mt-0;
+}
+
+.typora ul:last-child,
+.typora ol:last-child {
+  @apply mb-0;
+}
+
+.typora ul {
+  @apply list-disc;
+}
+
+.typora ol {
+  @apply list-decimal;
+}
+
+/* tables */
+
+.typora .tableWrapper {
+  @apply overflow-x-auto;
+}
+
+.typora table tr {
+  margin: 0;
+  padding: 0;
+}
+
+.typora table tr:nth-child(2n + 1) {
+  @apply bg-neutral-200/80 dark:bg-gray-700/70;
+}
+
+.typora table th,
+.typora table td {
+  @apply border border-c-300 m-0 py-1.5 px3.5;
+}
+
+.typora table th {
+  @apply font-bold;
+}
+
+.typora table th:first-child,
+.typora table td:first-child {
+  @apply mt-0;
+}
+
+.typora table th:last-child,
+.typora table td:last-child {
+  @apply mb-0;
+}
+
+/* code */
+
+.typora :not(pre) > code,
+.typora pre {
+  @apply bg-neutral-200/80 dark:bg-gray-700/70 border border-c-300 rounded text-sm;
+}
+
+.typora :not(pre) > code {
+  @apply px-1;
+}
+
+.typora pre {
+  @apply p-3;
+}
+
+/* ---- polish (Typora "GitHub"-like theme) ---- */
+.typora {
+  font-family: "Open Sans", "Clear Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  line-height: 1.7;
+  color: #333;
+}
+.typora .milkdown { @apply max-w-3xl; padding: 34px 44px 100px; }
+.typora h1 { font-size: 2.4rem; line-height: 1.25; padding-bottom: .3em; border-bottom: 1px solid #eaecef; margin-top: .4em; }
+.typora h2 { font-size: 1.7rem; line-height: 1.3; padding-bottom: .25em; border-bottom: 1px solid #eaecef; margin-top: 1.4em; }
+.typora h3 { font-size: 1.25rem; margin-top: 1.4em; margin-bottom: .2em; color: #24292e; }
+.typora h3 + p { margin-top: 0; }
+.typora p em { color: #6a737d; }
+.typora strong { font-weight: 700; color: #1f2328; }
+.typora hr { border: 0; border-top: 2px solid #e5e7eb; margin: 1.6em 0; }
+.typora blockquote {
+  margin: .6em 0 1.1em; padding: 0 1em; color: #6a737d;
+  border-left: 4px solid #dfe2e5;
+}
+.typora blockquote p { margin: .2em 0; font-size: 1.05rem; }
+.typora li { margin: .25em 0; }
+.typora li::marker { color: #9aa0a6; }
+.typora :not(pre) > code {
+  font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: .85em;
+  background: rgba(27,31,35,.06); border: 1px solid #e1e4e8; border-radius: 4px; padding: .1em .4em; margin-right: .15em;
+}
+.typora a { color: #4183c4; }
+
+/* dark mode: keep the GitHub-like theme readable */
+html.dark .typora { color: #d1d5db; }
+html.dark .typora h1,
+html.dark .typora h2,
+html.dark .typora h3,
+html.dark .typora h4,
+html.dark .typora h5,
+html.dark .typora h6 { color: #f3f4f6; }
+html.dark .typora h1,
+html.dark .typora h2 { border-bottom-color: #374151; }
+html.dark .typora strong { color: #f9fafb; }
+html.dark .typora p em,
+html.dark .typora blockquote { color: #9ca3af; }
+html.dark .typora blockquote { border-left-color: #4b5563; }
+html.dark .typora hr { border-top-color: #374151; }
+html.dark .typora li::marker { color: #6b7280; }
+html.dark .typora a { color: #60a5fa; }
+html.dark .typora :not(pre) > code { background: rgba(255,255,255,.08); border-color: #4b5563; color: #e5e7eb; }
