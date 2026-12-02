@@ -162,6 +162,16 @@ const Window = (props: WindowProps) => {
   const height = props.max ? winHeight : state.height;
   const disableMax = props.aspectRatio !== undefined;
 
+  // open/close animation lives on an inner wrapper so it never disturbs the window's position
+  const [animateOpen] = useState(() => !session.live[props.id]);
+  const [closing, setClosing] = useState(false);
+  useEffect(() => { session.live[props.id] = true; }, []);
+  const requestClose = (id: string) => {
+    if (closing) return;
+    setClosing(true);
+    setTimeout(() => { delete session.live[props.id]; props.close(id); }, 200);
+  };
+
   const children = React.cloneElement(props.children as React.ReactElement, {
     width: width
   });
@@ -215,9 +225,10 @@ const Window = (props: WindowProps) => {
       lockAspectRatioExtraHeight={props.aspectRatio ? appBarHeight : undefined}
       style={{ zIndex: props.z, top: 0, left: 0 }}
       onMouseDown={() => props.focus(props.id)}
-      className={`overflow-hidden ${round} ${border} shadow-lg shadow-black/30 win-open ${minimized} ${anim ? "win-anim" : ""}`}
+      className={`${minimized} ${anim ? "win-anim" : ""}`}
       id={`window-${props.id}`}
     >
+      <div className={`size-full overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${closing ? "win-close" : animateOpen ? "win-open" : ""}`}>
       <div
         className="window-bar relative h-6 text-center bg-c-200"
         onDoubleClick={() => !disableMax && props.setMax(props.id)}
@@ -228,11 +239,12 @@ const Window = (props: WindowProps) => {
           aspectRatio={props.aspectRatio}
           setMax={props.setMax}
           setMin={props.setMin}
-          close={props.close}
+          close={requestClose}
         />
         <span className="font-semibold text-c-700">{props.title}</span>
       </div>
       <div className="innner-window w-full overflow-y-hidden">{children}</div>
+      </div>
     </Rnd>
   );
 };
