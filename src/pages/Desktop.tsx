@@ -86,12 +86,14 @@ export default function Desktop(props: MacActions) {
   const isBg = (e: React.MouseEvent) =>
     e.target === e.currentTarget || (e.target as HTMLElement).classList.contains("window-bound");
   const toggleAll = () => {
-    if (bgMinned.current.length === 0) {
-      const ids = apps
-        .filter((a) => a.desktop && state.showApps[a.id] && !state.minApps[a.id])
-        .map((a) => a.id);
-      ids.forEach((id) => minimizeApp(id));
-      bgMinned.current = ids;
+    const upNow = apps
+      .filter((a) => a.desktop && state.showApps[a.id] && !state.minApps[a.id])
+      .map((a) => a.id);
+    if (upNow.length > 0) {
+      // windows are up: a background click sends everything down, even if some
+      // windows were already minimized by hand
+      upNow.forEach((id) => minimizeApp(id));
+      bgMinned.current = [...new Set([...bgMinned.current, ...upNow])];
     } else {
       const ids = bgMinned.current.filter((id) => state.showApps[id] && state.minApps[id]);
       bgMinned.current = [];
