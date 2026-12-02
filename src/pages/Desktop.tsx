@@ -39,6 +39,14 @@ export default function Desktop(props: MacActions) {
   const hadSession = useRef(!!session.desktop);
   useEffect(() => { session.desktop = state; }, [state]);
 
+  // any component can ask the desktop to open an app (used by the link router)
+  useEffect(() => {
+    const on = (e: Event) => openApp((e as CustomEvent<string>).detail);
+    window.addEventListener("open-app", on);
+    return () => window.removeEventListener("open-app", on);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const [spotlightBtnRef, setSpotlightBtnRef] =
     useState<React.RefObject<HTMLDivElement> | null>(null);
 

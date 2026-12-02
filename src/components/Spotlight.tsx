@@ -123,8 +123,11 @@ export default function Spotlight({
       else openApp(id);
       toggleSpotlight();
     } else {
-      window.open(curDetails.link);
+      // external-link apps (GitHub, LinkedIn): stay inside the desktop Safari app
+      session.pendingSafari = curDetails.link;
+      window.dispatchEvent(new CustomEvent("safari-go", { detail: curDetails.link }));
       toggleSpotlight();
+      openApp("safari");
     }
   };
 

@@ -1,5 +1,6 @@
 import React from "react";
 import useRaf from "@rooks/use-raf";
+import { openInSafari } from "~/utils/linkRouter";
 import {
   motion,
   useMotionValue,
@@ -107,7 +108,7 @@ export default function DockItem({
         {title}
       </p>
       {link ? (
-        <a href={link} target="_blank" rel="noreferrer">
+        <a href={link} data-route="safari" onClick={(e) => { e.preventDefault(); openInSafari(link as string); }}>
           <motion.img
             ref={imgRef}
             src={img}

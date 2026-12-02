@@ -1,6 +1,7 @@
 import { user } from "~/configs";
 import * as I from "~/components/portfolio/IosIcons";
 import IosLockScreen from "~/components/portfolio/IosLockScreen";
+import { FRAME_BLOCKED } from "~/utils/linkRouter";
 import * as V from "~/components/portfolio/IosViews";
 import { CasesView, CVView, ContactView } from "~/components/portfolio/Views";
 import { profile } from "~/data/content";
@@ -46,6 +47,12 @@ const chips = ["help", "ls", "cd about", "cat bio.txt", "cd ..", "clear"];
 
 export default function Mobile() {
   const [locked, setLocked] = useState(true);
+  const [webUrl, setWebUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => setWebUrl((e as CustomEvent<string>).detail);
+    window.addEventListener("phone-web", on);
+    return () => window.removeEventListener("phone-web", on);
+  }, []);
   useEffect(() => {
     document.body.classList.toggle("ios-locked", locked);
     if (!locked) window.dispatchEvent(new Event("ios-unlock"));
@@ -60,7 +67,7 @@ export default function Mobile() {
   const byId = (id: string) => M.find((a) => a.id === id)!;
   const launch = (id: string, el: HTMLElement) => {
     const a = byId(id);
-    if (a.link) return void window.open(a.link, "_blank", "noreferrer");
+    if (a.link) return setWebUrl(a.link);
     const r = el.getBoundingClientRect();
     setOrigin(`${r.x + r.width / 2}px ${r.y + r.height / 2}px`);
     setOpen(id);
@@ -137,6 +144,32 @@ export default function Mobile() {
       <div className="absolute inset-x-3 rounded-[32px] backdrop-blur-2xl bg-white/30 border border-white/30 px-3 py-3.5 flex justify-around" style={{ bottom: "calc(env(safe-area-inset-bottom) + 14px)" }}>
         {dockIds.map((id) => <Icon key={id} id={id} label={false} />)}
       </div>
+
+      {webUrl && (
+        <div className="absolute inset-0 flex flex-col z-[60] overflow-hidden bg-zinc-900" style={{ animation: "appIn .24s ease-out forwards" }}>
+          <div className="shrink-0 border-b bg-zinc-900 text-white border-zinc-800">
+            <StatusBar light />
+            <div className="h-10 flex items-center justify-between px-4">
+              <button className="text-sky-400 text-base w-16 text-left" onClick={() => setWebUrl(null)}>‹ Back</button>
+              <span className="font-semibold text-sm truncate px-2">{webUrl.replace(/^https?:\/\//, "").split("/")[0]}</span>
+              <span className="w-16" />
+            </div>
+          </div>
+          {FRAME_BLOCKED.test(webUrl) ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-center px-8 text-white">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="text-zinc-500 mb-4"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+              <div className="text-lg font-semibold">This site can't open inside the app</div>
+              <div className="mt-2 text-sm text-zinc-400">{webUrl.replace(/^https?:\/\//, "").split("/")[0]} doesn't allow itself to be shown in a frame.</div>
+              <button className="mt-5 px-5 py-2 rounded-full bg-sky-500 text-white text-sm font-medium active:bg-sky-600" onClick={() => window.open(webUrl, "_blank", "noopener")}>Open in new tab</button>
+            </div>
+          ) : (
+            <iframe src={webUrl} title="web" className="flex-1 w-full bg-white" />
+          )}
+          <button className="shrink-0 flex items-center justify-center bg-zinc-900" style={{ height: "calc(env(safe-area-inset-bottom) + 22px)" }} onClick={() => setWebUrl(null)} aria-label="Go home">
+            <span className="w-32 h-1.5 rounded-full bg-white/80" />
+          </button>
+        </div>
+      )}
 
       {locked && <IosLockScreen onUnlock={() => setLocked(false)} />}
 

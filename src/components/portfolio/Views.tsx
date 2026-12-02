@@ -1,4 +1,5 @@
 import { projects, experience, skillGroups, profile } from "~/data/content";
+import { openPhoneWeb } from "~/utils/linkRouter";
 
 const sev: Record<string, string> = {
   Critical: "bg-red-600",
@@ -42,7 +43,7 @@ export const AboutView = () => (
       ))}
     </div>
     <p className="text-sm text-zinc-500">
-      Tip: open Case studies, or type <code className="text-green-400">help</code> in Terminal.
+      Tip: open Safari for the case studies, or Files for the CV.
     </p>
   </Wrap>
 );
@@ -86,7 +87,7 @@ export const CasesView = () => (
           {p.links.length > 0 && (
             <div className="flex flex-wrap gap-3">
               {p.links.map((l) => (
-                <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="text-sky-400 underline">{l.label}</a>
+                <a key={l.href} href={l.href} data-route="phone" onClick={(e) => { e.preventDefault(); openPhoneWeb(l.href); }} className="text-sky-400 underline">{l.label}</a>
               ))}
             </div>
           )}
@@ -131,7 +132,7 @@ export const ContactView = () => (
       ["LinkedIn", "linkedin.com/in/karim-selim-qa", profile.links.linkedin],
       ["GitHub", "github.com/karimselim", profile.links.github]
     ].map(([l, v, h]) => (
-      <a key={l} href={h} target="_blank" rel="noreferrer" className="block rounded-xl bg-zinc-800 p-4 active:bg-zinc-700">
+      <a key={l} href={h} data-route="phone" onClick={(e) => { if (!h.startsWith("mailto:")) { e.preventDefault(); openPhoneWeb(h); } }} className="block rounded-xl bg-zinc-800 p-4 active:bg-zinc-700">
         <div className="text-xs text-zinc-400">{l}</div>
         <div className="text-sky-400">{v}</div>
       </a>

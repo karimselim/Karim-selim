@@ -7,6 +7,7 @@ import rehypeExternalLinks from "rehype-external-links";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { dracula, prism } from "react-syntax-highlighter/dist/esm/styles/prism";
 import bear from "~/configs/bear";
+import { openInSafari } from "~/utils/linkRouter";
 import { sevCls } from "~/utils/sev";
 import { session } from "~/stores/session";
 import type { BearMdData } from "~/types";
@@ -147,6 +148,21 @@ const fixImageURL = (text: string, contentURL: string): string => {
 const txt = (n: any): string =>
   typeof n === "string" ? n : Array.isArray(n) ? n.map(txt).join("") : n?.props?.children ? txt(n.props.children) : "";
 
+
+const A = ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+  <a
+    href={href}
+    data-route="safari"
+    onClick={(e) => {
+      e.preventDefault();
+      if (href) openInSafari(href);
+    }}
+    {...props}
+  >
+    {children}
+  </a>
+);
+
 const Ul = ({ children }: any) => {
   const lis = React.Children.toArray(children).filter((c: any) => React.isValidElement(c)) as any[];
   const firstOf = (li: any) => React.Children.toArray(li.props.children).filter((c: any) => !(typeof c === "string" && c.trim() === ""))[0] as any;
@@ -252,7 +268,7 @@ const Content = ({ contentID, contentURL }: ContentProps) => {
           rehypeKatex,
           [rehypeExternalLinks, { target: "_blank", rel: "noopener noreferrer" }]
         ]}
-        components={{ ...Highlighter(dark as boolean), ul: Ul, p: P }}
+        components={{ ...Highlighter(dark as boolean), ul: Ul, p: P, a: A }}
       >
         {storeMd[contentID]}
       </ReactMarkdown>

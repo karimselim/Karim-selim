@@ -4,6 +4,7 @@ import { checkURL } from "~/utils";
 import type { SiteSectionData, SiteData } from "~/types";
 import { projects } from "~/data/content";
 import { session } from "~/stores/session";
+import { FRAME_BLOCKED } from "~/utils/linkRouter";
 
 const sevStyle: Record<string, string> = {
   Critical: "bg-red-100 text-red-700",
@@ -18,7 +19,7 @@ const heroGrad: Record<string, string> = {
   "coffee-nation": "linear-gradient(135deg,#78350f,#d97706)"
 };
 
-const CasePage = ({ slug }: { slug: string }) => {
+const CasePage = ({ slug, setGoURL }: { slug: string; setGoURL: (url: string) => void }) => {
   const p = projects.find((x) => x.slug === slug);
   if (!p) return <div className="w-full safari-content flex-center bg-white text-zinc-500">Page not found</div>;
   const font = { fontFamily: "-apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" };
@@ -88,7 +89,7 @@ const CasePage = ({ slug }: { slug: string }) => {
         {p.links.length > 0 && (
           <section className="flex flex-wrap gap-3 pb-6">
             {p.links.map((l) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="px-4 py-2 rounded-full bg-blue-600 text-white text-sm font-medium">{l.label}</a>
+              <a key={l.href} href={l.href} data-route="safari" onClick={(e) => { e.preventDefault(); setGoURL(l.href); }} className="px-4 py-2 rounded-full bg-blue-600 text-white text-sm font-medium">{l.label}</a>
             ))}
           </section>
         )}
@@ -97,7 +98,7 @@ const CasePage = ({ slug }: { slug: string }) => {
   );
 };
 
-const SearchPage = ({ q }: { q: string }) => {
+const SearchPage = ({ q, setGoURL }: { q: string; setGoURL: (url: string) => void }) => {
   const [items, setItems] = useState<{ title: string; snippet: string; url: string }[] | null>(null);
   useEffect(() => {
     setItems(null);
@@ -122,12 +123,12 @@ const SearchPage = ({ q }: { q: string }) => {
         {items && items.length === 0 && <div className="text-zinc-500">No results.</div>}
         {items?.map((it) => (
           <div key={it.url} className="mb-5">
-            <a href={it.url} target="_blank" rel="noreferrer" className="text-blue-700 text-lg" style={{ cursor: "default" }}>{it.title}</a>
+            <a href={it.url} data-route="safari" onClick={(e) => { e.preventDefault(); setGoURL(it.url); }} className="text-blue-700 text-lg" style={{ cursor: "default" }}>{it.title}</a>
             <div className="text-xs text-green-700">{it.url}</div>
             <div className="text-sm text-zinc-700">{it.snippet}</div>
           </div>
         ))}
-        <a href={`https://www.google.com/search?q=${encodeURIComponent(q)}`} target="_blank" rel="noreferrer" className="text-sm text-blue-700">Search Google for "{q}"</a>
+        <a href={`https://www.google.com/search?q=${encodeURIComponent(q)}`} data-route="safari" onClick={(e) => { e.preventDefault(); setGoURL(`https://www.google.com/search?q=${encodeURIComponent(q)}`); }} className="text-sm text-blue-700">Search Google for "{q}"</a>
       </div>
     </div>
   );
@@ -171,16 +172,12 @@ const NavSection = ({ width, section, setGoURL }: NavSectionProps) => {
                   className="size-full object-contain"
                   style={{ filter: "drop-shadow(0 3px 4px rgba(0,0,0,.3))" }}
                   draggable={false}
-                  onClick={
-                    site.inner ? () => setGoURL(site.link) : () => window.open(site.link)
-                  }
+                  onClick={() => setGoURL(site.link)}
                 />
               ) : (
                 <div
                   className="size-full flex-center cursor-default text-black"
-                  onClick={
-                    site.inner ? () => setGoURL(site.link) : () => window.open(site.link)
-                  }
+                  onClick={() => setGoURL(site.link)}
                 >
                   <span text-lg className="text-center leading-tight px-1 break-words">{site.title}</span>
                 </div>
@@ -293,9 +290,8 @@ const Safari = ({ width }: SafariProps) => {
       return;
     }
 
-    const blocked = /^https?:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|youtube\.com|youtu\.be|github\.com|linkedin\.com|facebook\.com|instagram\.com|twitter\.com|x\.com|reddit\.com|amazon\.com|bing\.com)(\/|$|\?|#)/i;
-    if (url !== "" && blocked.test(url)) {
-      window.open(url, "_blank", "noopener");
+    if (url !== "" && FRAME_BLOCKED.test(url)) {
+      // stay inside the site: show the preview card, never auto-open a tab
       setState({ goURL: "blocked://" + url, currentURL: url });
       return;
     }
@@ -419,14 +415,14 @@ const Safari = ({ width }: SafariProps) => {
           <div className="w-full safari-content flex-center bg-white text-black">
             <div className="text-center max-w-sm px-6">
               <div className="text-xl font-semibold">This site can't open inside the browser</div>
-              <div className="mt-2 text-sm text-zinc-500">{state.goURL.slice(10).replace(/^https?:\/\//, "").split("/")[0]} doesn't allow itself to be shown in a frame. It was opened in a separate window.</div>
-              <button className="mt-4 px-4 py-1.5 rounded-md bg-blue-600 text-white text-sm" onClick={() => window.open(state.goURL.slice(10), "_blank", "noopener")}>Open in your browser</button>
+              <div className="mt-2 text-sm text-zinc-500">{state.goURL.slice(10).replace(/^https?:\/\//, "").split("/")[0]} doesn't allow itself to be shown in a frame.</div>
+              <button className="mt-4 px-4 py-1.5 rounded-md bg-blue-600 text-white text-sm" onClick={() => window.open(state.goURL.slice(10), "_blank", "noopener")}>Open in new tab</button>
             </div>
           </div>
         ) : state.goURL.startsWith("search://") ? (
-          <SearchPage q={state.goURL.slice(9)} />
+          <SearchPage q={state.goURL.slice(9)} setGoURL={setGoURL} />
         ) : state.goURL.startsWith("karim://") ? (
-          <CasePage slug={state.goURL.split("/").pop() as string} />
+          <CasePage slug={state.goURL.split("/").pop() as string} setGoURL={setGoURL} />
         ) : (
           <div className="relative w-full safari-content">
             <iframe

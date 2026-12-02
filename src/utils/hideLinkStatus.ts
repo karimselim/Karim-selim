@@ -15,6 +15,8 @@ export const hideLinkStatus = () => {
     (e) => {
       const a = (e.target as HTMLElement)?.closest?.("a[data-href]") as HTMLAnchorElement | null;
       if (!a) return;
+      // anchors routed into the in-app browser handle their own clicks
+      if (a.hasAttribute("data-route")) return;
       e.preventDefault();
       const href = a.dataset.href as string;
       if (/^mailto:|^tel:/.test(href)) window.location.href = href;
