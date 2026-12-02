@@ -172,8 +172,10 @@ const Window = (props: WindowProps) => {
     ? "opacity-0 invisible transition-opacity duration-300"
     : "";
   const border = props.max ? "" : "border border-gray-500/30";
+  // on phones a maximized window sits below the menu bar (which stays visible) instead of under it
+  const mobMax = props.max && winWidth < 768;
   const width = props.max ? winWidth : state.width;
-  const height = props.max ? winHeight : state.height;
+  const height = mobMax ? winHeight - minMarginY : props.max ? winHeight : state.height;
   const disableMax = props.aspectRatio !== undefined;
 
   // open/close animation lives on an inner wrapper so it never disturbs the window's position
@@ -214,7 +216,9 @@ const Window = (props: WindowProps) => {
                 state.x
               )
             ),
-        y: props.max
+        y: mobMax
+          ? 0 // below the menu bar (boundary already shifts by minMarginY)
+          : props.max
           ? -minMarginY // because of boundary
           : Math.max(
               minGapY, // title bar always below the menu bar

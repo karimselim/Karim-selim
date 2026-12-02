@@ -65,7 +65,7 @@ export default function Desktop(props: MacActions) {
       };
       maxApps = {
         ...maxApps,
-        [app.id]: false
+        [app.id]: window.innerWidth < 768 ? !!app.show : false
       };
       minApps = {
         ...minApps,
@@ -164,7 +164,8 @@ export default function Desktop(props: MacActions) {
     setState((prev) => ({
       ...prev,
       maxApps: { ...prev.maxApps, [id]: target === undefined ? !prev.maxApps[id] : target },
-      hideDockAndTopbar: target === undefined ? !prev.maxApps[id] : target
+      // on phones the dock and top bar stay reachable over a maximized window, like iPadOS
+      hideDockAndTopbar: window.innerWidth >= 768 && (target === undefined ? !prev.maxApps[id] : target)
     }));
   };
 
@@ -211,6 +212,8 @@ export default function Desktop(props: MacActions) {
   };
 
   const openApp = (id: string): void => {
+    // on phone-sized screens every app opens maximized, like an iOS app
+    if (window.innerWidth < 768 && !state.maxApps[id]) setAppMax(id, true);
     // get the title of the currently opened app
     const currentApp = apps.find((app) => {
       return app.id === id;
