@@ -234,8 +234,9 @@ export default function Desktop(props: MacActions) {
 
     if (isPhoneViewport()) {
       // iPhone-style exit: the app falls back into its icon, the home screen settles back in
-      setAppMin(id, true);
+      // start the animation first, then flip state a frame later so the render does not delay its first frame
       phoneZoom(id, title, "close");
+      requestAnimationFrame(() => setAppMin(id, true));
       return;
     }
 
