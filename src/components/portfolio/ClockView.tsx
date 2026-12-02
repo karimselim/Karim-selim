@@ -284,17 +284,17 @@ export default function ClockView() {
       {cur === "stopwatch" && <Stopwatch />}
       {cur === "timers" && <Timers />}
       <div className="absolute inset-x-0 flex justify-center z-10" style={{ bottom: BAR_BOTTOM }}>
-        <GlassTabs
+        <div style={{ width: "100%" }}><GlassTabs
           value={cur}
           onChange={setCur}
           accent="#ff9f0a"
           items={([
-            { id: "world", label: "World Clock" },
+            { id: "world", label: "World" },
             { id: "alarms", label: "Alarms" },
             { id: "stopwatch", label: "Stopwatch" },
             { id: "timers", label: "Timers" }
           ] as { id: Tab; label: string }[]).map((it) => ({ ...it, icon: <TabIcon id={it.id} active={cur === it.id} /> }))}
-        />
+        /></div>
       </div>
     </div>
   );
