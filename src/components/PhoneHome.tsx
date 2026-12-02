@@ -1,14 +1,92 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { apps } from "~/configs";
+import type { AppsData } from "~/types";
 
 // Phone home screen: app icons spread over the wallpaper in a grid, like iOS.
+// Two pages, swipe sideways to flip between them, page dots at the bottom.
 // Replaces the macOS dock on phones.
+const SLOT = { width: 60, height: 60, borderRadius: 14, overflow: "hidden" } as const;
+
+const Icon = ({ a }: { a: AppsData }) =>
+  a.iconComp ? (
+    <span style={{ ...SLOT, display: "block" }}><a.iconComp /></span>
+  ) : (
+    <img src={a.imgPhone ?? a.img} width={60} height={60} alt="" draggable={false} style={SLOT} />
+  );
+
+const Page = ({ list, open, moved }: { list: AppsData[]; open: (id: string) => void; moved: React.MutableRefObject<boolean> }) => (
+  <div className="grid grid-cols-4 gap-y-6 px-4" style={{ width: "50%", alignContent: "start", paddingTop: "calc(env(safe-area-inset-top) + 48px)" }}>
+    {list.map((a) => (
+      <button
+        key={a.id}
+        aria-label={a.title}
+        className="flex flex-col items-center gap-1.5 bg-transparent border-0 p-0"
+        style={{ WebkitTapHighlightColor: "transparent" }}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (moved.current) return;
+          if (a.link) window.open(a.link, "_blank", "noopener");
+          else open(a.id);
+        }}
+      >
+        <Icon a={a} />
+        <span className="text-[11px] text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,.6)" }}>{a.title}</span>
+      </button>
+    ))}
+  </div>
+);
+
 const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boolean }) => {
-  const list = apps.filter((a) => a.id !== "launchpad" && a.id !== "vscode" && a.id !== "terminal" && !a.laptopOnly);
+  const all = apps.filter((a) => a.id !== "launchpad" && a.id !== "vscode" && a.id !== "terminal" && !a.laptopOnly);
+  const p1 = all.filter((a) => (a.page ?? 1) === 1);
+  const p2 = all.filter((a) => a.page === 2);
+  const [page, setPage] = useState(0);
+  const [dx, setDx] = useState<number | null>(null);
+  const st = useRef<{ x: number; y: number; dir: "" | "h" | "v" } | null>(null);
+  const moved = useRef(false);
+  const W = typeof window !== "undefined" ? window.innerWidth : 390;
+
+  const down = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    moved.current = false;
+    // keep the left-edge back swipe and the bottom exit swipe for the global gestures
+    st.current = t.clientX < 28 || t.clientY > window.innerHeight - 36 ? null : { x: t.clientX, y: t.clientY, dir: "" };
+  };
+  const move = (e: React.TouchEvent) => {
+    const s = st.current;
+    if (!s) return;
+    const t = e.touches[0];
+    const mx = t.clientX - s.x, my = t.clientY - s.y;
+    if (s.dir === "") {
+      if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+      s.dir = Math.abs(mx) > Math.abs(my) ? "h" : "v";
+    }
+    if (s.dir !== "h") return;
+    moved.current = true;
+    // rubber-band at the first and last page
+    const over = (page === 0 && mx > 0) || (page === 1 && mx < 0);
+    setDx(over ? mx * 0.25 : mx);
+  };
+  const up = () => {
+    const s = st.current;
+    st.current = null;
+    if (dx !== null && s?.dir === "h") {
+      if (dx < -W * 0.18 && page === 0) setPage(1);
+      else if (dx > W * 0.18 && page === 1) setPage(0);
+    }
+    setDx(null);
+    setTimeout(() => { moved.current = false; }, 50);
+  };
+
+  const base = -page * W + (dx ?? 0);
   return (
     <div
-      className="absolute inset-x-0 top-0 grid grid-cols-4 gap-y-6 px-4"
+      className="absolute inset-x-0 top-0 bottom-0 overflow-hidden"
       data-phone-grid
+      onTouchStart={down}
+      onTouchMove={move}
+      onTouchEnd={up}
+      onTouchCancel={up}
       style={{
         zIndex: active ? 20 : 0,
         pointerEvents: active ? "auto" : "none",
@@ -16,27 +94,21 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
         filter: active ? "blur(0px)" : "blur(6px)",
         opacity: active ? 1 : 0.4,
         transformOrigin: "50% 40%",
+        touchAction: "pan-y",
         transition: active
           ? "transform .5s cubic-bezier(.32,.72,0,1), filter .4s ease, opacity .4s ease"
-          : "transform .5s cubic-bezier(.32,.72,0,1), filter .4s ease, opacity .35s ease",
-        paddingTop: "calc(env(safe-area-inset-top) + 48px)", alignContent: "start" }}
+          : "transform .5s cubic-bezier(.32,.72,0,1), filter .4s ease, opacity .35s ease"
+      }}
     >
-      {list.map((a) => (
-        <button
-          key={a.id}
-          aria-label={a.title}
-          className="flex flex-col items-center gap-1.5 bg-transparent border-0 p-0"
-          style={{ WebkitTapHighlightColor: "transparent" }}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (a.link) window.open(a.link, "_blank", "noopener");
-            else open(a.id);
-          }}
-        >
-          <img src={a.imgPhone ?? a.img} width={60} height={60} alt="" draggable={false} style={{ width: 60, height: 60, borderRadius: 14 }} />
-          <span className="text-[11px] text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,.6)" }}>{a.title}</span>
-        </button>
-      ))}
+      <div style={{ display: "flex", width: "200%", height: "100%", transform: `translate3d(${base}px,0,0)`, transition: dx === null ? "transform .4s cubic-bezier(.32,.72,0,1)" : "none" }}>
+        <Page list={p1} open={open} moved={moved} />
+        <Page list={p2} open={open} moved={moved} />
+      </div>
+      <div className="absolute inset-x-0 flex justify-center gap-2" style={{ bottom: "calc(env(safe-area-inset-bottom) + 26px)" }}>
+        {[0, 1].map((i) => (
+          <button key={i} aria-label={`Page ${i + 1}`} onClick={() => setPage(i)} style={{ width: 8, height: 8, borderRadius: 4, background: i === page ? "#fff" : "rgba(255,255,255,.4)", transition: "background .2s", padding: 0 }} />
+        ))}
+      </div>
     </div>
   );
 };
