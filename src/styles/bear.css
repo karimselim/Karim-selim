@@ -2,6 +2,43 @@
   @apply text-red-500 dark:text-red-400;
 }
 
+.bear .markdown blockquote {
+  @apply my-5 border-l-4 border-red-500 pl-4 text-xl leading-snug font-medium text-c-800;
+}
+
+.bear {
+  container-type: inline-size;
+}
+
+@container (max-width: 700px) {
+  .bear .bear-sidebar {
+    width: 3rem;
+  }
+  .bear .bear-sidebar > div > div:first-child {
+    display: none;
+  }
+  .bear .bear-sidebar li {
+    padding-left: 0;
+    justify-content: center;
+  }
+  .bear .bear-sidebar li span:last-child {
+    display: none;
+  }
+  .bear .bear-midbar {
+    width: 11rem;
+  }
+}
+
+.bear-stats {
+  container-type: inline-size;
+}
+
+@container (max-width: 320px) {
+  .bear-stats > div {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 .bear .markdown h1,
 .bear .markdown h2,
 .bear .markdown h3,

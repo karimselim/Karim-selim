@@ -160,13 +160,23 @@ const Ul = ({ children }: any) => {
   };
   if (lis.length && lis.every((li) => /^[\d.,+]+$/.test(strongText(li) || ""))) {
     return (
-      <div className="grid gap-3 my-5" style={{ gridTemplateColumns: `repeat(${Math.min(lis.length, 3)}, minmax(0,1fr))` }}>
+      <div className="my-5 bear-stats">
+      <div
+        className="grid gap-2.5"
+        style={{ gridTemplateColumns: `repeat(${Math.min(lis.length, 3)}, minmax(0,1fr))` }}
+      >
         {lis.map((li, i) => (
-          <div key={i} className="rounded-xl bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 shadow-sm px-4 py-3">
-            <div className="text-3xl font-bold leading-none text-[#dd4c4f]">{strongText(li)}</div>
-            <div className="mt-1.5 text-xs text-gray-500 dark:text-gray-300 leading-snug">{rest(li)}</div>
+          <div key={i} className="min-w-0 rounded-xl bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 shadow-sm px-3 py-3">
+            <div
+              className="font-bold leading-none text-[#dd4c4f] whitespace-nowrap tracking-tight"
+              style={{ fontSize: `clamp(16px, ${26 / Math.min(lis.length, 3)}cqw, 30px)` }}
+            >
+              {strongText(li)}
+            </div>
+            <div className="mt-1.5 text-xs text-gray-500 dark:text-gray-300 leading-snug break-words">{rest(li)}</div>
           </div>
         ))}
+      </div>
       </div>
     );
   }
@@ -206,7 +216,7 @@ const Ul = ({ children }: any) => {
 const P = ({ children }: any) => {
   const kids = React.Children.toArray(children);
   if (kids.length === 1 && (kids[0] as any)?.type === "em") {
-    return <p className="my-2"><span className="inline-block px-2.5 py-0.5 rounded-full bg-gray-800 text-white text-[11px] font-semibold uppercase tracking-wider">{txt(kids[0])}</span></p>;
+    return <p className="my-2"><span className="inline-block px-2.5 py-0.5 rounded-lg bg-gray-800 text-white text-[11px] font-semibold uppercase tracking-wider">{txt(kids[0])}</span></p>;
   }
   return <p className="my-3 leading-relaxed">{children}</p>;
 };
@@ -309,10 +319,10 @@ const Bear = () => {
 
   return (
     <div className="bear font-avenir flex h-full">
-      <div className="w-44 overflow-auto bg-gray-700">
+      <div className="bear-sidebar w-44 overflow-auto bg-gray-700">
         <Sidebar cur={state.curSidebar} setMidBar={setMidBar} />
       </div>
-      <div className="w-60 overflow-auto" bg="gray-50 dark:gray-800" border="r c-300">
+      <div className="bear-midbar w-60 overflow-auto" bg="gray-50 dark:gray-800" border="r c-300">
         <Middlebar
           items={state.midbarList}
           cur={state.curMidbar}
