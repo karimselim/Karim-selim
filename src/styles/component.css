@@ -127,6 +127,7 @@
 
 /* no selection / copy anywhere except typing fields; macOS-style default arrow cursor */
 html, body, #root, #root * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html, body { -webkit-tap-highlight-color: transparent; }
 /* phones: recruiters can select and copy text inside app content (email, case studies) */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .allow-select, .allow-select * { -webkit-user-select: text; user-select: text; }
