@@ -6,7 +6,7 @@ const bear: BearData[] = [
     title: "Profile",
     icon: "i-fa-solid:paw",
     md: [
-      { id: "about-me", title: "About Me", file: "markdown/about-me.md", icon: "i-la:user", excerpt: "QA engineer in Cairo. Manual testing and Playwright automation..." },
+      { id: "about-me", title: "About Me", file: "markdown/about-me.md", icon: "i-la:user", excerpt: "I break software before your users get the chance to..." },
       { id: "experience", title: "Experience", file: "markdown/experience.md", icon: "i-ri:briefcase-line", excerpt: "QA Automation Engineer at 99Bridges, Frontend Developer at Koalasoft..." },
       { id: "skills", title: "Skills", file: "markdown/skills.md", icon: "i-ri:stack-line", excerpt: "Playwright, TypeScript, API testing, Jira, React..." },
       { id: "contact", title: "Contact", file: "markdown/contact.md", icon: "i-ri:mail-line", excerpt: "Email, LinkedIn and GitHub..." }
