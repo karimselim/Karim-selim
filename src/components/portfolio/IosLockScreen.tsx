@@ -93,6 +93,7 @@ export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
       className="absolute inset-0 z-[70] overflow-hidden select-none"
       style={{
         touchAction: "none",
+        pointerEvents: phase === "idle" ? undefined : "none",
         transform: phase === "open" ? "scale(1.12)" : `translateY(${-dragY}px)`,
         opacity: phase === "open" ? 0 : 1,
         transition: dragging
