@@ -408,7 +408,7 @@ export default function Desktop(props: MacActions) {
       {isPhone && anyMax && (
         <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center pb-1.5 pointer-events-none">
           <div
-            className="w-36 h-1.5 rounded-full bg-black/70 shadow-md pointer-events-auto cursor-pointer"
+            className={`w-36 h-1 rounded-full shadow-md pointer-events-auto cursor-pointer ${dark ? "bg-white" : "bg-black/70"}`}
             style={{ marginBottom: "env(safe-area-inset-bottom)" }}
             onClick={goHome}
           />
