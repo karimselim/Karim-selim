@@ -1,40 +1,5 @@
 import { format } from "date-fns";
 
-// iOS-style blue wave wallpaper (inline SVG so it scales to any phone)
-const Wall = () => (
-  <svg
-    className="absolute inset-0 size-full"
-    viewBox="0 0 390 844"
-    preserveAspectRatio="xMidYMid slice"
-    aria-hidden
-  >
-    <defs>
-      <linearGradient id="ioslk-bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#74b6ee" />
-        <stop offset="0.45" stopColor="#3580db" />
-        <stop offset="1" stopColor="#1650c2" />
-      </linearGradient>
-      <filter id="ioslk-soft" x="-40%" y="-40%" width="180%" height="180%">
-        <feGaussianBlur stdDeviation="26" />
-      </filter>
-    </defs>
-    <rect width="390" height="844" fill="url(#ioslk-bg)" />
-    <path
-      d="M-40 300 C 90 210, 250 340, 430 230 L 430 350 C 250 450, 90 330, -40 420 Z"
-      fill="#f2faff"
-      opacity="0.92"
-      filter="url(#ioslk-soft)"
-    />
-    <ellipse cx="90" cy="500" rx="190" ry="100" fill="#7fc0f5" opacity="0.45" filter="url(#ioslk-soft)" />
-    <path
-      d="M-40 640 C 110 560, 290 720, 430 590 L 430 844 L -40 844 Z"
-      fill="#0f3ea8"
-      opacity="0.45"
-      filter="url(#ioslk-soft)"
-    />
-  </svg>
-);
-
 const LockGlyph = ({ open }: { open: boolean }) =>
   open ? (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round">
@@ -131,7 +96,8 @@ export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
       onPointerUp={onUp}
       onPointerCancel={onUp}
     >
-      <Wall />
+      <img src="img/ios/wallpaper.jpg" alt="" className="absolute inset-0 size-full object-cover" draggable={false} />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/45" />
 
       {/* lock glyph */}
       <div

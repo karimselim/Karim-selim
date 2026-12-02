@@ -10,12 +10,7 @@
 .terminal input { font-size: 16px; }
 @media (min-width: 768px) { .terminal input { font-size: inherit; } }
 .ios-wall {
-  background:
-    radial-gradient(120% 60% at 90% 0%, #0b1f6b 0%, transparent 60%),
-    radial-gradient(90% 55% at 0% 25%, #bfe9ef 0%, transparent 65%),
-    radial-gradient(100% 50% at 20% 70%, #7fd9c4 0%, transparent 60%),
-    radial-gradient(80% 50% at 100% 85%, #2f6fe0 0%, transparent 60%),
-    linear-gradient(180deg, #b7dff0 0%, #8fd0d8 50%, #5aa0e6 100%);
+  background: url("/img/ios/wallpaper.jpg") center/cover no-repeat, #0b1220;
 }
 
 @keyframes lockshake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
