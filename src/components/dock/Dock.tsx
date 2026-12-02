@@ -1,4 +1,5 @@
 import { useMotionValue } from "framer-motion";
+import { isPhoneViewport } from "~/utils/phone";
 import { apps } from "~/configs";
 
 interface DockProps {
@@ -34,7 +35,7 @@ export default function Dock({
   const mouseX = useMotionValue<number | null>(null);
   const { winWidth } = useWindowSize();
   // phones drop the laptop apps (VS Code, Terminal) and gain phone-only ones (Settings)
-  const dockApps = apps.filter((a) => (winWidth < 768 ? a.id !== "vscode" && a.id !== "terminal" : !a.phoneOnly));
+  const dockApps = apps.filter((a) => (isPhoneViewport() ? a.id !== "vscode" && a.id !== "terminal" : !a.phoneOnly));
 
   return (
     <div

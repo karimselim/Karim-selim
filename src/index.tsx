@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 
 import Desktop from "~/pages/Desktop";
 import Login from "~/pages/Login";
+import { isPhoneViewport } from "~/utils/phone";
 import Boot from "~/pages/Boot";
 import Mobile from "~/pages/Mobile";
 import FullscreenBanner from "~/components/portfolio/FullscreenBanner";
@@ -17,7 +18,7 @@ hideLinkStatus();
 
 export default function App() {
   // phones skip the lock screen and land straight on the desktop (per Karim's experiment request)
-  const [login, setLogin] = useState<boolean>(() => window.innerWidth < 768);
+  const [login, setLogin] = useState<boolean>(() => isPhoneViewport());
   const [booting, setBooting] = useState<boolean>(false);
   const [restart, setRestart] = useState<boolean>(false);
   const [sleep, setSleep] = useState<boolean>(false);
@@ -46,9 +47,9 @@ export default function App() {
     setBooting(true);
   };
 
-  const [mobile, setMobile] = useState<boolean>(window.innerWidth < 768);
+  const [mobile, setMobile] = useState<boolean>(isPhoneViewport());
   useEffect(() => {
-    const on = () => setMobile(window.innerWidth < 768);
+    const on = () => setMobile(isPhoneViewport());
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
   }, []);
@@ -91,6 +92,6 @@ const root = createRoot(rootElement);
 root.render(
   <React.StrictMode>
     <App />
-    {window.innerWidth >= 768 && <FullscreenBanner />}
+    {!isPhoneViewport() && <FullscreenBanner />}
   </React.StrictMode>
 );

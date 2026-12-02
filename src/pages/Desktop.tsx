@@ -1,4 +1,5 @@
 import React from "react";
+import { isPhoneViewport } from "~/utils/phone";
 import { apps, wallpapers } from "~/configs";
 import { minMarginY, isFullScreen } from "~/utils";
 import { session } from "~/stores/session";
@@ -44,7 +45,7 @@ export default function Desktop(props: MacActions) {
     useState<React.RefObject<HTMLDivElement> | null>(null);
 
   const { winWidth } = useWindowSize();
-  const isPhone = winWidth < 768;
+  const isPhone = isPhoneViewport();
   const anyMax = apps.some((a) => state.maxApps[a.id] && state.showApps[a.id] && !state.minApps[a.id]);
   // iPhone-style home gesture: tap the home indicator to send every window down
   const goHome = (): void => {
@@ -68,7 +69,7 @@ export default function Desktop(props: MacActions) {
     apps.forEach((app) => {
       showApps = {
         ...showApps,
-        [app.id]: window.innerWidth < 768 ? false : !!app.show
+        [app.id]: isPhoneViewport() ? false : !!app.show
       };
       appsZ = {
         ...appsZ,
@@ -176,7 +177,7 @@ export default function Desktop(props: MacActions) {
       ...prev,
       maxApps: { ...prev.maxApps, [id]: target === undefined ? !prev.maxApps[id] : target },
       // on phones the dock and top bar stay reachable over a maximized window, like iPadOS
-      hideDockAndTopbar: window.innerWidth >= 768 && (target === undefined ? !prev.maxApps[id] : target)
+      hideDockAndTopbar: !isPhoneViewport() && (target === undefined ? !prev.maxApps[id] : target)
     }));
   };
 
@@ -224,7 +225,7 @@ export default function Desktop(props: MacActions) {
 
   const openApp = (id: string): void => {
     // on phone-sized screens every app opens maximized, like an iOS app
-    if (window.innerWidth < 768 && !state.maxApps[id]) setAppMax(id, true);
+    if (isPhoneViewport() && !state.maxApps[id]) setAppMax(id, true);
     // get the title of the currently opened app
     const currentApp = apps.find((app) => {
       return app.id === id;

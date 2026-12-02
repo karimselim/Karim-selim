@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { isPhoneViewport } from "~/utils/phone";
 import { Rnd } from "react-rnd";
 import { minMarginX, minMarginY, appBarHeight } from "~/utils";
 import { session } from "~/stores/session";
@@ -173,8 +174,8 @@ const Window = (props: WindowProps) => {
     : "";
   const border = props.max ? "" : "border border-gray-500/30";
   // on phones a maximized window sits below the menu bar (which stays visible) instead of under it
-  const mobMax = props.max && winWidth < 768;
-  const mobWin = winWidth < 768;
+  const mobMax = props.max && isPhoneViewport();
+  const mobWin = isPhoneViewport();
   const width = props.max ? winWidth : state.width;
   const height = mobMax ? winHeight - minMarginY : props.max ? winHeight : state.height;
   const disableMax = props.aspectRatio !== undefined;
@@ -258,7 +259,7 @@ const Window = (props: WindowProps) => {
         className="window-bar relative h-6 text-center bg-c-200"
         onDoubleClick={() => !disableMax && props.setMax(props.id)}
       >
-        {winWidth >= 768 && (<TrafficLights
+        {!isPhoneViewport() && (<TrafficLights
           id={props.id}
           max={props.max}
           aspectRatio={props.aspectRatio}
