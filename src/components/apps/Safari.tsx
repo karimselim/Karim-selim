@@ -232,7 +232,7 @@ const NavPage = ({ width, setGoURL }: NavProps) => {
               <span className="text-xl">{numTracker}</span>
             </div>
             <div className={`col-start-2 ${span} hstack px-2`}>
-              In the last seven days, Safari has prevent {numTracker} tracker from
+              In the last seven days, Safari has prevented {numTracker} trackers from
               profiling you.
             </div>
           </div>
@@ -360,7 +360,8 @@ const Safari = ({ width }: SafariProps) => {
     if (keyCode === "Enter") setGoURL((e.target as HTMLInputElement).value);
   };
 
-  const grid = (width as number) < 640 ? "grid-cols-2" : "grid-cols-3";
+  const grid = (width as number) < 640 ? "grid-cols-[auto_1fr]" : "grid-cols-3";
+  const narrowBar = (width as number) < 640;
   const hideLast = (width as number) < 640 ? "hidden" : "flex";
 
   return (
@@ -380,12 +381,14 @@ const Safari = ({ width }: SafariProps) => {
           >
             <span className="i-jam:chevron-right text-xl" />
           </button>
-          <button className="safari-btn w-9 ml-3 text-c-700">
-            <span className="i-bi:layout-sidebar text-sm" />
-          </button>
+          {!narrowBar && (
+            <button className="safari-btn w-9 ml-3 text-c-700">
+              <span className="i-bi:layout-sidebar text-sm" />
+            </button>
+          )}
         </div>
-        <div className="hstack space-x-2 px-2">
-          <button className="safari-btn w-9 -ml-10 text-c-400">
+        <div className="hstack space-x-2 px-2 min-w-0">
+          <button className={`safari-btn w-9 ${narrowBar ? "" : "-ml-10"} text-c-400`}>
             <span className="i-fa-solid:shield-alt text-sm" />
           </button>
           <input
@@ -393,7 +396,7 @@ const Safari = ({ width }: SafariProps) => {
             value={state.currentURL}
             onChange={(e) => setState({ ...state, currentURL: e.target.value })}
             onKeyDown={pressURL}
-            className="h-6 w-full p-2 rounded font-normal no-outline text-sm text-center text-c-500 bg-c-200"
+            className="h-6 w-full min-w-0 p-2 rounded font-normal no-outline text-sm text-center text-c-500 bg-c-200"
             border="2 transparent focus:blue-400 dark:focus:blue-500"
             placeholder="Search or enter website name"
           />
