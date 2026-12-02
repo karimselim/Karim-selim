@@ -9,7 +9,6 @@ import FullscreenBanner from "~/components/portfolio/FullscreenBanner";
 
 import "@unocss/reset/tailwind.css";
 import "uno.css";
-import "katex/dist/katex.min.css";
 import "~/styles/index.css";
 import { hideLinkStatus } from "~/utils/hideLinkStatus";
 

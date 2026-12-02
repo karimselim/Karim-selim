@@ -1,11 +1,7 @@
 import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
 import rehypeExternalLinks from "rehype-external-links";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { dracula, prism } from "react-syntax-highlighter/dist/esm/styles/prism";
 import bear from "~/configs/bear";
 import { sevCls } from "~/utils/sev";
 import { session } from "~/stores/session";
@@ -33,7 +29,9 @@ interface BearState extends ContentProps {
   midbarList: BearMdData[];
 }
 
-const Highlighter = (dark: boolean): any => {
+// No math or fenced code blocks in the content, so code renders as plain
+// styled <code> instead of pulling in Prism and KaTeX (~700KB).
+const Highlighter = (): any => {
   interface codeProps {
     node: any;
     inline: boolean;
@@ -43,18 +41,10 @@ const Highlighter = (dark: boolean): any => {
 
   return {
     code({ node, inline, className, children, ...props }: codeProps) {
-      const match = /language-(\w+)/.exec(className || "");
-      return !inline && match ? (
-        <SyntaxHighlighter
-          style={dark ? dracula : prism}
-          language={match[1]}
-          PreTag="div"
-          {...props}
-        >
-          {String(children).replace(/\n$/, "")}
-        </SyntaxHighlighter>
+      return inline ? (
+        <code className={className} {...props}>{children}</code>
       ) : (
-        <code className={className}>{children}</code>
+        <pre className="overflow-x-auto rounded-md p-3 bg-gray-100 dark:bg-gray-800 text-sm"><code className={className} {...props}>{children}</code></pre>
       );
     }
   };
@@ -247,12 +237,11 @@ const Content = ({ contentID, contentURL }: ContentProps) => {
   return (
     <div className="markdown w-2/3 mx-auto px-2 py-6 text-c-700">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
+        remarkPlugins={[remarkGfm]}
         rehypePlugins={[
-          rehypeKatex,
           [rehypeExternalLinks, { target: "_blank", rel: "noopener noreferrer" }]
         ]}
-        components={{ ...Highlighter(dark as boolean), ul: Ul, p: P }}
+        components={{ ...Highlighter(), ul: Ul, p: P }}
       >
         {storeMd[contentID]}
       </ReactMarkdown>
