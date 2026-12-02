@@ -1,6 +1,7 @@
 import React from "react";
 import { format } from "date-fns";
 import { apps, launchpadApps } from "~/configs";
+import { session } from "~/stores/session";
 import type { LaunchpadData, AppsData } from "~/types";
 
 const APPS: { [key: string]: (LaunchpadData | AppsData)[] } = {
@@ -104,7 +105,19 @@ export default function Spotlight({
   };
 
   const launchSelectedApp = () => {
-    if (curDetails.type === "app" && !curDetails.link) {
+    if (curDetails.appId) {
+      // portfolio item: open inside the desktop, never a browser tab
+      if (curDetails.note) {
+        session.pendingBear = curDetails.note;
+        window.dispatchEvent(new CustomEvent("bear-go", { detail: curDetails.note }));
+      }
+      if (curDetails.url) {
+        session.pendingSafari = curDetails.url;
+        window.dispatchEvent(new CustomEvent("safari-go", { detail: curDetails.url }));
+      }
+      toggleSpotlight();
+      openApp(curDetails.appId);
+    } else if (curDetails.type === "app" && !curDetails.link) {
       const id = curDetails.id;
       if (id === "launchpad") toggleLaunchpad(true);
       else openApp(id);
