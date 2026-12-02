@@ -3,6 +3,7 @@
 @import "./component.css";
 @import "./bear.css";
 @import "./typora.css";
+@import "./ios26.css";
 
 @keyframes sheetIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes sheetOut { from { transform: translateY(0); } to { transform: translateY(100%); } }
