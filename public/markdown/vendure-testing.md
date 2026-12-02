@@ -22,7 +22,12 @@ An online store has to keep working while it changes: browsing, sorting, product
 
 ## Tools
 
-Playwright, TypeScript, Page Object Model, Typed API clients, Fixtures, GitHub Actions
+- Playwright
+- TypeScript
+- Page Object Model
+- Typed API clients
+- Fixtures
+- GitHub Actions
 
 The CI workflow starts a fresh Vendure shop with a storefront, seeds a test user and runs the whole suite in a real browser. Along the way I logged 15 bugs in the shop: 1 Critical, 4 High, 4 Medium and 6 Low.
 

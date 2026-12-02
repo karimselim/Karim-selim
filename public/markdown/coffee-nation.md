@@ -17,7 +17,10 @@ A coffee shop e-commerce app with a menu, cart and a demo checkout. It doubles a
 
 ## Tools
 
-React, TypeScript, Playwright, GitHub Actions
+- React
+- TypeScript
+- Playwright
+- GitHub Actions
 
 The checkout is a demo with no real payment.
 

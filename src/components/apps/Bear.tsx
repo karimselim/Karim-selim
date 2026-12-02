@@ -1,3 +1,4 @@
+import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -6,6 +7,7 @@ import rehypeExternalLinks from "rehype-external-links";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { dracula, prism } from "react-syntax-highlighter/dist/esm/styles/prism";
 import bear from "~/configs/bear";
+import { sevCls } from "~/utils/sev";
 import { session } from "~/stores/session";
 import type { BearMdData } from "~/types";
 
@@ -142,6 +144,73 @@ const fixImageURL = (text: string, contentURL: string): string => {
   return text;
 };
 
+const txt = (n: any): string =>
+  typeof n === "string" ? n : Array.isArray(n) ? n.map(txt).join("") : n?.props?.children ? txt(n.props.children) : "";
+
+const Ul = ({ children }: any) => {
+  const lis = React.Children.toArray(children).filter((c: any) => React.isValidElement(c)) as any[];
+  const firstOf = (li: any) => React.Children.toArray(li.props.children).filter((c: any) => !(typeof c === "string" && c.trim() === ""))[0] as any;
+  const strongText = (li: any) => {
+    const f = firstOf(li);
+    return f && f.type === "strong" ? txt(f) : null;
+  };
+  const rest = (li: any) => {
+    const kids = React.Children.toArray(li.props.children).filter((c: any) => !(typeof c === "string" && c.trim() === ""));
+    return kids.slice(1).map((k: any) => (typeof k === "string" ? k.replace(/^[:\s]+/, "") : k));
+  };
+  if (lis.length && lis.every((li) => /^[\d.,+]+$/.test(strongText(li) || ""))) {
+    return (
+      <div className="grid gap-3 my-5" style={{ gridTemplateColumns: `repeat(${Math.min(lis.length, 3)}, minmax(0,1fr))` }}>
+        {lis.map((li, i) => (
+          <div key={i} className="rounded-xl bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 shadow-sm px-4 py-3">
+            <div className="text-3xl font-bold leading-none text-[#dd4c4f]">{strongText(li)}</div>
+            <div className="mt-1.5 text-xs text-gray-500 dark:text-gray-300 leading-snug">{rest(li)}</div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (lis.length && lis.every((li) => sevCls[strongText(li) || ""])) {
+    return (
+      <div className="my-4 space-y-2">
+        {lis.map((li, i) => (
+          <div key={i} className="flex items-start gap-3 rounded-lg bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 px-3 py-2">
+            <span className={`shrink-0 mt-0.5 px-2 py-0.5 rounded-md text-[11px] font-semibold ${sevCls[strongText(li) as string]}`}>{strongText(li)}</span>
+            <span className="text-sm leading-snug">{rest(li)}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (lis.length && lis.every((li) => typeof li.props.children === "string" ? li.props.children.length <= 28 : Array.isArray(li.props.children) ? false : false)) {
+    return (
+      <div className="my-4 flex flex-wrap gap-2">
+        {lis.map((li, i) => (
+          <span key={i} className="px-3 py-1 rounded-full bg-[#dd4c4f]/10 text-[#c23c3f] dark:text-red-300 text-xs font-medium">{li.props.children}</span>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <ul className="my-3 space-y-2">
+      {lis.map((li, i) => (
+        <li key={i} className="flex gap-3 text-[15px] leading-relaxed">
+          <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-[#dd4c4f]" />
+          <span className="flex-1">{li.props.children}</span>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+const P = ({ children }: any) => {
+  const kids = React.Children.toArray(children);
+  if (kids.length === 1 && (kids[0] as any)?.type === "em") {
+    return <p className="my-2"><span className="inline-block px-2.5 py-0.5 rounded-full bg-gray-800 text-white text-[11px] font-semibold uppercase tracking-wider">{txt(kids[0])}</span></p>;
+  }
+  return <p className="my-3 leading-relaxed">{children}</p>;
+};
+
 const Content = ({ contentID, contentURL }: ContentProps) => {
   const [storeMd, setStoreMd] = useState<{ [key: string]: string }>({});
   const dark = useStore((state) => state.dark);
@@ -173,7 +242,7 @@ const Content = ({ contentID, contentURL }: ContentProps) => {
           rehypeKatex,
           [rehypeExternalLinks, { target: "_blank", rel: "noopener noreferrer" }]
         ]}
-        components={Highlighter(dark as boolean)}
+        components={{ ...Highlighter(dark as boolean), ul: Ul, p: P }}
       >
         {storeMd[contentID]}
       </ReactMarkdown>
