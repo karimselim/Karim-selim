@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { profile, experience, skillGroups } from "~/data/content";
 import websites from "~/configs/websites";
 const LINKEDIN = (websites.freq.sites.find((x) => x.id === "linkedin") as { link: string }).link;
@@ -83,7 +84,15 @@ export const CalendarView = () => {
   const days = new Date(year, month + 1, 0).getDate();
   const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push(null);
-  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const [tab, setTab] = useState<"today" | "exp">("today");
+  // scroll only the calendar scroller; scrollIntoView also moved the clipped outer ancestors and broke the layout
+  const jump = (id: string) => {
+    const sc = document.getElementById("cal-scroll");
+    const el = document.getElementById(id);
+    if (!sc || !el) return;
+    const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 70;
+    sc.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  };
   return (
     <Frame
       bg="#fff"
@@ -92,8 +101,8 @@ export const CalendarView = () => {
       bar={
         <div className="flex items-center gap-3 px-5 w-full">
           <GlassBar light className="rounded-[30px] flex-1 flex p-1.5">
-            <button className="flex-1 py-2 rounded-[24px] g26-sel-light text-[15px] font-semibold text-[#ff3b30]" onClick={() => document.getElementById("cal-scroll")?.scrollTo({ top: 0, behavior: "smooth" })}>Today</button>
-            <button className="flex-1 py-2 text-[15px] font-medium" onClick={() => jump("cal-exp")}>Experience</button>
+            <button className={`flex-1 py-2 rounded-[24px] text-[15px] ${tab === "today" ? "g26-sel-light font-semibold text-[#ff3b30]" : "font-medium"}`} onClick={() => { setTab("today"); document.getElementById("cal-scroll")?.scrollTo({ top: 0, behavior: "smooth" }); }}>Today</button>
+            <button className={`flex-1 py-2 rounded-[24px] text-[15px] ${tab === "exp" ? "g26-sel-light font-semibold text-[#ff3b30]" : "font-medium"}`} onClick={() => { setTab("exp"); jump("cal-exp"); }}>Experience</button>
           </GlassBar>
         </div>
       }
