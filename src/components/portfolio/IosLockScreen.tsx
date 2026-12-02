@@ -52,6 +52,8 @@ export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [phase, setPhase] = useState<"idle" | "scan" | "open">("idle");
+  const [torch, setTorch] = useState(false);
+  const [shutter, setShutter] = useState(false);
   const startY = useRef<number | null>(null);
 
   useEffect(() => {
@@ -109,6 +111,12 @@ export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
     >
       <img src="img/ios/wallpaper.jpg" alt="" className="absolute inset-0 size-full object-cover" draggable={false} />
       <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/45" />
+      {/* flashlight: screen lights up; camera: shutter blink */}
+      <div
+        className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+        style={{ background: "radial-gradient(circle at 50% 30%, rgba(255,255,240,.55), rgba(255,255,240,.18) 70%)", opacity: torch ? 1 : 0 }}
+      />
+      {shutter && <div className="absolute inset-0 z-[96] bg-white pointer-events-none" style={{ animation: "shutterblink .38s ease-out forwards" }} />}
 
       {/* Dynamic Island: idle pill -> expands with padlock + green Face ID glyph on scan */}
       <div
@@ -162,15 +170,18 @@ export default function IosLockScreen({ onUnlock }: { onUnlock: () => void }) {
         style={{ bottom: "calc(env(safe-area-inset-bottom) + 46px)" }}
       >
         <button
-          className="size-[52px] rounded-full bg-black/30 backdrop-blur-xl flex-center active:bg-white/40"
+          className={`size-[52px] rounded-full backdrop-blur-xl flex-center transition-colors ${torch ? "bg-white/90" : "bg-black/30 active:bg-white/40"}`}
           onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); setTorch((t) => !t); }}
           aria-label="Flashlight"
+          aria-pressed={torch}
         >
-          <FlashlightIcon />
+          <span style={{ filter: torch ? "invert(1)" : "none" }} className="flex"><FlashlightIcon /></span>
         </button>
         <button
           className="size-[52px] rounded-full bg-black/30 backdrop-blur-xl flex-center active:bg-white/40"
           onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); setShutter(true); window.setTimeout(() => setShutter(false), 380); }}
           aria-label="Camera"
         >
           <CameraIcon />
