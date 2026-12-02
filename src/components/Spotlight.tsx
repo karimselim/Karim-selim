@@ -8,17 +8,22 @@ const APPS: { [key: string]: (LaunchpadData | AppsData)[] } = {
   portfolio: launchpadApps
 };
 
-const getRandom = (min: number, max: number) => {
-  min = Math.ceil(min);
-  max = Math.floor(max);
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-};
-
-const getRandomDate = () => {
-  const timeStamp = new Date().getTime();
-  const randomStamp = getRandom(0, timeStamp);
-  const date = format(randomStamp, "MM/dd/yyyy");
-  return date;
+// Deterministic, realistic app info derived from the app id, so the
+// values are stable and consistent with each other.
+const makeAppInfo = (id: string) => {
+  let hash = 0;
+  for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const size = 15 + (hash % 180); // MB
+  const version = `1.${hash % 5}${hash % 2 === 0 ? `.${hash % 9}` : ""}`;
+  const now = new Date();
+  const created = new Date(now);
+  created.setMonth(now.getMonth() - 3 - (hash % 6)); // 3-8 months ago
+  const modified = new Date(created);
+  modified.setDate(created.getDate() + 10 + (hash % 40)); // after created
+  const lastOpened = new Date(now);
+  lastOpened.setDate(now.getDate() - (hash % 3)); // today or past 2 days
+  const fmt = (d: Date) => format(d, "MM/dd/yyyy");
+  return { size, version, created: fmt(created), modified: fmt(modified), lastOpened: fmt(lastOpened) };
 };
 
 interface SpotlightProps {
@@ -301,7 +306,7 @@ export default function Spotlight({
                   {curDetails.title}
                 </div>
                 <div text="xs c-500">
-                  {`Version: ${getRandom(0, 99)}.${getRandom(0, 999)}`}
+                  {`Version: ${makeAppInfo(curDetails.id).version}`}
                 </div>
               </div>
               <div className="flex-1 hstack text-xs">
@@ -314,10 +319,10 @@ export default function Spotlight({
                 </div>
                 <div className="flex-1 pl-2 text-c-black">
                   <div>{curDetails.type === "app" ? "Application" : "Portfolio"}</div>
-                  <div>{`${getRandom(0, 999)} G`}</div>
-                  <div>{getRandomDate()}</div>
-                  <div>{getRandomDate()}</div>
-                  <div>{getRandomDate()}</div>
+                  <div>{`${makeAppInfo(curDetails.id).size} MB`}</div>
+                  <div>{makeAppInfo(curDetails.id).created}</div>
+                  <div>{makeAppInfo(curDetails.id).modified}</div>
+                  <div>{makeAppInfo(curDetails.id).lastOpened}</div>
                 </div>
               </div>
             </div>
