@@ -18,6 +18,7 @@ export default function FullscreenBanner() {
   const moved = useRef(0);
   const t0 = useRef(0);
   const el = useRef<HTMLDivElement>(null);
+  const isDesktop = window.innerWidth >= 768 && !window.matchMedia("(pointer: coarse)").matches;
   const root = document.documentElement as any;
   const canFs = !!(root.requestFullscreen || root.webkitRequestFullscreen) && !(isIOS() && !/iPad/.test(navigator.userAgent) && navigator.maxTouchPoints > 0 && window.innerWidth < 600);
 
@@ -111,7 +112,7 @@ export default function FullscreenBanner() {
               <span className="text-[13px] text-black/50">now</span>
             </div>
             <div className="text-[15px] leading-snug text-black/85">
-              {canFs ? "Tap to view this portfolio in full screen." : "Add to Home Screen to open this portfolio in full screen."}
+              {canFs ? (isDesktop ? "Double-click anywhere to view this portfolio in full screen." : "Tap to view this portfolio in full screen.") : "Add to Home Screen to open this portfolio in full screen."}
             </div>
           </div>
         </div>
