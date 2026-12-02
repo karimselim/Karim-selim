@@ -136,11 +136,11 @@ export default function Desktop(props: MacActions) {
       r.style.transition = "ease-out 0.2s";
     }
 
-    setState({ ...state, showLaunchpad: target });
+    setState((prev) => ({ ...prev, showLaunchpad: target }));
   };
 
   const toggleSpotlight = (): void => {
-    setState({ ...state, spotlight: !state.spotlight });
+    setState((prev) => ({ ...prev, spotlight: !prev.spotlight }));
   };
 
   const setWindowPosition = (id: string): void => {
@@ -159,24 +159,18 @@ export default function Desktop(props: MacActions) {
   };
 
   const setAppMax = (id: string, target?: boolean): void => {
-    const maxApps = state.maxApps;
-    if (target === undefined) target = !maxApps[id];
-    maxApps[id] = target;
     setState((prev) => ({
       ...prev,
-      maxApps: maxApps,
-      hideDockAndTopbar: target
+      maxApps: { ...prev.maxApps, [id]: target === undefined ? !prev.maxApps[id] : target },
+      hideDockAndTopbar: target === undefined ? !prev.maxApps[id] : target
     }));
   };
 
   const setAppMin = (id: string, target?: boolean): void => {
-    const minApps = state.minApps;
-    if (target === undefined) target = !minApps[id];
-    minApps[id] = target;
-    setState({
-      ...state,
-      minApps: minApps
-    });
+    setState((prev) => ({
+      ...prev,
+      minApps: { ...prev.minApps, [id]: target === undefined ? !prev.minApps[id] : target }
+    }));
   };
 
   const minimizeApp = (id: string): void => {
@@ -207,25 +201,14 @@ export default function Desktop(props: MacActions) {
 
   const closeApp = (id: string): void => {
     setAppMax(id, false);
-    const showApps = state.showApps;
-    showApps[id] = false;
-    setState({
-      ...state,
-      showApps: showApps,
+    setState((prev) => ({
+      ...prev,
+      showApps: { ...prev.showApps, [id]: false },
       hideDockAndTopbar: false
-    });
+    }));
   };
 
   const openApp = (id: string): void => {
-    // add it to the shown app list
-    const showApps = state.showApps;
-    showApps[id] = true;
-
-    // move to the top (use a maximum z-index)
-    const appsZ = state.appsZ;
-    const maxZ = Math.max(state.maxZ, ...Object.values(appsZ).map(Number)) + 1;
-    appsZ[id] = maxZ;
-
     // get the title of the currently opened app
     const currentApp = apps.find((app) => {
       return app.id === id;
@@ -234,18 +217,22 @@ export default function Desktop(props: MacActions) {
       throw new TypeError(`App ${id} is undefined.`);
     }
 
-    setState({
-      ...state,
-      showApps: showApps,
-      appsZ: appsZ,
-      maxZ: maxZ,
-      currentTitle: currentApp.title,
-      showLaunchpad: false
+    const wasMin = !!state.minApps[id];
+    setState((prev) => {
+      const maxZ = Math.max(prev.maxZ, ...Object.values(prev.appsZ).map(Number)) + 1;
+      return {
+        ...prev,
+        showApps: { ...prev.showApps, [id]: true },
+        appsZ: { ...prev.appsZ, [id]: maxZ },
+        maxZ: maxZ,
+        currentTitle: currentApp.title,
+        showLaunchpad: false,
+        minApps: wasMin ? { ...prev.minApps, [id]: false } : prev.minApps
+      };
     });
 
-    const minApps = state.minApps;
     // if the app has already been shown but minimized
-    if (minApps[id]) {
+    if (wasMin) {
       // move to window's last position
       const r = document.querySelector(`#window-${id}`) as HTMLElement;
       r.style.transform = `translate(${r.style.getPropertyValue(
@@ -256,9 +243,6 @@ export default function Desktop(props: MacActions) {
         "transform .55s cubic-bezier(.2,.9,.25,1), clip-path .55s cubic-bezier(.2,.9,.25,1), opacity .15s ease";
       r.style.clipPath = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
       setTimeout(() => { r.style.clipPath = ""; r.style.transformOrigin = ""; }, 600);
-      // remove it from the minimized app list
-      minApps[id] = false;
-      setState({ ...state, minApps });
     }
   };
 
