@@ -92,6 +92,6 @@ const root = createRoot(rootElement);
 root.render(
   <React.StrictMode>
     <App />
-    <FullscreenBanner />
+    {window.innerWidth >= 768 && <FullscreenBanner />}
   </React.StrictMode>
 );
