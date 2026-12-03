@@ -22,12 +22,18 @@ const Chevron = () => (
 // One iOS-style wheel column: snaps to a row, arrow keys move it, tapping a row jumps to it.
 const Wheel = ({ label, items, index, onChange, width, color }: { label: string; items: string[]; index: number; onChange: (i: number) => void; width: number; color: string }) => {
   const ref = useRef<HTMLDivElement>(null);
+  const lock = useRef(0); // ignore the scroll events our own scroll causes
   const clamp = (i: number) => Math.max(0, Math.min(items.length - 1, i));
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (Math.round(el.scrollTop / ITEM) !== index) el.scrollTo({ top: index * ITEM, behavior: "smooth" });
+    // instant, not smooth: a smooth scroll fires scroll events at in-between offsets, which would
+    // fight the value coming back from the wheel itself
+    if (Math.round(el.scrollTop / ITEM) !== index) {
+      lock.current = Date.now();
+      el.scrollTop = index * ITEM;
+    }
   }, [index]);
 
   return (
@@ -38,6 +44,7 @@ const Wheel = ({ label, items, index, onChange, width, color }: { label: string;
       tabIndex={0}
       style={colStyle(width)}
       onScroll={(e) => {
+        if (Date.now() - lock.current < 200) return;
         const i = clamp(Math.round(e.currentTarget.scrollTop / ITEM));
         if (i !== index) onChange(i);
       }}

@@ -17,20 +17,21 @@ test.describe("alarms", () => {
     await expect(sheet).toBeVisible();
 
     // tap a row in each wheel, the way a finger would
-    await sheet.getByRole("listbox", { name: "Hour" }).getByRole("option", { name: "10", exact: true }).click();
+    // next row down in each wheel, so the option is already on screen and the wheel does not scroll
+    await sheet.getByRole("listbox", { name: "Hour" }).getByRole("option", { name: "9", exact: true }).click();
     await sheet.getByRole("listbox", { name: "Minute" }).getByRole("option", { name: "31", exact: true }).click();
-    await expect(sheet.getByRole("listbox", { name: "Hour" }).getByRole("option", { selected: true })).toHaveText("10");
+    await expect(sheet.getByRole("listbox", { name: "Hour" }).getByRole("option", { selected: true })).toHaveText("9");
     await page.getByRole("button", { name: "Save alarm" }).click();
 
     await expect(sheet).toHaveCount(0);
-    const row = page.getByRole("button", { name: /^Edit alarm 10:31/ });
+    const row = page.getByRole("button", { name: /^Edit alarm 9:31/ });
     await expect(row).toBeVisible();
 
     // editing opens the same screen with the alarm already filled in
     await row.click();
     const edit = page.getByRole("dialog", { name: "Edit Alarm" });
     await expect(edit).toBeVisible();
-    await expect(edit.getByRole("listbox", { name: "Hour" }).getByRole("option", { selected: true })).toHaveText("10");
+    await expect(edit.getByRole("listbox", { name: "Hour" }).getByRole("option", { selected: true })).toHaveText("9");
     await expect(edit.getByRole("listbox", { name: "Minute" }).getByRole("option", { selected: true })).toHaveText("31");
     await expect(edit.getByRole("button", { name: "Delete Alarm" })).toBeVisible();
     await expect(edit.getByRole("button", { name: "Snooze Duration" })).toContainText("9 min");
