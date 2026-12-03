@@ -1,8 +1,10 @@
 import React, { useRef, useState } from "react";
+import { TOP } from "./IosGlass";
+import { palette, glassBtnStyle, sheetStyle, keyShadow, ORANGE, FONT } from "./calcStyle";
 
 // iOS-style calculator: AC/C, chained operations, repeat "=", percent, +/-, thousands separators,
 // shrinking display, highlighted pending operator, pressed states, swipe on the display to delete a digit.
-const ROWS = [["AC", "+/-", "%", "/"], ["7", "8", "9", "*"], ["4", "5", "6", "-"], ["1", "2", "3", "+"], ["0", ".", "="]];
+const ROWS = [["DEL", "AC", "%", "/"], ["7", "8", "9", "*"], ["4", "5", "6", "-"], ["1", "2", "3", "+"], ["+/-", "0", ".", "="]];
 const OPS: Record<string, string> = { "/": "\u00f7", "*": "\u00d7", "-": "\u2212", "+": "+" };
 
 const calc = (a: number, b: number, op: string) => (op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : b === 0 ? NaN : a / b);
@@ -24,9 +26,6 @@ const show = (s: string) => {
   return `${neg ? "-" : ""}${n}${f !== undefined ? `.${f}` : ""}`;
 };
 
-const BG = { num: "#333333", top: "#a5a5a5", op: "#ff9f0a" };
-const BG_DOWN = { num: "#737373", top: "#d9d9d9", op: "#fcc78a" };
-
 export default function CalcView() {
   const [disp, setDisp] = useState("0");
   const [acc, setAcc] = useState<number | null>(null);
@@ -36,12 +35,16 @@ export default function CalcView() {
   const [last, setLast] = useState<{ op: string; v: number } | null>(null); // for repeated "="
   const [down, setDown] = useState<string | null>(null);
   const sx = useRef<number | null>(null);
+  const dark = useStore((st) => st.dark);
+  const [hist, setHist] = useState<{ q: string; r: string }[]>([]);
+  const [panel, setPanel] = useState<"" | "hist" | "mode">("");
 
   const clearAll = () => { setDisp("0"); setAcc(null); setOp(null); setFresh(true); setHl(null); setLast(null); };
 
   const press = (k: string) => {
     if (disp === "Error" && k !== "AC") return;
     const cur = parseFloat(disp);
+    if (k === "DEL") { backspace(); return; }
     if (k === "AC") {
       if (disp !== "0" && !fresh) { setDisp("0"); setFresh(true); if (op) setHl(op); } // "C": clear the entry only
       else clearAll();
@@ -70,6 +73,7 @@ export default function CalcView() {
         const v = fresh && hl ? acc : cur; // "5 + =" uses the shown number for both sides
         const r = calc(acc, v, op);
         setLast({ op, v }); setDisp(out(r));
+        setHist((h) => [{ q: `${show(out(acc))} ${OPS[op]} ${show(out(v))}`, r: show(out(r)) }, ...h].slice(0, 12));
       } else if (last) setDisp(out(calc(cur, last.v, last.op)));
       setAcc(null); setOp(null); setHl(null); setFresh(true);
       return;
@@ -92,25 +96,52 @@ export default function CalcView() {
   };
 
   const text = show(disp);
-  const size = Math.max(44, Math.min(88, Math.floor(318 / (text.length * 0.56))));
-  const label = (k: string) => (k === "AC" ? (disp !== "0" && !fresh ? "C" : "AC") : OPS[k] ?? k);
-
+  const size = Math.max(48, Math.min(92, Math.floor(330 / (text.length * 0.56))));
+  const label = (k: string) => (k === "AC" ? (disp !== "0" && !fresh ? "C" : "AC") : k === "DEL" ? "Delete" : OPS[k] ?? k);
+  const C = palette(dark);
+  const fg = C.fg;
+  const glassBtn = glassBtnStyle(C);
   return (
-    <div className="h-full relative" style={{ background: "#000", color: "#fff", fontFamily: "-apple-system, 'SF Pro Display', Helvetica, Arial, sans-serif", display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "0 18px calc(env(safe-area-inset-bottom) + 40px)", userSelect: "none" }}>
+    <div className="h-full relative" style={{ background: C.bg, color: fg, fontFamily: FONT, display: "flex", flexDirection: "column", justifyContent: "flex-end", paddingInline: 20, paddingBottom: "calc(env(safe-area-inset-bottom) + 24px)", transition: "background .3s" }}>
+      <div style={{ position: "absolute", left: 20, right: 20, top: `calc(${TOP} + 14px)`, display: "flex", justifyContent: "space-between", zIndex: 3 }}>
+        <button aria-label="History" onClick={() => setPanel(panel === "hist" ? "" : "hist")} style={glassBtn}>
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4.2 13a8.8 8.8 0 1 0 2.9-6.5" /><path d="M3.6 4.6v4.4h4.4" /><path d="M13 8v5.4l3.4 2" /></svg>
+        </button>
+        <button aria-label="Mode" onClick={() => setPanel(panel === "mode" ? "" : "mode")} style={glassBtn}>
+          <svg width="24" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><rect x="4.5" y="2.8" width="15" height="20.4" rx="3.2" /><rect x="7.6" y="6" width="8.8" height="3.8" rx="1" /><g fill="currentColor" stroke="none"><circle cx="8.6" cy="13.6" r="1.1" /><circle cx="12" cy="13.6" r="1.1" /><circle cx="15.4" cy="13.6" r="1.1" /><circle cx="8.6" cy="17" r="1.1" /><circle cx="12" cy="17" r="1.1" /><circle cx="15.4" cy="17" r="1.1" /><circle cx="8.6" cy="20.2" r="1.1" /><circle cx="12" cy="20.2" r="1.1" /><circle cx="15.4" cy="20.2" r="1.1" /></g></svg>
+        </button>
+      </div>
+      {panel && (
+        <div style={sheetStyle(C, `calc(${TOP} + 74px)`)}>
+          {panel === "mode" ? (
+            <div style={{ display: "flex", justifyContent: "space-between", paddingBlock: 12, fontSize: 17 }}><span>Basic</span><span style={{ color: "#ff9500" }}>{"\u2713"}</span></div>
+          ) : hist.length === 0 ? (
+            <div style={{ paddingBlock: 14, fontSize: 15, color: C.sub }}>No history yet</div>
+          ) : hist.map((h, i) => (
+            <div key={i} style={{ paddingBlock: 10, borderTop: i ? `.5px solid ${C.line}` : "none", textAlign: "right" }}>
+              <div style={{ fontSize: 14, color: C.sub }}>{h.q}</div>
+              <div style={{ fontSize: 24, fontWeight: 300 }}>{h.r}</div>
+            </div>
+          ))}
+        </div>
+      )}
       <div
         aria-label="Display"
+        onClick={() => setPanel("")}
         onTouchStart={(e) => { sx.current = e.touches[0].clientX; }}
         onTouchEnd={(e) => { if (sx.current !== null && Math.abs(e.changedTouches[0].clientX - sx.current) > 30) backspace(); sx.current = null; }}
-        style={{ textAlign: "right", fontSize: size, fontWeight: 300, padding: "0 10px 12px", lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", minHeight: 100, display: "flex", alignItems: "flex-end", justifyContent: "flex-end", touchAction: "pan-y" }}
+        style={{ textAlign: "right", fontSize: size, fontWeight: 300, paddingInline: 12, paddingBottom: 22, lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", minHeight: 100, display: "flex", alignItems: "flex-end", justifyContent: "flex-end", touchAction: "pan-y" }}
       >
         {text}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
         {ROWS.flat().map((k) => {
           const isOp = k in OPS || k === "=";
-          const kind = isOp ? "op" : k === "AC" || k === "+/-" || k === "%" ? "top" : "num";
+          const kind = isOp ? "op" : k === "AC" || k === "DEL" || k === "%" ? "top" : "num";
           const active = hl === k;
           const pr = down === k;
+          const bg = active ? (dark ? "#fff" : "#fff") : pr ? (kind === "op" ? "#ffc57a" : kind === "top" ? C.topDown : C.numDown) : kind === "op" ? ORANGE : kind === "top" ? C.top : C.num;
+          const col = active ? "#ff9500" : kind === "op" ? "#fff" : fg;
           return (
             <button
               key={k}
@@ -120,13 +151,26 @@ export default function CalcView() {
               onPointerUp={() => setDown(null)}
               onPointerCancel={() => setDown(null)}
               onPointerLeave={() => setDown(null)}
-              style={{ gridColumn: k === "0" ? "span 2" : undefined, height: 76, borderRadius: 38, fontSize: kind === "top" && k !== "+/-" ? 30 : 34, fontWeight: 400, textAlign: k === "0" ? "left" : "center", paddingLeft: k === "0" ? 30 : 0, background: active ? "#fff" : pr ? BG_DOWN[kind] : BG[kind], color: active ? "#ff9f0a" : kind === "top" ? "#000" : "#fff", WebkitTapHighlightColor: "transparent", transition: pr ? "none" : "background .35s cubic-bezier(.4,0,.2,1), color .2s", touchAction: "manipulation" }}
+              style={{ height: 76, borderRadius: 38, border: 0, background: bg, color: col, boxShadow: keyShadow(C, kind), display: "flex", alignItems: "center", justifyContent: "center", fontSize: kind === "top" ? 32 : 38, fontWeight: 300, WebkitTapHighlightColor: "transparent", transition: pr ? "none" : "background .35s cubic-bezier(.4,0,.2,1), color .2s", touchAction: "manipulation" }}
             >
-              {label(k)}
+              <Sym k={k} text={label(k)} />
             </button>
           );
         })}
       </div>
     </div>
   );
+}
+
+// Keys drawn as strokes so they match the glass look at any size.
+function Sym({ k, text }: { k: string; text: string }) {
+  const p = { width: 34, height: 34, viewBox: "0 0 34 34", fill: "none", stroke: "currentColor", strokeWidth: 2.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  if (k === "/") return <svg {...p}><path d="M7 17h20" /><circle cx="17" cy="8" r=".6" fill="currentColor" /><circle cx="17" cy="26" r=".6" fill="currentColor" /></svg>;
+  if (k === "*") return <svg {...p}><path d="M9 9l16 16M25 9L9 25" /></svg>;
+  if (k === "-") return <svg {...p}><path d="M7 17h20" /></svg>;
+  if (k === "+") return <svg {...p}><path d="M7 17h20M17 7v20" /></svg>;
+  if (k === "=") return <svg {...p}><path d="M8 13h18M8 21h18" /></svg>;
+  if (k === "+/-") return <svg {...p} strokeWidth={2.2}><path d="M6 8h8M10 4v8" /><path d="M25 5L9 29" /><path d="M20 26h8" /></svg>;
+  if (k === "DEL") return <svg {...p} width={40} height={34} viewBox="0 0 40 34" strokeWidth={2.2}><path d="M13.5 6h19a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3h-19L3.5 17z" /><path d="M20 12l10 10M30 12L20 22" /></svg>;
+  return <>{text}</>;
 }
