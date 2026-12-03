@@ -7,6 +7,8 @@ import { initGlassLens } from "~/utils/glassLens";
 import { initRubberBand } from "~/utils/rubberband";
 import { phoneZoom } from "~/utils/phoneZoom";
 import PhoneHome from "~/components/PhoneHome";
+import PhoneAlarmRinger from "~/components/portfolio/PhoneAlarmRinger";
+import { startAlarmEngine } from "~/components/portfolio/alarmStore";
 import type { MacActions } from "~/types";
 
 interface DesktopState {
@@ -53,6 +55,8 @@ export default function Desktop(props: MacActions) {
   const { winWidth } = useWindowSize();
   const isPhone = isPhoneViewport();
   React.useEffect(() => { if (isPhone) initGlassLens(); }, [isPhone]);
+  // alarms tick in the background, outside the Clock app, so they ring over any screen
+  React.useEffect(() => (isPhone ? startAlarmEngine() : undefined), [isPhone]);
   const anyMax = apps.some((a) => state.maxApps[a.id] && state.showApps[a.id] && !state.minApps[a.id]);
   // iPhone-style home gesture: tap the home indicator to send every window down
   const goHome = (): void => {
@@ -412,6 +416,8 @@ export default function Desktop(props: MacActions) {
           hide={state.hideDockAndTopbar}
         /></React.Suspense>
       )}
+
+      {isPhone && <PhoneAlarmRinger />}
 
       {isPhone && anyMax && (
         <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center pb-1.5 pointer-events-none">
