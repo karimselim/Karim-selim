@@ -9,3 +9,15 @@ pnpm install
 pnpm dev
 pnpm build
 ```
+
+## How it is put together
+
+- `src/pages/Desktop.tsx` is the shell for both layouts. `src/configs/apps.tsx` lists the apps; each app window is loaded on demand (`React.lazy`) and warmed up when the browser is idle, so the first load only ships the shell. The laptop dock is its own chunk and is not downloaded on phones.
+- Phone views live in `src/components/portfolio/`, laptop apps in `src/components/apps/`.
+- Text for the notes, case studies and skills lives in `src/data/` and `src/configs/`, not in the components.
+
+## Checks before a release
+
+- `pnpm build` must pass, and the main chunk should stay small (about 300 KB, 97 KB gzip at the time of writing). Check the size lines in the build output.
+- Open every app at 390px and 1440px, in light and dark.
+- Run axe-core on the laptop login screen, the laptop desktop and the phone home. All three were at 0 issues when this was written.
