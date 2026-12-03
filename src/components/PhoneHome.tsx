@@ -48,6 +48,12 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
   const wake = () => { clearTimeout(holdT.current); setDots(true); };
   const rest = () => { clearTimeout(holdT.current); holdT.current = setTimeout(() => setDots(false), HOLD_MS); };
   useEffect(() => () => clearTimeout(holdT.current), []);
+  // lets tests and other parts of the phone UI switch page like a swipe would
+  useEffect(() => {
+    const on = (e: Event) => { wake(); setPage((e as CustomEvent<number>).detail === 1 ? 1 : 0); rest(); };
+    window.addEventListener("phone-page", on);
+    return () => window.removeEventListener("phone-page", on);
+  }, []);
   const st = useRef<{ x: number; y: number; dir: "" | "h" | "v" } | null>(null);
   const moved = useRef(false);
   const W = typeof window !== "undefined" ? window.innerWidth : 390;
