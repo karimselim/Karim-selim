@@ -14,8 +14,13 @@ export default function PhoneNotice() {
   useEffect(() => {
     let a: ReturnType<typeof setTimeout>;
     try { if (sessionStorage.getItem("phone-notice")) return; sessionStorage.setItem("phone-notice", "1"); } catch { /* private mode */ }
-    a = setTimeout(() => { setShow(true); requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true))); }, 900);
-    return () => clearTimeout(a);
+    const run = () => { a = setTimeout(() => { setShow(true); requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true))); }, 900); };
+    // the welcome sheet goes first; the banner follows once it is closed
+    let waiting = false;
+    try { waiting = sessionStorage.getItem("welcome-sheet") === "open"; } catch { /* private mode */ }
+    if (waiting) window.addEventListener("welcome-closed", run, { once: true });
+    else run();
+    return () => { clearTimeout(a); window.removeEventListener("welcome-closed", run); };
   }, []);
   useEffect(() => {
     if (!visible) return;
