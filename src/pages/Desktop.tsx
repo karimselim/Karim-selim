@@ -29,6 +29,9 @@ interface DesktopState {
   spotlight: boolean;
 }
 
+// The laptop dock (and its animation library) is not needed on phones, so it loads as its own chunk.
+const Dock = React.lazy(() => import("~/components/dock/Dock"));
+
 export default function Desktop(props: MacActions) {
   const [state, setState] = useState(() => (session.desktop ? { ...session.desktop, minApps: {}, showLaunchpad: false, spotlight: false } : {
     showApps: {},
@@ -401,13 +404,13 @@ export default function Desktop(props: MacActions) {
       {isPhone ? (
         <PhoneHome open={openApp} active={!anyMax} />
       ) : (
-        <Dock
+        <React.Suspense fallback={null}><Dock
           open={openApp}
           showApps={state.showApps}
           showLaunchpad={state.showLaunchpad}
           toggleLaunchpad={toggleLaunchpad}
           hide={state.hideDockAndTopbar}
-        />
+        /></React.Suspense>
       )}
 
       {isPhone && anyMax && (

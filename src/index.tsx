@@ -92,3 +92,6 @@ root.render(
 
 if (document.readyState === "complete") preloadApps();
 else window.addEventListener("load", preloadApps, { once: true });
+
+// laptop only: fetch the dock chunk right away so it is there when the desktop appears
+if (!isPhoneViewport()) import("~/components/dock/Dock");
