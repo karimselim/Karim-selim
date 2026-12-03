@@ -199,8 +199,6 @@ const NavSection = ({ width, section, setGoURL }: NavSectionProps) => {
   );
 };
 
-const numTracker = Math.floor(Math.random() * 99 + 1);
-
 const NavPage = ({ width, setGoURL }: NavProps) => {
   const dark = useStore((state) => state.dark);
 
@@ -221,25 +219,6 @@ const NavPage = ({ width, setGoURL }: NavProps) => {
         {/* Frequently Visited */}
         <NavSection section={websites.freq} setGoURL={setGoURL} width={width} />
 
-        {/* Privacy Report */}
-        <div className="mx-auto w-full max-w-screen-md" p="t-8 x-4 b-16">
-          <div font="medium" text="xl sm:2xl">
-            Privacy Report
-          </div>
-          <div
-            className={`h-16 w-full mt-4 grid ${grid} shadow-md rounded-xl text-sm`}
-            bg="gray-50/70 dark:gray-600/50"
-          >
-            <div className="col-start-1 col-span-1 flex-center space-x-2">
-              <span className="i-fa-solid:shield-alt text-2xl" />
-              <span className="text-xl">{numTracker}</span>
-            </div>
-            <div className={`col-start-2 ${span} hstack px-2`}>
-              In the last seven days, Safari has prevented {numTracker} trackers from
-              profiling you.
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );
@@ -400,7 +379,7 @@ const Safari = ({ width }: SafariProps) => {
         <div style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
           {wifi ? (
             state.goURL === "" ? (
-              <SafariStart go={setGoURL} dark={dark} trackers={numTracker} onCustomize={() => flash("Not available in this demo")} />
+              <SafariStart go={setGoURL} dark={dark} onCustomize={() => flash("Not available in this demo")} />
             ) : isBlocked ? (
               <SafariBlocked url={state.goURL.slice(10)} dark={dark} />
             ) : state.goURL.startsWith("search://") ? (

@@ -23,7 +23,7 @@ const Tile = ({ s, go, dark, c }: { s: SiteData; go: (u: string) => void; dark: 
   </button>
 );
 
-export const SafariStart = ({ go, dark, trackers, onCustomize }: { go: (u: string) => void; dark: boolean; trackers: number; onCustomize: () => void }) => {
+export const SafariStart = ({ go, dark, onCustomize }: { go: (u: string) => void; dark: boolean; onCustomize: () => void }) => {
   const c = dark ? "#fff" : "#000";
   const sub = dark ? "rgba(235,235,245,.6)" : "rgba(60,60,67,.6)";
   const card = dark ? "#2c2c2e" : "#fff";
@@ -34,13 +34,6 @@ export const SafariStart = ({ go, dark, trackers, onCustomize }: { go: (u: strin
         <Section title={SF.fav} icon c={c}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", rowGap: 18, columnGap: 8 }}>
             {sites.map((s) => <Tile key={s.id} s={s} go={go} dark={dark} c={c} />)}
-          </div>
-        </Section>
-        <Section title={SF.privacy} c={c}>
-          <div style={{ background: card, borderRadius: 24, padding: "20px 18px", display: "flex", alignItems: "center", gap: 14 }}>
-            <svg width="26" height="30" viewBox="0 0 24 28" fill="currentColor"><path d="M12 1l9 3.5v8.2c0 6-4 10.4-9 12.3C7 23.100 3 18.700 3 12.700V4.500z" /></svg>
-            <div style={{ fontSize: 26, fontWeight: 500 }}>{trackers}</div>
-            <div style={{ fontSize: 17, lineHeight: 1.3, flex: 1 }}>{SF.trackers}</div>
           </div>
         </Section>
         <div style={{ display: "flex", justifyContent: "center", marginTop: 30 }}>
