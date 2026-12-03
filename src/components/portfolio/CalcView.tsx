@@ -38,6 +38,8 @@ export default function CalcView() {
   const dark = useStore((st) => st.dark);
   const [hist, setHist] = useState<{ q: string; r: string }[]>([]);
   const [panel, setPanel] = useState<"" | "hist" | "mode">("");
+  const [shownPanel, setShownPanel] = useState<"hist" | "mode">("hist"); // keeps the content while the menu animates out
+  const toggle = (k: "hist" | "mode") => { if (panel === k) setPanel(""); else { setShownPanel(k); setPanel(k); } };
 
   const clearAll = () => { setDisp("0"); setAcc(null); setOp(null); setFresh(true); setHl(null); setLast(null); };
 
@@ -104,16 +106,15 @@ export default function CalcView() {
   return (
     <div className="h-full relative" style={{ background: C.bg, color: fg, fontFamily: FONT, display: "flex", flexDirection: "column", justifyContent: "flex-end", paddingInline: 20, paddingBottom: "calc(env(safe-area-inset-bottom) + 24px)", transition: "background .3s" }}>
       <div style={{ position: "absolute", left: 20, right: 20, top: `calc(${TOP} + 14px)`, display: "flex", justifyContent: "space-between", zIndex: 3 }}>
-        <button aria-label="History" onClick={() => setPanel(panel === "hist" ? "" : "hist")} style={glassBtn}>
+        <button aria-label="History" onClick={() => toggle("hist")} style={glassBtn}>
           <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4.2 13a8.8 8.8 0 1 0 2.9-6.5" /><path d="M3.6 4.6v4.4h4.4" /><path d="M13 8v5.4l3.4 2" /></svg>
         </button>
-        <button aria-label="Mode" onClick={() => setPanel(panel === "mode" ? "" : "mode")} style={glassBtn}>
+        <button aria-label="Mode" onClick={() => toggle("mode")} style={glassBtn}>
           <svg width="24" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><rect x="4.5" y="2.8" width="15" height="20.4" rx="3.2" /><rect x="7.6" y="6" width="8.8" height="3.8" rx="1" /><g fill="currentColor" stroke="none"><circle cx="8.6" cy="13.6" r="1.1" /><circle cx="12" cy="13.6" r="1.1" /><circle cx="15.4" cy="13.6" r="1.1" /><circle cx="8.6" cy="17" r="1.1" /><circle cx="12" cy="17" r="1.1" /><circle cx="15.4" cy="17" r="1.1" /><circle cx="8.6" cy="20.2" r="1.1" /><circle cx="12" cy="20.2" r="1.1" /><circle cx="15.4" cy="20.2" r="1.1" /></g></svg>
         </button>
       </div>
-      {panel && (
-        <div style={sheetStyle(C, `calc(${TOP} + 74px)`)}>
-          {panel === "mode" ? (
+      <div aria-hidden={!panel} style={sheetStyle(C, `calc(${TOP} + 70px)`, shownPanel === "hist" ? "left" : "right", !!panel)}>
+          {shownPanel === "mode" ? (
             <div style={{ display: "flex", justifyContent: "space-between", paddingBlock: 12, fontSize: 17 }}><span>Basic</span><span style={{ color: "#ff9500" }}>{"\u2713"}</span></div>
           ) : hist.length === 0 ? (
             <div style={{ paddingBlock: 14, fontSize: 15, color: C.sub }}>No history yet</div>
@@ -124,7 +125,6 @@ export default function CalcView() {
             </div>
           ))}
         </div>
-      )}
       <div
         aria-label="Display"
         onClick={() => setPanel("")}

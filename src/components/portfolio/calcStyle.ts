@@ -9,5 +9,12 @@ export const palette = (dark: boolean) => dark
 export type Pal = ReturnType<typeof palette>;
 
 export const glassBtnStyle = (C: Pal): React.CSSProperties => ({ width: 48, height: 48, borderRadius: 24, display: "flex", alignItems: "center", justifyContent: "center", background: C.btn, boxShadow: `inset 0 1px 0 ${C.glow}, inset 0 0 0 .5px ${C.rim}, 0 2px 10px rgba(0,0,0,${C.sh})`, border: 0, color: C.fg, WebkitTapHighlightColor: "transparent" });
-export const sheetStyle = (C: Pal, top: string): React.CSSProperties => ({ position: "absolute", left: 20, right: 20, top, zIndex: 3, borderRadius: 22, background: C.sheet, boxShadow: `inset 0 0 0 .5px ${C.rim}, 0 12px 40px rgba(0,0,0,${C.shSheet})`, paddingBlock: 6, paddingInline: 18, maxHeight: 300, overflow: "auto" });
+// iOS-style menu pop: scales and fades from the button it belongs to, springs open, closes faster.
+export const sheetStyle = (C: Pal, top: string, side: "left" | "right", open: boolean): React.CSSProperties => ({
+  position: "absolute", [side]: 20, top, zIndex: 3, width: side === "left" ? 280 : 230, borderRadius: 24, background: C.sheet,
+  boxShadow: `inset 0 0 0 .5px ${C.rim}, 0 12px 40px rgba(0,0,0,${C.shSheet})`, paddingBlock: 6, paddingInline: 18, maxHeight: 320, overflow: "auto",
+  transformOrigin: `top ${side}`,
+  opacity: open ? 1 : 0, transform: open ? "scale(1)" : "scale(.35)", pointerEvents: open ? "auto" : "none",
+  transition: open ? "transform .5s cubic-bezier(.3,1.4,.5,1), opacity .18s ease-out" : "transform .2s cubic-bezier(.4,0,1,1), opacity .16s ease-in"
+});
 export const keyShadow = (C: Pal, kind: string) => `inset 0 1px 0 ${kind === "op" ? "rgba(255,255,255,.35)" : C.glow}, inset 0 0 0 .5px ${C.rim}, 0 3px 10px rgba(0,0,0,${C.sh * 0.9})`;
