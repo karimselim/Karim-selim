@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { TOP, BAR_BOTTOM } from "./IosGlass";
-import ClockFace from "./ClockFace";
 import AlarmSheet from "./AlarmSheet";
 import { split12, toggleAlarm, useAlarmState, type Alarm } from "./alarmStore";
 
@@ -78,9 +77,6 @@ const scrollStyle = { paddingTop: TOP, paddingBottom: "150px", WebkitOverflowScr
 const WorldClock = ({ now }: { now: Date }) => (
   <div className={scrollCls} style={scrollStyle}>
     <div className="px-5 pb-2 text-[34px] font-bold tracking-tight">World Clock</div>
-    <div className="flex justify-center px-5 pb-5">
-      <div style={{ width: "66%", maxWidth: 240 }}><ClockFace now={now} /></div>
-    </div>
     <div className="mx-4 rounded-[26px] overflow-hidden ios-card ios-card-dark">
       {CITIES.map((c, i) => (
         <div key={c.tz} className={`flex items-center justify-between px-5 py-3.5 ${i ? "border-t border-white/8" : ""}`}>

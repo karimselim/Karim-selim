@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import ClockFace from "./ClockFace";
+
 // Own-drawn app icons for home page 2 (Calendar, Reminders-style Skills, Clock, Calculator).
 // Drawn from scratch as SVG in an iOS-like style: full-bleed art, the 60px slot rounds the corners.
 // Not Apple's artwork and not from an icon pack.
@@ -46,32 +49,15 @@ export const RemindersIcon = () => (
   </svg>
 );
 
+// The clock face Karim picked, as the app icon: white face, black ticks and hands, orange second
+// hand, ticking once a second like the real one.
 export const ClockAppIcon = () => {
-  const d = new Date();
-  const h = ((d.getHours() % 12) + d.getMinutes() / 60) * 30;
-  const m = d.getMinutes() * 6;
-  const s = d.getSeconds() * 6;
-  const nums = Array.from({ length: 12 }, (_, i) => {
-    const a = ((i + 1) * 30 * Math.PI) / 180;
-    return { n: i + 1, x: 30 + Math.sin(a) * 19.5, y: 30 - Math.cos(a) * 19.5 + 2.2 };
-  });
-  return (
-    <svg viewBox="0 0 60 60" style={svg} role="img" aria-label="Clock">
-      <rect width="60" height="60" fill="#000" />
-      {Array.from({ length: 60 }).map((_, i) => (
-        <line key={i} x1="30" y1={i % 5 === 0 ? 3.2 : 3.6} x2="30" y2={i % 5 === 0 ? 5.4 : 4.9} stroke={i % 5 === 0 ? "#fff" : "#8e8e93"} strokeWidth={i % 5 === 0 ? 1 : .6} transform={`rotate(${i * 6} 30 30)`} />
-      ))}
-      {nums.map((o) => (
-        <text key={o.n} x={o.x} y={o.y} textAnchor="middle" fontSize="6.4" fontWeight="500" fill="#fff" fontFamily={FONT}>{o.n}</text>
-      ))}
-      <line x1="30" y1="31.5" x2="30" y2="19" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" transform={`rotate(${h} 30 30)`} />
-      <line x1="30" y1="31.5" x2="30" y2="11" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" transform={`rotate(${m} 30 30)`} />
-      <line x1="30" y1="34" x2="30" y2="9.5" stroke="#ff9f0a" strokeWidth=".9" strokeLinecap="round" transform={`rotate(${s} 30 30)`} />
-      <circle cx="30" cy="30" r="1.9" fill="#ff9f0a" />
-      <circle cx="30" cy="30" r=".7" fill="#000" />
-      <Gloss id="g-clk" />
-    </svg>
-  );
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const i = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(i);
+  }, []);
+  return <ClockFace now={now} />;
 };
 
 export const CalcAppIcon = () => (
