@@ -18,7 +18,7 @@ const bear: BearData[] = [
     icon: "i-octicon:repo",
     md: [
       { id: "vendure-testing", title: "Vendure Testing", file: "markdown/vendure-testing.md", icon: "i-ri:test-tube-line", excerpt: "UI and API test suite for an e-commerce storefront, run in CI...", link: "https://github.com/karimselim/Vendure-Testing" },
-      { id: "mosdev", title: "MOSDEV Admin Dashboard", file: "markdown/mosdev.md", icon: "i-ri:dashboard-line", excerpt: "Quality for the admin dashboard of a company in the UAE..." },
+      { id: "mosdev", title: "MOSDEV CRM Platform", file: "markdown/mosdev.md", icon: "i-ri:dashboard-line", excerpt: "Quality for the CRM platform of a company in the UAE..." },
       { id: "again-please", title: "Again Please", file: "markdown/again-please.md", icon: "i-ri:recycle-line", excerpt: "Quality for a consumer site where people scan cups and get rewarded..." },
       { id: "coffee-nation", title: "Coffee Nation", file: "markdown/coffee-nation.md", icon: "i-ri:cup-line", excerpt: "A coffee shop web app with Playwright tests in CI...", link: "https://cofee-nation.vercel.app/" }
     ]

@@ -75,15 +75,15 @@ export const projects: Project[] = [
     slug: "mosdev",
     index: "02",
     kind: "QA of a real product",
-    title: "MOSDEV Admin Dashboard",
-    summary: "Quality for the admin dashboard of a company in the UAE, as the only tester.",
+    title: "MOSDEV CRM Platform",
+    summary: "Quality for the CRM platform of a company in the UAE, as the only tester.",
     chips: ["Manual testing", "Test cases", "Jira", "Bug reports"],
     stats: [
       { value: "189", label: "test cases" },
       { value: "121", label: "bugs reported" },
     ],
     problem:
-      "MOSDEV is the admin dashboard of a company in the UAE. Staff use it to create products, assets and users, manage location information, scan many products at once, handle invoices and more. I was the only tester in the company and owned quality for it, and I took part in management meetings with the operations manager, the head of engineering and the CEO.",
+      "MOSDEV is the CRM platform of a company in the UAE. Staff use it to create products, assets and users, manage location information, scan many products at once, handle invoices and more. I was the only tester in the company and owned quality for it, and I took part in management meetings with the operations manager, the head of engineering and the CEO.",
     tested: [
       "Creating products, assets and users, and the forms behind them.",
       "Location information.",
@@ -92,7 +92,7 @@ export const projects: Project[] = [
       "Dashboard figures and the data returned by the backend.",
     ],
     tools: ["Jira"],
-    note: "I wrote test cases for each feature, every one starting with \"Verify ...\". I reported bugs in Jira with steps to reproduce and screenshots, and re-tested each fix. The dashboard is a private tool behind a login, so there is no public link. Names, addresses and ticket numbers are left out on purpose.",
+    note: "I wrote test cases for each feature, every one starting with \"Verify ...\". I reported bugs in Jira with steps to reproduce and screenshots, and re-tested each fix. The platform is a private tool behind a login, so there is no public link. Names, addresses and ticket numbers are left out on purpose.",
     bugsTitle: "A selection of the bugs I reported",
     bugs: [
       { severity: "High", title: "Dashboard info icon fetches data using the wrong date range" },
@@ -115,7 +115,7 @@ export const projects: Project[] = [
       { value: "180", label: "bugs reported" },
     ],
     problem:
-      "Again Please is the consumer site of a company in the UAE. People scan cups, return them and are rewarded for it. I was the only tester in the company and owned quality for it, next to the admin dashboard.",
+      "Again Please is the consumer site of a company in the UAE. People scan cups, return them and are rewarded for it. I was the only tester in the company and owned quality for it, next to the CRM platform.",
     tested: [
       "Scanning cups and counting each scan once.",
       "Signup, login and the instant reward.",

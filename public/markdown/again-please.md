@@ -9,7 +9,7 @@ Quality for a consumer site where people scan cups, return them and get rewarded
 
 ## The problem
 
-Again Please is the consumer site of a company in the UAE. People scan cups, return them and are rewarded for it. I was the only tester in the company and owned quality for it, next to the admin dashboard.
+Again Please is the consumer site of a company in the UAE. People scan cups, return them and are rewarded for it. I was the only tester in the company and owned quality for it, next to the CRM platform.
 
 ## What I tested
 

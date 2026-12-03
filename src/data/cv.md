@@ -38,6 +38,6 @@ QA engineer who tests manually and automates with Playwright and TypeScript. I w
 ## Projects
 
 - **Vendure Testing**: UI and API test suite for an e-commerce storefront, run in CI.
-- **MOSDEV Admin Dashboard**: Quality for the admin dashboard of a company in the UAE, as the only tester.
+- **MOSDEV CRM Platform**: Quality for the CRM platform of a company in the UAE, as the only tester.
 - **Again Please**: Quality for a consumer site where people scan cups, return them and get rewarded.
 - **Coffee Nation**: A coffee shop web app I built, with Playwright end-to-end tests running in CI.

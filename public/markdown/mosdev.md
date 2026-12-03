@@ -1,15 +1,15 @@
-# MOSDEV Admin Dashboard
+# MOSDEV CRM Platform
 
 *QA of a real product*
 
-Quality for the admin dashboard of a company in the UAE, as the only tester.
+Quality for the CRM platform of a company in the UAE, as the only tester.
 
 - **189** test cases
 - **121** bugs reported
 
 ## The problem
 
-MOSDEV is the admin dashboard of a company in the UAE. Staff use it to create products, assets and users, manage location information, scan many products at once, handle invoices and more. I was the only tester in the company and owned quality for it, and I took part in management meetings with the operations manager, the head of engineering and the CEO.
+MOSDEV is the CRM platform of a company in the UAE. Staff use it to create products, assets and users, manage location information, scan many products at once, handle invoices and more. I was the only tester in the company and owned quality for it, and I took part in management meetings with the operations manager, the head of engineering and the CEO.
 
 ## What I tested
 
@@ -23,7 +23,7 @@ MOSDEV is the admin dashboard of a company in the UAE. Staff use it to create pr
 
 - Jira
 
-I wrote test cases for each feature, every one starting with "Verify ...". I reported bugs in Jira with steps to reproduce and screenshots, and re-tested each fix. The dashboard is a private tool behind a login, so there is no public link. Names, addresses and ticket numbers are left out on purpose.
+I wrote test cases for each feature, every one starting with "Verify ...". I reported bugs in Jira with steps to reproduce and screenshots, and re-tested each fix. The platform is a private tool behind a login, so there is no public link. Names, addresses and ticket numbers are left out on purpose.
 
 ## A selection of the bugs I reported
 
