@@ -44,9 +44,9 @@ export default function ClockFace({ now }: { now: Date }) {
         <line x1="100" y1="100" x2="100" y2="24" stroke="#000" strokeWidth="6.5" strokeLinecap="round" />
       </g>
       <g transform={`rotate(${s * 6} 100 100)`}>
-        <line x1="100" y1="112" x2="100" y2="20" stroke="#ff9f0a" strokeWidth="2.4" strokeLinecap="round" />
+        <line x1="100" y1="112" x2="100" y2="20" stroke="#ff9f0a" strokeWidth="2.2" strokeLinecap="round" />
       </g>
-      <circle cx="100" cy="100" r="4.5" fill="#ff9f0a" />
+      <circle cx="100" cy="100" r="3.6" fill="#ff9f0a" />
     </svg>
   );
 }
