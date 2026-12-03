@@ -21,3 +21,7 @@ pnpm build
 - `pnpm build` must pass, and the main chunk should stay small (about 300 KB, 97 KB gzip at the time of writing). Check the size lines in the build output.
 - Open every app at 390px and 1440px, in light and dark.
 - Run axe-core on the laptop login screen, the laptop desktop and the phone home. All three were at 0 issues when this was written.
+
+## End-to-end tests
+
+`pnpm test` builds the site and runs the Playwright suite in Chromium, Firefox and WebKit: phone apps open, page dots, the calculator, laptop login and windows, accessibility on the login screen, and a check that the case-study text matches the CV. First run: `pnpm exec playwright install --with-deps`.
