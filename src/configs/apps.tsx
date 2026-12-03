@@ -32,8 +32,8 @@ const SettingsView = lazy(() => loaders.IosViews().then((m) => ({ default: m.Set
 export const preloadApps = () => {
   const run = () => Object.values(loaders).forEach((l) => l().catch(() => undefined));
   const w = window as any;
-  if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 4000 });
-  else setTimeout(run, 2500);
+  if (w.requestIdleCallback) setTimeout(() => w.requestIdleCallback(run, { timeout: 4000 }), 3000);
+  else setTimeout(run, 5000);
 };
 
 const Vs = () => (
