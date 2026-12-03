@@ -7,6 +7,7 @@ import { isPhoneViewport } from "~/utils/phone";
 import Boot from "~/pages/Boot";
 import FullscreenBanner from "~/components/portfolio/FullscreenBanner";
 import PhoneNotice from "~/components/portfolio/PhoneNotice";
+import { preloadApps } from "~/configs/apps";
 
 import "@unocss/reset/tailwind.css";
 import "uno.css";
@@ -88,3 +89,6 @@ root.render(
     {isPhoneViewport() ? <PhoneNotice /> : <FullscreenBanner />}
   </React.StrictMode>
 );
+
+if (document.readyState === "complete") preloadApps();
+else window.addEventListener("load", preloadApps, { once: true });

@@ -1,12 +1,40 @@
+import { lazy } from "react";
 import type { AppsData } from "~/types";
-import MailView from "~/components/portfolio/MailView";
-import CvView from "~/components/portfolio/CvView";
-import BooksApp from "~/components/portfolio/BooksApp";
-import CalcView from "~/components/portfolio/CalcView";
-import ClockView from "~/components/portfolio/ClockView";
-import { CalendarView, NotesView } from "~/components/portfolio/IosViews";
-import SkillsView from "~/components/portfolio/SkillsView";
 import { CalIcon, RemindersIcon, ClockAppIcon, CalcAppIcon } from "~/components/portfolio/PageIcons";
+
+// App windows load on demand so the first paint ships only the shell. preloadApps() warms them when the browser is idle.
+const loaders = {
+  Bear: () => import("~/components/apps/Bear"),
+  Safari: () => import("~/components/apps/Safari"),
+  Typora: () => import("~/components/apps/Typora"),
+  Terminal: () => import("~/components/apps/Terminal"),
+  MailView: () => import("~/components/portfolio/MailView"),
+  CvView: () => import("~/components/portfolio/CvView"),
+  BooksApp: () => import("~/components/portfolio/BooksApp"),
+  CalcView: () => import("~/components/portfolio/CalcView"),
+  ClockView: () => import("~/components/portfolio/ClockView"),
+  SkillsView: () => import("~/components/portfolio/SkillsView"),
+  IosViews: () => import("~/components/portfolio/IosViews")
+};
+const Bear = lazy(loaders.Bear);
+const Safari = lazy(loaders.Safari);
+const Typora = lazy(loaders.Typora);
+const Terminal = lazy(loaders.Terminal);
+const MailView = lazy(loaders.MailView);
+const CvView = lazy(loaders.CvView);
+const BooksApp = lazy(loaders.BooksApp);
+const CalcView = lazy(loaders.CalcView);
+const ClockView = lazy(loaders.ClockView);
+const SkillsView = lazy(loaders.SkillsView);
+const CalendarView = lazy(() => loaders.IosViews().then((m) => ({ default: m.CalendarView })));
+const SettingsView = lazy(() => loaders.IosViews().then((m) => ({ default: m.SettingsView })));
+
+export const preloadApps = () => {
+  const run = () => Object.values(loaders).forEach((l) => l().catch(() => undefined));
+  const w = window as any;
+  if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 4000 });
+  else setTimeout(run, 2500);
+};
 
 const Vs = () => (
   <iframe
