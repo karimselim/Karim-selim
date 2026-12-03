@@ -1,0 +1,94 @@
+import { NOTICE } from "./phoneNoticeText";
+
+const SHOW_MS = 6500;
+
+export default function PhoneNotice() {
+  const dark = useStore((st) => st.dark);
+  const [show, setShow] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const el = useRef<HTMLDivElement>(null);
+  const start = useRef<number | null>(null);
+  const moved = useRef(0);
+  const t0 = useRef(0);
+
+  useEffect(() => {
+    let a: ReturnType<typeof setTimeout>;
+    try { if (sessionStorage.getItem("phone-notice")) return; sessionStorage.setItem("phone-notice", "1"); } catch { /* private mode */ }
+    a = setTimeout(() => { setShow(true); requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true))); }, 900);
+    return () => clearTimeout(a);
+  }, []);
+  useEffect(() => {
+    if (!visible) return;
+    const t = setTimeout(() => setVisible(false), SHOW_MS);
+    return () => clearTimeout(t);
+  }, [visible]);
+  useEffect(() => {
+    if (!visible && show) { const t = setTimeout(() => setShow(false), 600); return () => clearTimeout(t); }
+  }, [visible, show]);
+
+  if (!show) return null;
+  const fg = dark ? "#fff" : "#000";
+  const sub = dark ? "rgba(235,235,245,.6)" : "rgba(60,60,67,.6)";
+  return (
+    <div
+      ref={el}
+      role="status"
+      aria-live="polite"
+      style={{
+        position: "fixed", zIndex: 9999, left: 8, right: 8, top: "max(env(safe-area-inset-top), 8px)", touchAction: "none",
+        transform: visible ? "translateY(0)" : "translateY(-150%)",
+        opacity: visible ? 1 : 0,
+        transition: "transform .5s cubic-bezier(.2,.9,.25,1), opacity .3s cubic-bezier(.4,0,.2,1)"
+      }}
+      onPointerDown={(e) => {
+        start.current = e.clientY; moved.current = 0; t0.current = performance.now();
+        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        if (start.current === null || !el.current) return;
+        const dy = e.clientY - start.current;
+        moved.current = Math.max(moved.current, Math.abs(dy));
+        el.current.style.transition = "none";
+        el.current.style.transform = `translateY(${dy < 0 ? dy : Math.pow(dy, 0.7)}px)`;
+      }}
+      onPointerUp={(e) => {
+        if (start.current === null || !el.current) return;
+        const dy = e.clientY - start.current;
+        const v = dy / Math.max(1, performance.now() - t0.current);
+        start.current = null;
+        if (moved.current < 6 || dy < -24 || v < -0.5) {
+          el.current.style.transition = "transform .32s cubic-bezier(.3,.7,.4,1), opacity .32s cubic-bezier(.4,0,.2,1)";
+          el.current.style.transform = "translateY(-160%)";
+          el.current.style.opacity = "0";
+          setTimeout(() => setVisible(false), 320);
+        } else {
+          el.current.style.transition = "transform .5s cubic-bezier(.34,1.56,.64,1)";
+          el.current.style.transform = "translateY(0)";
+        }
+      }}
+      onPointerCancel={() => {
+        start.current = null;
+        if (el.current) { el.current.style.transition = "transform .5s cubic-bezier(.34,1.56,.64,1)"; el.current.style.transform = "translateY(0)"; }
+      }}
+    >
+      <div
+        style={{
+          display: "flex", gap: 12, alignItems: "flex-start", borderRadius: 26, padding: "12px 16px",
+          background: dark ? "rgba(44,44,46,.72)" : "rgba(246,246,248,.74)",
+          backdropFilter: "blur(30px) saturate(1.8)", WebkitBackdropFilter: "blur(30px) saturate(1.8)",
+          boxShadow: dark ? "0 8px 30px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.14)" : "0 8px 30px rgba(0,0,0,.2), inset 0 0 0 .5px rgba(255,255,255,.7)",
+          color: fg
+        }}
+      >
+        <img src="logo/logo192.png" alt="" style={{ width: 38, height: 38, borderRadius: 9, flexShrink: 0, marginTop: 2 }} />
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+            <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.25 }}>{NOTICE.title}</span>
+            <span style={{ fontSize: 13, color: sub }}>{NOTICE.when}</span>
+          </div>
+          <div style={{ fontSize: 15, lineHeight: 1.3, opacity: 0.9 }}>{NOTICE.body}</div>
+        </div>
+      </div>
+    </div>
+  );
+}

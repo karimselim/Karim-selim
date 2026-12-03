@@ -6,6 +6,7 @@ import Login from "~/pages/Login";
 import { isPhoneViewport } from "~/utils/phone";
 import Boot from "~/pages/Boot";
 import FullscreenBanner from "~/components/portfolio/FullscreenBanner";
+import PhoneNotice from "~/components/portfolio/PhoneNotice";
 
 import "@unocss/reset/tailwind.css";
 import "uno.css";
@@ -84,6 +85,6 @@ const root = createRoot(rootElement);
 root.render(
   <React.StrictMode>
     <App />
-    {!isPhoneViewport() && <FullscreenBanner />}
+    {isPhoneViewport() ? <PhoneNotice /> : <FullscreenBanner />}
   </React.StrictMode>
 );
