@@ -104,9 +104,9 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
         <Page list={p1} open={open} moved={moved} />
         <Page list={p2} open={open} moved={moved} />
       </div>
-      <div className="absolute inset-x-0 flex justify-center gap-2" style={{ bottom: "calc(env(safe-area-inset-bottom) + 26px)" }}>
+      <div className="absolute inset-x-0 flex justify-center" style={{ bottom: "calc(env(safe-area-inset-bottom) + 18px)" }}>
         {[0, 1].map((i) => (
-          <button key={i} aria-label={`Page ${i + 1}`} onClick={() => setPage(i)} style={{ width: 8, height: 8, borderRadius: 4, background: i === page ? "#fff" : "rgba(255,255,255,.4)", transition: "background .2s", padding: 0 }} />
+          <button key={i} aria-label={`Page ${i + 1}`} onClick={() => setPage(i)} style={{ width: 24, height: 24, padding: 8, borderRadius: 12, backgroundClip: "content-box", backgroundColor: i === page ? "#fff" : "rgba(255,255,255,.4)", transition: "background-color .2s", boxSizing: "border-box", border: 0 }} />
         ))}
       </div>
     </div>
