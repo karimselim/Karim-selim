@@ -32,7 +32,7 @@ const dayDiff = (tz: string, now: Date) => {
 };
 
 const TabIcon = ({ id, active }: { id: Tab; active: boolean }) => {
-  const c = active ? "#ff9f0a" : "rgba(255,255,255,.85)";
+  const c = active ? "#ff9f0a" : "currentColor";
   const common = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: c, strokeWidth: 1.7, strokeLinecap: "round" as const };
   if (id === "world")
     return (
@@ -82,7 +82,7 @@ const WorldClock = ({ now }: { now: Date }) => (
       {CITIES.map((c, i) => (
         <div key={c.tz} className={`flex items-center justify-between px-5 py-3.5 ${i ? "border-t border-white/8" : ""}`}>
           <div>
-            <div className="text-[13px]" style={{ color: "rgba(255,255,255,.55)" }}>{c.note ?? `${dayDiff(c.tz, now)}, ${offsetText(c.tz, now)}`}</div>
+            <div className="text-[13px]" style={{ color: "var(--ck-sub)" }}>{c.note ?? `${dayDiff(c.tz, now)}, ${offsetText(c.tz, now)}`}</div>
             <div className="text-[22px]">{c.name}</div>
           </div>
           <div className="tabular-nums leading-none flex items-baseline gap-1.5"><span className="text-[44px] font-extralight">{timeIn(c.tz, now).replace(/ [AP]M$/, "")}</span><span className="text-[20px] font-light text-white/80">{timeIn(c.tz, now).slice(-2)}</span></div>
@@ -159,7 +159,7 @@ const Alarms = ({ now }: { now: Date }) => {
         ))}
       </div>
       {ringing && (
-        <div className="fixed inset-0 z-20 flex flex-col items-center justify-center gap-3" style={{ background: "rgba(0,0,0,.72)", backdropFilter: "blur(28px)", WebkitBackdropFilter: "blur(28px)" }}>
+        <div className="clock-d fixed inset-0 z-20 flex flex-col items-center justify-center gap-3" style={{ background: "rgba(0,0,0,.72)", backdropFilter: "blur(28px)", WebkitBackdropFilter: "blur(28px)" }}>
           <div className="text-white/70 text-[15px]">Alarm</div>
           <div className="text-[84px] font-extralight tabular-nums leading-none">{split12(ringing.h, ringing.m).t}<span className="text-[34px] ml-2">{split12(ringing.h, ringing.m).p}</span></div>
           <div className="flex flex-col items-center gap-3 mt-8 w-full px-10">
@@ -221,7 +221,7 @@ const Stopwatch = () => {
       </div>
       <div className="mt-6 mx-4 rounded-[22px] overflow-hidden ios-card ios-card-dark">
         {laps.map((l, i) => (
-          <div key={i} className={`flex justify-between px-6 py-2.5 tabular-nums ${i ? "border-t border-white/8" : ""}`} style={{ color: "rgba(255,255,255,.8)" }}>
+          <div key={i} className={`flex justify-between px-6 py-2.5 tabular-nums ${i ? "border-t border-white/8" : ""}`} style={{ color: "var(--ck-sub2)" }}>
             <span>Lap {laps.length - i}</span>
             <span>{fmt2(Math.floor(l / 60000))}:{fmt2(Math.floor((l % 60000) / 1000))}.{fmt2(Math.floor((l % 1000) / 10))}</span>
           </div>
@@ -269,7 +269,7 @@ const Timers = () => {
         <>
           <div className="relative mt-6" style={{ width: 260, height: 260 }}>
             <svg width="260" height="260" viewBox="0 0 260 260" className="-rotate-90">
-              <circle cx="130" cy="130" r={R} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="6" />
+              <circle cx="130" cy="130" r={R} fill="none" stroke="var(--ck-ring)" strokeWidth="6" />
               <circle cx="130" cy="130" r={R} fill="none" stroke={done ? "#ff453a" : "#ff9f0a"} strokeWidth="6" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} style={{ transition: "stroke-dashoffset .9s linear" }} />
             </svg>
             <div className="absolute inset-0 flex-center text-6xl font-extralight tabular-nums">
@@ -295,8 +295,9 @@ export default function ClockView() {
   const [now, setNow] = useState(new Date());
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(i); }, []);
 
+  const dark = useStore((st) => st.dark);
   return (
-    <div className="h-full relative" style={{ background: "#000", color: "#fff" }}>
+    <div className={`h-full relative ${dark ? "" : "clock-l"}`} style={{ background: dark ? "#000" : "#f2f2f7", color: dark ? "#fff" : "#000", ["--ck-sub" as string]: dark ? "rgba(255,255,255,.55)" : "rgba(60,60,67,.6)", ["--ck-sub2" as string]: dark ? "rgba(255,255,255,.8)" : "rgba(60,60,67,.85)", ["--ck-ring" as string]: dark ? "rgba(255,255,255,.12)" : "rgba(120,120,128,.2)", ["--ck-sel" as string]: dark ? "rgba(255,255,255,.16)" : "rgba(120,120,128,.18)", ["--ck-tab" as string]: dark ? "rgba(255,255,255,.85)" : "rgba(0,0,0,.8)" }}>
       {cur === "world" && <WorldClock now={now} />}
       {cur === "alarms" && <Alarms now={now} />}
       {cur === "stopwatch" && <Stopwatch />}
@@ -306,7 +307,7 @@ export default function ClockView() {
           {TABS.map((it) => {
             const on = cur === it.id;
             return (
-              <button key={it.id} aria-label={it.label} aria-pressed={on} onClick={() => setCur(it.id)} style={{ flex: 1, height: 58, borderRadius: 28, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, background: on ? "rgba(255,255,255,.16)" : "transparent", color: on ? "#ff9f0a" : "rgba(255,255,255,.85)", fontSize: 10.5, fontWeight: 600, transition: "background .2s, color .2s", WebkitTapHighlightColor: "transparent" }}>
+              <button key={it.id} aria-label={it.label} aria-pressed={on} onClick={() => setCur(it.id)} style={{ flex: 1, height: 58, borderRadius: 28, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, background: on ? "var(--ck-sel)" : "transparent", color: on ? "#ff9f0a" : "var(--ck-tab)", fontSize: 10.5, fontWeight: 600, transition: "background .2s, color .2s", WebkitTapHighlightColor: "transparent" }}>
                 <TabIcon id={it.id} active={on} />
                 <span style={{ whiteSpace: "nowrap" }}>{it.label}</span>
               </button>
