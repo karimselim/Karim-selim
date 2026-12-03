@@ -54,6 +54,19 @@ export default function Desktop(props: MacActions) {
 
   const { winWidth } = useWindowSize();
   const isPhone = isPhoneViewport();
+  // Crossing the phone/laptop breakpoint while the page is open: the windows have to change shape
+  // with the viewport, so the phone view maximizes whatever is open and the laptop view puts the
+  // windows back. Without this a Mac window (title bar, traffic lights) stayed on the phone view.
+  const wasPhone = useRef(isPhone);
+  useEffect(() => {
+    if (wasPhone.current === isPhone) return;
+    wasPhone.current = isPhone;
+    setState((prev) => {
+      const maxApps = { ...prev.maxApps };
+      for (const id of Object.keys(prev.showApps)) maxApps[id] = isPhone && !!prev.showApps[id];
+      return { ...prev, maxApps, hideDockAndTopbar: false, showLaunchpad: false, spotlight: false, currentTitle: isPhone ? prev.currentTitle : "Finder" };
+    });
+  }, [isPhone]);
   React.useEffect(() => { if (isPhone) initGlassLens(); }, [isPhone]);
   // alarms tick in the background, outside the Clock app, so they ring over any screen
   React.useEffect(() => (isPhone ? startAlarmEngine() : undefined), [isPhone]);
@@ -323,7 +336,9 @@ export default function Desktop(props: MacActions) {
 
   const renderAppWindows = () => {
     return apps.map((app) => {
-      if (app.desktop && state.showApps[app.id]) {
+      // laptop-only windows never render in the phone view, and phone-only apps never on the laptop
+      const fits = isPhone ? !app.laptopOnly : !app.phoneOnly;
+      if (app.desktop && state.showApps[app.id] && fits) {
         const props = {
           id: app.id,
           title: app.title,
