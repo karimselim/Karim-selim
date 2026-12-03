@@ -15,8 +15,10 @@ export const collectErrors = (page: Page) => {
   return errors;
 };
 
-export const openPhone = async (page: Page) => {
+export const openPhone = async (page: Page, opts: { welcome?: boolean } = {}) => {
   await page.setViewportSize(PHONE);
+  // the welcome sheet shows once per visit; most tests skip it
+  if (!opts.welcome) await page.addInitScript(() => sessionStorage.setItem("welcome-sheet", "done"));
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Case studies" })).toBeVisible();
 };
@@ -28,4 +30,9 @@ export const goHome = async (page: Page) => {
 export const openApp = async (page: Page, name: string) => {
   await goHome(page);
   await page.getByRole("button", { name, exact: true }).click();
+};
+
+// Switch the phone home page the way a swipe does (wakes the page dots, then the Search pill returns).
+export const toPage = async (page: Page, n: number) => {
+  await page.evaluate((i) => window.dispatchEvent(new CustomEvent("phone-page", { detail: i })), n);
 };

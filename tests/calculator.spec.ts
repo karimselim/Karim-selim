@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { goHome, openPhone } from "./helpers";
+import { goHome, openPhone, toPage } from "./helpers";
 
 const keys = async (page: Page, seq: string[]) => {
   for (const k of seq) await page.getByRole("button", { name: k, exact: true }).click();
@@ -10,7 +10,7 @@ test.describe("calculator", () => {
   test.beforeEach(async ({ page }) => {
     await openPhone(page);
     await goHome(page);
-    await page.getByRole("button", { name: "Page 2" }).click();
+    await toPage(page, 1);
     await page.getByRole("button", { name: "Calculator", exact: true }).click();
     await expect(display(page)).toBeVisible();
   });
