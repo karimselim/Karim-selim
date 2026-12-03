@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { TOP, BAR_BOTTOM } from "./IosGlass";
 import ClockFace from "./ClockFace";
-import { split12, toggleAlarm, useAlarmState } from "./alarmStore";
+import AlarmSheet from "./AlarmSheet";
+import { split12, toggleAlarm, useAlarmState, type Alarm } from "./alarmStore";
 
 type Tab = "world" | "alarms" | "stopwatch" | "timers";
 
@@ -94,13 +95,13 @@ const WorldClock = ({ now }: { now: Date }) => (
   </div>
 );
 
-const Alarms = ({ now }: { now: Date }) => {
+const Alarms = ({ now, onAdd, onEdit }: { now: Date; onAdd: () => void; onEdit: (a: Alarm) => void }) => {
   const { alarms } = useAlarmState();
   return (
     <div className={scrollCls} style={scrollStyle}>
       <div className="px-5 pb-2 flex items-center justify-between">
         <div className="text-[34px] font-bold tracking-tight">Alarms</div>
-        <button className="text-[#ff9f0a] text-[30px] leading-none font-light" aria-label="Add alarm">+</button>
+        <button className="text-[#ff9f0a] text-[30px] leading-none font-light" onClick={onAdd} aria-label="Add alarm">+</button>
       </div>
       <div className="mx-4 rounded-[26px] overflow-hidden ios-card ios-card-dark">
         {alarms.length === 0 && <div className="px-5 py-4 text-[15px]" style={{ color: "var(--ck-sub)" }}>No Alarms</div>}
@@ -110,14 +111,19 @@ const Alarms = ({ now }: { now: Date }) => {
           const st = until ? split12(until.getHours(), until.getMinutes()) : null;
           return (
             <div key={a.id} className={`flex items-center justify-between pl-5 pr-4 py-3 ${i ? "border-t border-white/8" : ""}`}>
-              <div className="text-left">
+              <button
+                aria-label={`Edit alarm ${t.t} ${t.p}`}
+                onClick={() => onEdit(a)}
+                className="text-left bg-transparent border-0 p-0"
+                style={{ WebkitTapHighlightColor: "transparent" }}
+              >
                 <span className={`text-[42px] font-extralight tabular-nums leading-none ${a.on ? "" : "text-white/35"}`}>{t.t}</span>
                 <span className={`ml-1 text-[20px] font-light ${a.on ? "" : "text-white/35"}`}>{t.p}</span>
                 <div className={`text-[13px] mt-1 ${a.on ? "text-white/55" : "text-white/35"}`}>
                   {a.label}
                   {st && <span className="text-[#ff9f0a]">{` \u00b7 Snoozed until ${st.t} ${st.p}`}</span>}
                 </div>
-              </div>
+              </button>
               <button
                 aria-label={a.on ? "Disable alarm" : "Enable alarm"}
                 onClick={() => toggleAlarm(a.id)}
@@ -244,6 +250,7 @@ const Timers = () => {
 
 export default function ClockView() {
   const [cur, setCur] = useState<Tab>("world");
+  const [sheet, setSheet] = useState<{ alarm?: Alarm } | null>(null);
   const [now, setNow] = useState(new Date());
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(i); }, []);
 
@@ -251,9 +258,10 @@ export default function ClockView() {
   return (
     <div className={`h-full relative ${dark ? "" : "clock-l"}`} style={{ background: dark ? "#000" : "#f2f2f7", color: dark ? "#fff" : "#000", ["--ck-sub" as string]: dark ? "rgba(255,255,255,.55)" : "rgba(60,60,67,.6)", ["--ck-sub2" as string]: dark ? "rgba(255,255,255,.8)" : "rgba(60,60,67,.85)", ["--ck-ring" as string]: dark ? "rgba(255,255,255,.12)" : "rgba(120,120,128,.2)", ["--ck-sel" as string]: dark ? "rgba(255,255,255,.16)" : "rgba(120,120,128,.18)", ["--ck-tab" as string]: dark ? "rgba(255,255,255,.85)" : "rgba(0,0,0,.8)" }}>
       {cur === "world" && <WorldClock now={now} />}
-      {cur === "alarms" && <Alarms now={now} />}
+      {cur === "alarms" && <Alarms now={now} onAdd={() => setSheet({})} onEdit={(a) => setSheet({ alarm: a })} />}
       {cur === "stopwatch" && <Stopwatch />}
       {cur === "timers" && <Timers />}
+      {sheet && <AlarmSheet alarm={sheet.alarm} onClose={() => setSheet(null)} />}
       <div className="absolute inset-x-0 flex justify-center z-10" style={{ bottom: BAR_BOTTOM }}>
         <div className="g26 g26-dark" style={{ margin: "0 18px", width: "calc(100% - 36px)", borderRadius: 34, padding: 6, display: "flex" }}>
           {TABS.map((it) => {
