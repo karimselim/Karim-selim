@@ -1,4 +1,5 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { HOLD_MS, pillStyle, searchLayer, dotsLayer, searchText, dotButton } from "./phoneHomeStyle";
 import { apps } from "~/configs";
 import type { AppsData } from "~/types";
 
@@ -42,6 +43,11 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
   const p2 = all.filter((a) => a.page === 2);
   const [page, setPage] = useState(0);
   const [dx, setDx] = useState<number | null>(null);
+  const [dots, setDots] = useState(false); // false: the Search pill, true: the page dots
+  const holdT = useRef<ReturnType<typeof setTimeout>>();
+  const wake = () => { clearTimeout(holdT.current); setDots(true); };
+  const rest = () => { clearTimeout(holdT.current); holdT.current = setTimeout(() => setDots(false), HOLD_MS); };
+  useEffect(() => () => clearTimeout(holdT.current), []);
   const st = useRef<{ x: number; y: number; dir: "" | "h" | "v" } | null>(null);
   const moved = useRef(false);
   const W = typeof window !== "undefined" ? window.innerWidth : 390;
@@ -63,6 +69,7 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
     }
     if (s.dir !== "h") return;
     moved.current = true;
+    wake();
     // rubber-band at the first and last page
     const over = (page === 0 && mx > 0) || (page === 1 && mx < 0);
     setDx(over ? mx * 0.25 : mx);
@@ -75,6 +82,7 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
       else if (dx > W * 0.18 && page === 1) setPage(0);
     }
     setDx(null);
+    if (s?.dir === "h") rest();
     setTimeout(() => { moved.current = false; }, 50);
   };
 
@@ -104,10 +112,18 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
         <Page list={p1} open={open} moved={moved} />
         <Page list={p2} open={open} moved={moved} />
       </div>
-      <div className="absolute inset-x-0 flex justify-center" style={{ bottom: "calc(env(safe-area-inset-bottom) + 18px)" }}>
-        {[0, 1].map((i) => (
-          <button key={i} aria-label={`Page ${i + 1}`} onClick={() => setPage(i)} style={{ width: 24, height: 24, padding: 8, borderRadius: 12, backgroundClip: "content-box", backgroundColor: i === page ? "#fff" : "rgba(255,255,255,.4)", transition: "background-color .2s", boxSizing: "border-box", border: 0 }} />
-        ))}
+      <div style={pillStyle}>
+        <div style={searchLayer(!dots)} aria-hidden="true">
+          <span style={searchText}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><circle cx="10" cy="10" r="6.5" /><path d="m15 15 6 6" /></svg>
+            Search
+          </span>
+        </div>
+        <div style={dotsLayer(dots)}>
+          {[0, 1].map((i) => (
+            <button key={i} aria-label={`Page ${i + 1}`} onClick={() => { wake(); setPage(i); rest(); }} style={dotButton(i === page)} />
+          ))}
+        </div>
       </div>
     </div>
   );
