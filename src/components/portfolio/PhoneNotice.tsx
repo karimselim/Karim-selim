@@ -3,7 +3,6 @@ import { NOTICE } from "./phoneNoticeText";
 const SHOW_MS = 6500;
 
 export default function PhoneNotice() {
-  const dark = useStore((st) => st.dark);
   const [show, setShow] = useState(false);
   const [visible, setVisible] = useState(false);
   const el = useRef<HTMLDivElement>(null);
@@ -32,8 +31,6 @@ export default function PhoneNotice() {
   }, [visible, show]);
 
   if (!show) return null;
-  const fg = dark ? "#fff" : "#000";
-  const sub = dark ? "rgba(235,235,245,.6)" : "rgba(60,60,67,.6)";
   return (
     <div
       ref={el}
@@ -78,20 +75,22 @@ export default function PhoneNotice() {
     >
       <div
         style={{
-          display: "flex", gap: 12, alignItems: "flex-start", borderRadius: 26, padding: "12px 16px",
-          background: dark ? "rgba(44,44,46,.72)" : "rgba(246,246,248,.74)",
+          display: "flex", gap: 12, alignItems: "flex-start", borderRadius: 28, padding: "12px 16px",
+          // the iOS 26 notification: dark glass in either theme, so the banner reads the same over
+          // the light and the dark wallpaper
+          background: "linear-gradient(rgba(34,34,38,.74), rgba(12,12,14,.84))",
           backdropFilter: "blur(30px) saturate(1.8)", WebkitBackdropFilter: "blur(30px) saturate(1.8)",
-          boxShadow: dark ? "0 8px 30px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.14)" : "0 8px 30px rgba(0,0,0,.2), inset 0 0 0 .5px rgba(255,255,255,.7)",
-          color: fg
+          boxShadow: "0 12px 34px rgba(0,0,0,.42), inset 0 0 0 .5px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.1)",
+          color: "#fff"
         }}
       >
         <img src="logo/logo192.png" alt="" style={{ width: 38, height: 38, borderRadius: 9, flexShrink: 0, marginTop: 2 }} />
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
             <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.25 }}>{NOTICE.title}</span>
-            <span style={{ fontSize: 13, color: sub }}>{NOTICE.when}</span>
+            <span style={{ fontSize: 13, color: "rgba(235,235,245,.55)" }}>{NOTICE.when}</span>
           </div>
-          <div style={{ fontSize: 15, lineHeight: 1.3, opacity: 0.9 }}>{NOTICE.body}</div>
+          <div style={{ fontSize: 15, lineHeight: 1.3, color: "rgba(255,255,255,.88)" }}>{NOTICE.body}</div>
         </div>
       </div>
     </div>
