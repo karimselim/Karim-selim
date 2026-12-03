@@ -69,11 +69,12 @@ export default function Launchpad({ show, toggleLaunchpad, openApp }: LaunchpadP
             <div key={`launchpad-${app.id}`} h="32 sm:36" flex="~ col">
               <a
                 className="mx-auto flex flex-col items-center"
-                href={app.link}
-                target="_blank"
+                href={app.link || "#"}
+                target={app.link ? "_blank" : undefined}
                 rel="noreferrer"
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (!app.link) e.preventDefault();
                   if (app.appId) {
                     e.preventDefault();
                     if (app.note) {
@@ -89,7 +90,7 @@ export default function Launchpad({ show, toggleLaunchpad, openApp }: LaunchpadP
                   }
                 }}
               >
-                <img className="w-14 sm:w-20" src={app.img} alt={app.title} title={app.title} draggable={false} style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,.35))" }} />
+                <img className="w-14 sm:w-20" src={app.img} alt={app.title} title={app.title} width={128} height={128} draggable={false} style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,.35))" }} />
                 <span m="t-2" text="white xs sm:sm center">
                   {app.title}
                 </span>
