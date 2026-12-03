@@ -55,7 +55,7 @@ export const projects: Project[] = [
       "GitHub Actions",
     ],
     note: "The CI workflow starts a fresh Vendure shop with a storefront, seeds a test user and runs the whole suite in a real browser. Along the way I logged 15 bugs in the shop: 1 Critical, 4 High, 4 Medium and 6 Low.",
-    bugsTitle: "Bugs found along the way",
+    bugsTitle: "A selection of the bugs I logged",
     bugs: [
       { severity: "Critical", title: "Login works without a password in API testing" },
       { severity: "High", title: "Same email can sign up many times" },
