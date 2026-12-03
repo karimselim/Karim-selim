@@ -70,9 +70,11 @@ interface WindowState {
   y: number;
 }
 
-const Btn = ({ bg, bd, onClick, children, disabled }: any) => (
+const Btn = ({ bg, bd, onClick, children, disabled, label }: any) => (
   <button
     className="tl-btn"
+    aria-label={label}
+    type="button"
     style={{ background: disabled ? "#ccc" : bg, borderColor: disabled ? "#bbb" : bd }}
     // act on press so the first click works even on a back window
     onMouseDown={(e) => {
@@ -100,13 +102,13 @@ const TrafficLights = ({ id, close, aspectRatio, max, setMax, setMin }: TrafficP
   const g = { width: 8, height: 8, viewBox: "0 0 8 8", className: "icon", fill: "none", strokeWidth: 1.3, strokeLinecap: "round" as const };
   return (
     <div className="traffic-lights flex flex-row absolute left-0 space-x-2 pl-2 mt-1.5">
-      <Btn bg="#ff5f57" bd="#e2463f" onClick={closeWindow}>
+      <Btn label="Close window" bg="#ff5f57" bd="#e2463f" onClick={closeWindow}>
         <svg {...g} stroke="#4d0000"><path d="M1.2 1.2l5.6 5.6M6.8 1.2L1.2 6.8" /></svg>
       </Btn>
-      <Btn bg="#febc2e" bd="#dfa123" onClick={() => setMin(id)} disabled={max}>
+      <Btn label="Minimize window" bg="#febc2e" bd="#dfa123" onClick={() => setMin(id)} disabled={max}>
         <svg {...g} stroke="#985600"><path d="M1 4h6" /></svg>
       </Btn>
-      <Btn bg="#28c840" bd="#1aab29" onClick={() => setMax(id)} disabled={disableMax}>
+      <Btn label="Zoom window" bg="#28c840" bd="#1aab29" onClick={() => setMax(id)} disabled={disableMax}>
         {max ? (
           <svg {...g} stroke="#006500"><path d="M1.2 4.8h2v2M6.8 3.2h-2v-2" /></svg>
         ) : (

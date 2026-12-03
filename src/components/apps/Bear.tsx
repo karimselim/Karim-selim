@@ -65,7 +65,7 @@ const Sidebar = ({ cur, setMidBar }: SidebarProps) => {
           <li
             key={`bear-sidebar-${item.id}`}
             className={`pl-6 h-8 mb-1 hstack cursor-default ${
-              cur === index ? "bg-red-500" : "bg-transparent"
+              cur === index ? "bg-red-600" : "bg-transparent"
             } ${cur === index ? "" : "hover:bg-gray-600"}`}
             onClick={() => setMidBar(item.md, index)}
           >
@@ -575,7 +575,7 @@ const Bear = ({ section }: { section?: number } = {}) => {
           setContent={setContent}
         />
       </div>
-      <div className="flex-1 overflow-auto" bg="gray-50 dark:gray-800">
+      <div className="flex-1 overflow-auto" bg="gray-50 dark:gray-800" tabIndex={0} role="region" aria-label="Note content">
         <Content contentID={state.contentID} contentURL={state.contentURL} />
       </div>
     </div>

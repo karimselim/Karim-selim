@@ -349,6 +349,8 @@ export default function Desktop(props: MacActions) {
 
   return (
     <div
+      role="main"
+      aria-label="Karim Selim portfolio"
       onClick={onBackground}
       onDoubleClick={onBackgroundDouble}
       onMouseDownCapture={(e) => {
