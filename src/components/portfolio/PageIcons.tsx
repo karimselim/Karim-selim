@@ -60,14 +60,30 @@ export const ClockAppIcon = () => {
   return <ClockFace now={now} />;
 };
 
+// The iOS 26 Calculator icon Karim picked: a light tile with a small dark calculator inside it,
+// grey number keys and an orange operator column. Drawn here, no Apple artwork.
 export const CalcAppIcon = () => (
   <svg viewBox="0 0 60 60" style={svg} role="img" aria-label="Calculator">
-    <rect width="60" height="60" fill="#1c1c1e" />
-    <rect x="8" y="8" width="44" height="12" rx="3" fill="#2c2c2e" />
-    <text x="49" y="17.6" textAnchor="end" fontSize="9" fontWeight="300" fill="#fff" fontFamily={FONT}>0</text>
+    <defs>
+      <linearGradient id="c-tile" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#ffffff" />
+        <stop offset="1" stopColor="#e5e5e8" />
+      </linearGradient>
+      <linearGradient id="c-body" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#5a5a5e" />
+        <stop offset="1" stopColor="#3b3b3e" />
+      </linearGradient>
+      <linearGradient id="c-disp" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#adadb2" />
+        <stop offset="1" stopColor="#6a6a6e" />
+      </linearGradient>
+    </defs>
+    <rect width="60" height="60" fill="url(#c-tile)" />
+    <rect x="16.4" y="8.6" width="28.6" height="43.5" rx="4.6" fill="url(#c-body)" />
+    <rect x="18.6" y="11.4" width="24.4" height="9.6" rx="2.4" fill="url(#c-disp)" />
     {[0, 1, 2].map((r) =>
-      [0, 1, 2, 3].map((c) => (
-        <rect key={`${r}${c}`} x={8 + c * 11.6} y={24 + r * 11.6} width="9.6" height="9.6" rx="4.8" fill={c === 3 ? "#ff9f0a" : r === 0 && c < 3 ? "#a5a5a5" : "#505052"} />
+      [0, 1, 2].map((c) => (
+        <circle key={`${r}${c}`} cx={22.9 + c * 8.1} cy={29.1 + r * 8.6} r="3.7" fill={c === 2 ? "#ff9f0a" : "#dcdce1"} />
       ))
     )}
     <Gloss id="g-calc" />
