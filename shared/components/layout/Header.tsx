@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { IconMenu2, IconX } from "@tabler/icons-react";
@@ -12,6 +12,35 @@ const navLinks = [
 
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  // The overlay covers the page, so the page underneath must not move and
+  // Escape must close it. Lenis keeps scrolling the window otherwise.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const lenis = (window as unknown as { __lenis?: { stop: () => void; start: () => void } })
+      .__lenis;
+    lenis?.stop();
+
+    const html = document.documentElement;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = html.style.overflow;
+    // Lenis scrolls the window, so the root element has to be locked too.
+    document.body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      lenis?.start();
+      document.body.style.overflow = previousBodyOverflow;
+      html.style.overflow = previousHtmlOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isMenuOpen]);
 
   return (
     <>
@@ -56,6 +85,9 @@ export const Header = () => {
             exit={{ opacity: 0, x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
             className="fixed inset-0 z-40 bg-black/95 flex flex-col items-center justify-center gap-12 md:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
           >
             <div className="flex flex-col items-center gap-8">
               {[{ name: "Home", href: "/" }, ...navLinks].map((link, i) => (

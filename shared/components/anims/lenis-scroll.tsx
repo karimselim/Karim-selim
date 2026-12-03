@@ -22,6 +22,8 @@ export const LenisScroll = () => {
     });
 
     lenisRef.current = lenis;
+    // Let overlays pause smooth scrolling while they cover the page.
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
 
     const updateLenis = (time: number) => {
@@ -35,6 +37,7 @@ export const LenisScroll = () => {
       gsap.ticker.remove(updateLenis);
       lenis.destroy();
       lenisRef.current = null;
+      delete (window as unknown as { __lenis?: Lenis }).__lenis;
     };
   }, []);
 
