@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { HOLD_MS, pillStyle, searchLayer, dotsLayer, searchText, dotButton } from "./phoneHomeStyle";
-import { apps } from "~/configs";
+import { apps, music } from "~/configs";
+import HomeMusic from "./portfolio/HomeMusic";
 import type { AppsData } from "~/types";
 
 // Phone home screen: app icons spread over the wallpaper in a grid, like iOS.
@@ -15,25 +16,28 @@ const Icon = ({ a }: { a: AppsData }) =>
     <img src={a.imgPhone ?? a.img} width={60} height={60} alt="" draggable={false} style={SLOT} />
   );
 
-const Page = ({ list, open, moved }: { list: AppsData[]; open: (id: string) => void; moved: React.MutableRefObject<boolean> }) => (
-  <div className="grid grid-cols-4 gap-y-6 px-4" style={{ width: "50%", alignContent: "start", paddingTop: "calc(env(safe-area-inset-top) + 48px)" }}>
-    {list.map((a) => (
-      <button
-        key={a.id}
-        aria-label={a.title}
-        className="flex flex-col items-center gap-1.5 bg-transparent border-0 p-0"
-        style={{ WebkitTapHighlightColor: "transparent" }}
-        onClick={(e) => {
-          e.stopPropagation();
-          if (moved.current) return;
-          if (a.link) window.open(a.link, "_blank", "noopener");
-          else open(a.id);
-        }}
-      >
-        <Icon a={a} />
-        <span className="text-[11px] text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,.6)" }}>{a.title}</span>
-      </button>
-    ))}
+const Page = ({ list, open, moved, children }: { list: AppsData[]; open: (id: string) => void; moved: React.MutableRefObject<boolean>; children?: React.ReactNode }) => (
+  <div style={{ width: "50%", position: "relative" }}>
+    <div className="grid grid-cols-4 gap-y-6 px-4" style={{ alignContent: "start", paddingTop: "calc(env(safe-area-inset-top) + 48px)" }}>
+      {list.map((a) => (
+        <button
+          key={a.id}
+          aria-label={a.title}
+          className="flex flex-col items-center gap-1.5 bg-transparent border-0 p-0"
+          style={{ WebkitTapHighlightColor: "transparent" }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (moved.current) return;
+            if (a.link) window.open(a.link, "_blank", "noopener");
+            else open(a.id);
+          }}
+        >
+          <Icon a={a} />
+          <span className="text-[11px] text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,.6)" }}>{a.title}</span>
+        </button>
+      ))}
+    </div>
+    {children}
   </div>
 );
 
@@ -115,7 +119,9 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
       }}
     >
       <div style={{ display: "flex", width: "200%", height: "100%", transform: `translate3d(${base}px,0,0)`, transition: dx === null ? "transform .4s cubic-bezier(.32,.72,0,1)" : "none" }}>
-        <Page list={p1} open={open} moved={moved} />
+        <Page list={p1} open={open} moved={moved}>
+          <HomeMusic title={music.title} artist={music.artist} cover={music.cover} audio={music.audio} />
+        </Page>
         <Page list={p2} open={open} moved={moved} />
       </div>
       <div style={pillStyle}>
