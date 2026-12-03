@@ -113,6 +113,8 @@ export default function CalcView() {
           <svg width="24" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><rect x="4.5" y="2.8" width="15" height="20.4" rx="3.2" /><rect x="7.6" y="6" width="8.8" height="3.8" rx="1" /><g fill="currentColor" stroke="none"><circle cx="8.6" cy="13.6" r="1.1" /><circle cx="12" cy="13.6" r="1.1" /><circle cx="15.4" cy="13.6" r="1.1" /><circle cx="8.6" cy="17" r="1.1" /><circle cx="12" cy="17" r="1.1" /><circle cx="15.4" cy="17" r="1.1" /><circle cx="8.6" cy="20.2" r="1.1" /><circle cx="12" cy="20.2" r="1.1" /><circle cx="15.4" cy="20.2" r="1.1" /></g></svg>
         </button>
       </div>
+      {/* tapping anywhere outside an open menu closes it, like iOS (the menu itself sits above this layer) */}
+      {panel && <div aria-hidden="true" onClick={() => setPanel("")} style={{ position: "absolute", inset: 0, zIndex: 2 }} />}
       <div aria-hidden={!panel} style={sheetStyle(C, `calc(${TOP} + 70px)`, shownPanel === "hist" ? "left" : "right", !!panel)}>
           {shownPanel === "mode" ? (
             <div style={{ display: "flex", justifyContent: "space-between", paddingBlock: 12, fontSize: 17 }}><span>Basic</span><span style={{ color: "#ff9500" }}>{"\u2713"}</span></div>
