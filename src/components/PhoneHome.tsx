@@ -58,7 +58,7 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
     window.addEventListener("phone-page", on);
     return () => window.removeEventListener("phone-page", on);
   }, []);
-  const st = useRef<{ x: number; y: number; dir: "" | "h" | "v" } | null>(null);
+  const st = useRef<{ x: number; y: number; dir: "" | "h" | "v"; t: number } | null>(null);
   const moved = useRef(false);
   const W = typeof window !== "undefined" ? window.innerWidth : 390;
 
@@ -66,7 +66,7 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
     const t = e.touches[0];
     moved.current = false;
     // keep the left-edge back swipe and the bottom exit swipe for the global gestures
-    st.current = t.clientX < 28 || t.clientY > window.innerHeight - 36 ? null : { x: t.clientX, y: t.clientY, dir: "" };
+    st.current = t.clientX < 28 || t.clientY > window.innerHeight - 36 ? null : { x: t.clientX, y: t.clientY, dir: "", t: performance.now() };
   };
   const move = (e: React.TouchEvent) => {
     const s = st.current;
@@ -88,8 +88,12 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
     const s = st.current;
     st.current = null;
     if (dx !== null && s?.dir === "h") {
-      if (dx < -W * 0.18 && page === 0) setPage(1);
-      else if (dx > W * 0.18 && page === 1) setPage(0);
+      // a light swipe is enough: a tenth of the screen, or a short quick flick
+      const v = Math.abs(dx) / Math.max(1, performance.now() - s.t);
+      const far = Math.abs(dx) > W * 0.09;
+      const flick = Math.abs(dx) > 14 && v > 0.45;
+      if ((far || flick) && dx < 0 && page === 0) setPage(1);
+      else if ((far || flick) && dx > 0 && page === 1) setPage(0);
     }
     setDx(null);
     if (s?.dir === "h") rest();
@@ -118,7 +122,7 @@ const PhoneHome = ({ open, active }: { open: (id: string) => void; active: boole
           : "transform .5s cubic-bezier(.32,.72,0,1), filter .4s ease, opacity .35s ease"
       }}
     >
-      <div style={{ display: "flex", width: "200%", height: "100%", transform: `translate3d(${base}px,0,0)`, transition: dx === null ? "transform .4s cubic-bezier(.32,.72,0,1)" : "none" }}>
+      <div style={{ display: "flex", width: "200%", height: "100%", transform: `translate3d(${base}px,0,0)`, transition: dx === null ? "transform .3s cubic-bezier(.32,.72,0,1)" : "none" }}>
         <Page list={p1} open={open} moved={moved}>
           <HomeMusic title={music.title} artist={music.artist} cover={music.cover} audio={music.audio} />
         </Page>
