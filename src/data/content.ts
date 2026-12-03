@@ -142,7 +142,7 @@ export const projects: Project[] = [
     title: "Coffee Nation",
     summary: "A coffee shop web app I built, with Playwright end-to-end tests running in CI.",
     chips: ["React", "TypeScript", "Playwright", "GitHub Actions"],
-    stats: [{ value: "38", label: "products in the shop" }],
+    stats: [],
     problem:
       "A coffee shop e-commerce app with a menu, cart and a demo checkout. It doubles as a second QA showcase: its core flows are covered by Playwright end-to-end tests.",
     tested: [

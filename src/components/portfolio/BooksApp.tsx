@@ -46,11 +46,12 @@ export const Cover = ({ p, w }: { p: Project; w: number }) => {
 
 const statLine = (p: Project) => {
   const s = p.stats[p.stats.length - 1];
+  if (!s) return p.kind;
   const w = p.slug === "vendure-testing" ? p.stats[0] : s;
   const unit = p.slug === "vendure-testing" ? "tests" : p.slug === "coffee-nation" ? "products" : "bugs";
   return w.value + " " + unit;
 };
-const bugCount = (p: Project) => parseInt(p.stats[p.stats.length - 1].value, 10) || 0;
+const bugCount = (p: Project) => parseInt(p.stats[p.stats.length - 1]?.value, 10) || 0;
 const KINDS = [L.qa, L.real];
 const inKind = (k: string) => projects.filter((p) => (k === L.qa ? p.slug === "vendure-testing" || p.slug === "coffee-nation" : p.slug === "mosdev" || p.slug === "again-please"));
 const byBugs = [...projects].sort((a, b) => bugCount(b) - bugCount(a));

@@ -4,8 +4,6 @@
 
 A coffee shop web app I built, with Playwright end-to-end tests running in CI.
 
-- **38** products in the shop
-
 ## The problem
 
 A coffee shop e-commerce app with a menu, cart and a demo checkout. It doubles as a second QA showcase: its core flows are covered by Playwright end-to-end tests.

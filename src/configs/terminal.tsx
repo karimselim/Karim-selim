@@ -18,7 +18,7 @@ const terminal: TerminalData[] = [
     id: "cases",
     title: "cases",
     type: "folder",
-    children: projects.map((p) => file(`case-${p.slug}`, `${p.slug}.txt`, `${p.title}: ${p.summary} ${p.stats.map((s) => `${s.value} ${s.label}`).join("; ")}.`))
+    children: projects.map((p) => file(`case-${p.slug}`, `${p.slug}.txt`, `${p.title}: ${p.summary}${p.stats.length ? " " + p.stats.map((s) => `${s.value} ${s.label}`).join("; ") + "." : ""}`))
   },
   {
     id: "experience",
