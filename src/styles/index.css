@@ -11,7 +11,7 @@
 .terminal input { font-size: 16px; }
 @media (min-width: 768px) { .terminal input { font-size: inherit; } }
 .ios-wall {
-  background: url("/img/ios/wallpaper.jpg") center/cover no-repeat, #0b1220;
+  background: url("/img/ios/wallpaper.webp") center/cover no-repeat, #0b1220;
 }
 
 @keyframes lockshake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }

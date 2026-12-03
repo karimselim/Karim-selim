@@ -17,7 +17,7 @@ export const CalendarIcon = () => {
   const font = "-apple-system,Helvetica,Arial,sans-serif";
   return (
     <span style={{ position: "relative", display: "block", width: "100%", height: "100%" }}>
-      <img src="/img/ios26/calendar.png" alt="Calendar" style={box} draggable={false} />
+      <img src="/img/ios26/calendar.webp" alt="Calendar" style={box} draggable={false} />
       <span style={{ position: "absolute", left: "30%", right: "30%", top: "13%", bottom: "15%", background: "linear-gradient(#ffffff 0%, #fcfcfc 35%, #f4f4f4 100%)" }} />
       <span style={{ position: "absolute", top: "14.5%", left: 0, right: 0, height: "14%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "8px", fontWeight: 600, letterSpacing: ".05em", color: "#ff3b30", fontFamily: font }}>{wd}</span>
       <span style={{ position: "absolute", top: "36%", left: 0, right: 0, height: "47%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "25px", fontWeight: 300, color: "#1c1c1e", fontFamily: font }}>{day}</span>
@@ -34,7 +34,7 @@ export const ClockIcon = () => {
   const num = { textAnchor: "middle" as const, fontSize: "11", fontWeight: 500, fill: "#3a3a3c", fontFamily: "-apple-system,Helvetica,Arial,sans-serif" };
   return (
     <span style={{ position: "relative", display: "block", width: "100%", height: "100%" }}>
-      <img src="/img/ios26/clock.png" alt="Clock" style={box} draggable={false} />
+      <img src="/img/ios26/clock.webp" alt="Clock" style={box} draggable={false} />
       <span style={{ position: "absolute", inset: "3.5%", borderRadius: "50%", background: "#f0f0f0", boxShadow: "0 0 3px 1px #f0f0f0" }} />
       <svg viewBox="0 0 60 60" style={{ ...box, position: "absolute", inset: 0 }}>
         {Array.from({ length: 60 }).map((_, i) => {
