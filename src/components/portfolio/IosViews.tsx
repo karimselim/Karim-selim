@@ -84,6 +84,7 @@ export const CalendarView = () => {
   const days = new Date(year, month + 1, 0).getDate();
   const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push(null);
+  const dark = useStore((st) => st.dark);
   const [tab, setTab] = useState<"today" | "exp">("today");
   // scroll only the calendar scroller; scrollIntoView also moved the clipped outer ancestors and broke the layout
   const jump = (id: string) => {
@@ -95,12 +96,12 @@ export const CalendarView = () => {
   };
   return (
     <Frame
-      bg="#fff"
-      light
+      bg={dark ? "#000" : "#fff"}
+      light={!dark}
       scrollId="cal-scroll"
       bar={
         <div className="flex items-center gap-3 px-5 w-full">
-          <GlassBar light className="rounded-[30px] flex-1 flex p-1.5">
+          <GlassBar light={!dark} className="rounded-[30px] flex-1 flex p-1.5">
             <button className={`flex-1 py-2 rounded-[24px] text-[15px] ${tab === "today" ? "g26-sel-light font-semibold text-[#ff3b30]" : "font-medium"}`} onClick={() => { setTab("today"); document.getElementById("cal-scroll")?.scrollTo({ top: 0, behavior: "smooth" }); }}>Today</button>
             <button className={`flex-1 py-2 rounded-[24px] text-[15px] ${tab === "exp" ? "g26-sel-light font-semibold text-[#ff3b30]" : "font-medium"}`} onClick={() => { setTab("exp"); jump("cal-exp"); }}>Experience</button>
           </GlassBar>
@@ -116,7 +117,7 @@ export const CalendarView = () => {
       </div>
       <div className="grid grid-cols-7 text-center text-[17px] px-3">
         {cells.map((n, i) => (
-          <div key={i} className="py-1.5 border-t border-zinc-100">
+          <div key={i} className={`py-1.5 border-t ${dark ? "border-zinc-800" : "border-zinc-100"}`}>
             {n && <span className={`inline-flex size-9 items-center justify-center rounded-full ${n === d.getDate() ? "bg-[#ff3b30] text-white font-semibold" : ""}`}>{n}</span>}
           </div>
         ))}
@@ -124,7 +125,7 @@ export const CalendarView = () => {
       <div id="cal-exp" className="px-5 pt-6 pb-2 text-[13px] uppercase text-zinc-500 font-medium">Experience</div>
       <div className="px-4 space-y-3">
         {experience.map((e) => (
-          <div key={e.company} className="rounded-2xl bg-[#ff3b30]/10 p-4 flex gap-3">
+          <div key={e.company} className={`rounded-2xl ${dark ? "bg-[#ff3b30]/20" : "bg-[#ff3b30]/10"} p-4 flex gap-3`}>
             <div className="w-1 rounded bg-[#ff3b30] shrink-0" />
             <div>
               <div className="font-semibold">{e.role}</div>
