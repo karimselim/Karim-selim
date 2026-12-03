@@ -10,7 +10,7 @@ const terminal: TerminalData[] = [
     type: "folder",
     children: [
       file("about-bio", "bio.txt", profile.summary),
-      file("about-facts", "facts.txt", "300+ bugs reported / 393 test cases / 68 tests passing in CI"),
+      file("about-facts", "facts.txt", "300+ bugs reported / 390+ test cases / 68 tests passing in CI"),
       file("about-where", "where.txt", `${profile.title}, ${profile.location}`)
     ]
   },

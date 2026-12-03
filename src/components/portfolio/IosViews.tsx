@@ -36,7 +36,7 @@ export const SettingsView = () => {
       </a>
       <div className={`${cardCls} divide-y ${dark ? "divide-zinc-600/50" : "divide-zinc-200/80"}`}>
         <Row k="Bugs reported" v="300+" icon="linear-gradient(#ff6a5e,#ff3b30)" />
-        <Row k="Test cases" v="393" icon="linear-gradient(#5fd0ff,#0a84ff)" />
+        <Row k="Test cases" v="390+" icon="linear-gradient(#5fd0ff,#0a84ff)" />
         <Row k="Tests passing in CI" v="68" icon="linear-gradient(#67f286,#0cbf3b)" />
       </div>
       <div>

@@ -210,7 +210,7 @@ export const profile = {
     "QA engineer who tests manually and automates with Playwright and TypeScript. I write test cases, report bugs a developer can reproduce in one pass, and build UI and API suites that run in CI. I also build frontends, so I know where interfaces usually break.",
   facts: [
     { value: "300+", label: "bugs reported" },
-    { value: "393", label: "test cases" },
+    { value: "390+", label: "test cases" },
     { value: "68", label: "tests in CI" },
   ],
   links: {

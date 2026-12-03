@@ -9,7 +9,7 @@ Manual testing where it takes judgment, Playwright and TypeScript where it takes
 ## In numbers
 
 - **300+** bugs reported
-- **393** test cases
+- **390+** test cases
 - **68** tests passing in CI
 
 ## How I test
