@@ -26,6 +26,10 @@ test.describe("laptop (macOS-style) experience", () => {
     await expect(page.locator("[data-phone-grid]")).toBeVisible();
     await expect(bear).toHaveCount(0);
     await expect(page.locator('img[alt="Safari"]')).toHaveCount(0);
+    // the home screen is live, not dimmed as if a hidden Mac window were still open
+    await expect
+      .poll(() => page.locator("[data-phone-grid]").evaluate((el) => getComputedStyle(el).opacity))
+      .toBe("1");
 
     // back to a laptop: the window returns as a normal Mac window, dock and menu bar included
     await page.setViewportSize(LAPTOP);

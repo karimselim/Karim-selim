@@ -63,7 +63,8 @@ export default function Desktop(props: MacActions) {
     wasPhone.current = isPhone;
     setState((prev) => {
       const maxApps = { ...prev.maxApps };
-      for (const id of Object.keys(prev.showApps)) maxApps[id] = isPhone && !!prev.showApps[id];
+      // only apps that render on a phone count, or a laptop-only window would leave the home screen dimmed
+      for (const app of apps) if (prev.showApps[app.id]) maxApps[app.id] = isPhone && !app.laptopOnly;
       return { ...prev, maxApps, hideDockAndTopbar: false, showLaunchpad: false, spotlight: false, currentTitle: isPhone ? prev.currentTitle : "Finder" };
     });
   }, [isPhone]);
