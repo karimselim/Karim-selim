@@ -83,6 +83,9 @@ export default function BooksApp() {
   const [lib, setLib] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } });
   const [sortT, setSortT] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const pillRef = useRef<HTMLDivElement>(null);
+  const pillAt = useRef<{ left: number; width: number } | null>(null);
   const saveLib = (n: string[]) => { setLib(n); try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* storage blocked */ } };
   const toggle = (slug: string) => saveLib(lib.includes(slug) ? lib.filter((x) => x !== slug) : [...lib, slug]);
 
@@ -117,6 +120,7 @@ export default function BooksApp() {
   }, []);
 
   useEffect(() => { scroller.current?.scrollTo({ top: 0 }); }, [tab, view]);
+
 
   const Shelf = ({ title, items, onTitle }: { title: string; items: Project[]; onTitle?: () => void }) => (
     <div style={{ marginTop: 26 }}>
@@ -346,18 +350,72 @@ export default function BooksApp() {
     { id: "store", label: L.store, icon: Ico.store }
   ];
   const showBar = !view || view.t === "list";
+  // iPhone-style push and pop: opening a case study slides in from the right, going back from the left
+  const depth = view ? (view.t === "read" ? 2 : 1) : 0;
+  const navKey = view ? `${view.t}:${"slug" in view ? view.slug : view.kind}` : `tab:${tab}`;
+  const nav = useRef({ key: navKey, depth, dir: "push" as "push" | "pop" });
+  if (nav.current.key !== navKey) {
+    nav.current = { key: navKey, depth, dir: depth >= nav.current.depth ? "push" : "pop" };
+  }
+
+  // iOS 26 tab bar: the active tab sits in a glass pill, and the pill stretches to bridge the two
+  // tabs while it moves, then settles on the new one.
+  React.useLayoutEffect(() => {
+    const pill = pillRef.current, btn = tabRefs.current[tab];
+    const bar = pill?.parentElement;
+    if (!bar || !pill || !btn) return;
+    // offset values, not getBoundingClientRect: the app opens with a zoom animation and the
+    // scaled rect would be measured wrong
+    const next = { left: btn.offsetLeft, width: btn.offsetWidth };
+    const from = pillAt.current;
+    pillAt.current = next;
+    pill.style.left = `${next.left}px`;
+    pill.style.width = `${next.width}px`;
+    if (!from || (Math.abs(from.left - next.left) < 0.5 && Math.abs(from.width - next.width) < 0.5)) return;
+    const ul = Math.min(from.left, next.left);
+    const ur = Math.max(from.left + from.width, next.left + next.width);
+    pill.animate(
+      [
+        { left: `${from.left}px`, width: `${from.width}px`, offset: 0 },
+        { left: `${ul}px`, width: `${ur - ul}px`, offset: 0.42 },
+        { left: `${next.left}px`, width: `${next.width}px`, offset: 1 }
+      ],
+      { duration: 380, easing: "cubic-bezier(.32,.72,0,1)" }
+    );
+  }, [tab, showBar]);
 
   return (
     <div style={{ position: "relative", height: "100%", overflow: "hidden", background: bg, color: fg, fontFamily: SANS, touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}>
-      <div ref={scroller} className="ios-noscroll" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, paddingTop: 16, overflowY: "auto", paddingBottom: 150, WebkitOverflowScrolling: "touch" }}>{body}</div>
+      <div ref={scroller} className="ios-noscroll" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, paddingTop: 16, overflowY: "auto", paddingBottom: 150, WebkitOverflowScrolling: "touch" }}>
+        <div key={navKey} style={{ animation: `${nav.current.dir === "pop" ? "iosPopIn" : "iosPushIn"} .34s cubic-bezier(.32,.72,0,1) both` }}>{body}</div>
+      </div>
       {menu && <div onClick={() => setMenu("")} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 28 }} />}
       {showBar && (
         <div style={{ position: "absolute", left: 16, right: 16, bottom: "calc(env(safe-area-inset-bottom) + 26px)", display: "flex", gap: 10, zIndex: 25 }}>
-          <Glass dark={dark} className="rounded-full" style={{ flex: 1, height: 60, display: "flex", padding: 4, gap: 0 }}>
+          <Glass dark={dark} className="rounded-full" style={{ flex: 1, height: 60, display: "flex", padding: 4, gap: 0, position: "relative" }}>
+            <div
+              ref={pillRef}
+              aria-hidden="true"
+              style={{
+                position: "absolute", top: 4, bottom: 4, left: 0, width: 0, borderRadius: 26, zIndex: 0,
+                background: dark ? "linear-gradient(rgba(255,255,255,.26), rgba(255,255,255,.11))" : "rgba(255,255,255,.92)",
+                boxShadow: dark
+                  ? "inset 0 0 0 .5px rgba(255,255,255,.36), inset 0 1px 0 rgba(255,255,255,.5), 0 2px 10px rgba(0,0,0,.28)"
+                  : "inset 0 0 0 .5px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.12)",
+                transition: "background .25s"
+              }}
+            />
             {tabs.map((t) => {
               const on = tab === t.id;
               return (
-                <button key={t.id} onClick={() => { setTab(t.id); setView(null); setMenu(""); }} aria-label={t.label} style={{ flex: on ? 1.25 : 1, borderRadius: 28, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: on ? (dark ? "rgba(255,255,255,.16)" : "rgba(0,0,0,.08)") : "transparent", boxShadow: on ? (dark ? "inset 0 0 0 .6px rgba(255,255,255,.28), inset 0 1px 6px rgba(255,255,255,.12)" : "inset 0 0 0 .6px rgba(0,0,0,.1), inset 0 1px 6px rgba(255,255,255,.7)") : "none", color: fg, fontSize: 11, fontWeight: 600, transition: "background .25s" }}>
+                <button
+                  key={t.id}
+                  ref={(el) => { tabRefs.current[t.id] = el; }}
+                  onClick={() => { setTab(t.id); setView(null); setMenu(""); }}
+                  aria-label={t.label}
+                  aria-current={on ? "page" : undefined}
+                  style={{ position: "relative", zIndex: 2, flex: on ? 1.25 : 1, borderRadius: 26, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: "transparent", color: on ? (dark ? "#fff" : "#000") : dark ? "rgba(235,235,245,.66)" : "rgba(60,60,67,.62)", fontSize: 11, fontWeight: 600, transition: "color .2s ease" }}
+                >
                   {t.icon}<span>{t.label}</span>
                 </button>
               );

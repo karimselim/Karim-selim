@@ -70,3 +70,16 @@ test.describe("phone (iOS-style) experience", () => {
     });
   }
 });
+
+test("books tab bar: the glass pill sits on the active tab and follows a switch", async ({ page }) => {
+  await openPhone(page);
+  await openApp(page, "Case studies");
+  const bar = page.locator('button[aria-label="Library"]').locator("xpath=..");
+  const pill = bar.locator("> div").first();
+  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await page.waitForTimeout(600);
+  const pillBox = (await pill.boundingBox())!;
+  const libBox = (await page.locator('button[aria-label="Library"]').boundingBox())!;
+  expect(Math.abs(pillBox.width - libBox.width)).toBeLessThan(2);
+  expect(Math.abs(pillBox.x - libBox.x)).toBeLessThan(2);
+});
