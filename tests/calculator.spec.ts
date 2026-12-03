@@ -49,6 +49,15 @@ test.describe("calculator", () => {
     await expect(display(page)).toHaveText("8");
   });
 
+  test("tapping outside an open menu closes it", async ({ page }) => {
+    await page.getByRole("button", { name: "History" }).click();
+    const menu = page.getByText("No history yet");
+    const layer = menu.locator("xpath=.."); // the menu sheet itself (it fades out instead of unmounting)
+    await expect(layer).toHaveAttribute("aria-hidden", "false");
+    await page.mouse.click(195, 620); // empty space between the display and the keys
+    await expect(layer).toHaveAttribute("aria-hidden", "true");
+  });
+
   test("history lists finished calculations", async ({ page }) => {
     await keys(page, ["7", "×", "6", "="]);
     await page.getByRole("button", { name: "History" }).click();
