@@ -18,8 +18,9 @@ import { hideLinkStatus } from "~/utils/hideLinkStatus";
 hideLinkStatus();
 
 export default function App() {
-  // phones skip the lock screen and land straight on the desktop (per Karim's experiment request)
-  const [login, setLogin] = useState<boolean>(() => isPhoneViewport());
+  // The site opens straight on the desktop, with no lock screen first (Karim, Dec 8).
+  // Shut down, restart and sleep still come back to it, like macOS.
+  const [login, setLogin] = useState<boolean>(true);
   const [booting, setBooting] = useState<boolean>(false);
   const [restart, setRestart] = useState<boolean>(false);
   const [sleep, setSleep] = useState<boolean>(false);
